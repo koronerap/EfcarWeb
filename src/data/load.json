@@ -1,0 +1,196 @@
+{
+  "hidden": [
+    "roof"
+  ],
+  "sag": 0.32,
+  "ahead": 0.06,
+  "crown": 0.05,
+  "mattress": {
+    "width": 1.1,
+    "height": 0.16,
+    "length": 1.55
+  },
+  "ropes": [
+    0.648,
+    -0.108
+  ],
+  "rope": {
+    "radius": 0.009,
+    "drop": 0.16
+  },
+  "order": [
+    "lamp",
+    "rug",
+    "chair",
+    "table",
+    "mattress"
+  ],
+  "hit": {
+    "speed": 4,
+    "apartSeconds": 1.2
+  },
+  "fall": {
+    "keep": 0.45,
+    "up": 3.0,
+    "inward": 2.4,
+    "spin": 0.55,
+    "bounce": 0.3,
+    "grip": 7,
+    "clear": 1.1
+  },
+  "sway": {
+    "perG": 3.2,
+    "most": 5,
+    "frequency": 8,
+    "damping": 0.22,
+    "plant": 2.4,
+    "settles": 9
+  },
+  "things": {
+    "table": {
+      "at": [
+        0,
+        0.27
+      ],
+      "half": 0.43,
+      "lift": 0.66,
+      "turn": [
+        0,
+        0,
+        180
+      ],
+      "outline": [
+        [
+          -0.268,
+          0.668
+        ],
+        [
+          0.268,
+          0.668
+        ]
+      ]
+    },
+    "chair": {
+      "at": [
+        0,
+        0.27
+      ],
+      "half": 0.36,
+      "lift": 0,
+      "turn": [
+        0,
+        0,
+        0
+      ],
+      "outline": [],
+      "on": {
+        "table": 0.03
+      }
+    },
+    "rug": {
+      "at": [
+        0.402,
+        0.05
+      ],
+      "half": 0.62,
+      "lift": 0,
+      "turn": [
+        0,
+        0,
+        0
+      ],
+      "outline": [
+        [
+          0.336,
+          0.151
+        ],
+        [
+          0.402,
+          0.178
+        ],
+        [
+          0.468,
+          0.151
+        ],
+        [
+          0.494,
+          0.085
+        ]
+      ]
+    },
+    "lamp": {
+      "at": [
+        -0.46,
+        0.155
+      ],
+      "half": 0.555,
+      "shift": 0.555,
+      "bridge": true,
+      "lift": 0.13,
+      "turn": [
+        -87.6,
+        0,
+        0
+      ],
+      "outline": [
+        [
+          -0.46,
+          0.17
+        ]
+      ]
+    },
+    "plant": {
+      "at": [
+        0,
+        0.27
+      ],
+      "half": 0.1,
+      "lift": 0,
+      "turn": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.6,
+      "outline": [],
+      "on": {
+        "chair": 0.4946,
+        "table": 0.03
+      }
+    }
+  },
+  "spots": {
+    "pickup": {
+      "z": -1.6,
+      "y": 0.855,
+      "edge": [
+        0.87,
+        1.045
+      ]
+    },
+    "roadster": {
+      "z": -1.42,
+      "turn": 90,
+      "hidden": [
+        "roof",
+        "spoiler"
+      ],
+      "edge": [
+        0.5,
+        0.82
+      ]
+    },
+    "hatch": {
+      "hidden": [
+        "roof",
+        "spoiler"
+      ]
+    },
+    "micro": {
+      "hidden": [
+        "roof",
+        "spoiler"
+      ]
+    }
+  }
+}

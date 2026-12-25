@@ -71,6 +71,10 @@
     "boss": {
       "pitch": 84,
       "formants": 0.89
+    },
+    "landlord": {
+      "pitch": 124,
+      "formants": 0.88
     }
   },
   "sea": {

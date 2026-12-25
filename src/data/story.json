@@ -6348,6 +6348,1682 @@
           }
         }
       }
+    },
+    "sixthPavement": {
+      "goal": "oldFlat",
+      "shots": {
+        "arrive": {
+          "seconds": 4.6,
+          "location": "flat",
+          "camera": {
+            "from": [
+              -3.4,
+              1.7,
+              8.2
+            ],
+            "to": [
+              -2.7,
+              1.65,
+              7.6
+            ],
+            "lookFrom": [
+              1.5,
+              0.95,
+              1.2
+            ],
+            "lookTo": [
+              1.2,
+              0.95,
+              0.8
+            ],
+            "fov": 50,
+            "fovTo": 46
+          },
+          "mood": 0.12,
+          "engine": 1,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {},
+          "car": {
+            "from": -13,
+            "to": 0,
+            "seconds": 3.8
+          },
+          "headlights": 1,
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "bonnetSpot",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "sitDown": {
+          "seconds": 3.6,
+          "engine": 0,
+          "headlights": 0,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.35
+          },
+          "camera": {
+            "from": [
+              2.35,
+              1.5,
+              1.35
+            ],
+            "to": [
+              2.1,
+              1.45,
+              1.25
+            ],
+            "lookFrom": [
+              -0.45,
+              0.95,
+              0.35
+            ],
+            "lookTo": [
+              -0.45,
+              0.95,
+              0.35
+            ],
+            "fov": 46,
+            "fovTo": 42
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storySitDown",
+            "after": 1.3
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.9,
+                2.6,
+                235
+              ],
+              "to": [
+                0.35,
+                1.45
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "why": {
+          "seconds": 2.4,
+          "light": "livingRoomSide",
+          "camera": {
+            "from": [
+              -0.95,
+              1.35,
+              0.75
+            ],
+            "to": [
+              -0.85,
+              1.36,
+              0.8
+            ],
+            "lookFrom": [
+              0.35,
+              1.5,
+              1.45
+            ],
+            "lookTo": [
+              0.35,
+              1.5,
+              1.45
+            ],
+            "fov": 40,
+            "fovTo": 37
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWhyLeave",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                1.45,
+                212
+              ],
+              "to": [
+                0.35,
+                1.45
+              ],
+              "lift": 0,
+              "pose": "shrug",
+              "expression": "puzzled",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "myself": {
+          "seconds": 2.7,
+          "camera": {
+            "from": [
+              0.35,
+              1.2,
+              1.6
+            ],
+            "to": [
+              0.25,
+              1.18,
+              1.45
+            ],
+            "lookFrom": [
+              -0.52,
+              1.02,
+              0.0
+            ],
+            "lookTo": [
+              -0.52,
+              1.02,
+              0.0
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storyMyself",
+            "after": 0.5
+          },
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            },
+            "efe": {
+              "at": [
+                0.95,
+                1.35,
+                225
+              ],
+              "to": [
+                0.95,
+                1.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "three": {
+          "seconds": 2.4,
+          "light": "livingRoomSide",
+          "camera": {
+            "from": [
+              -0.85,
+              1.36,
+              0.8
+            ],
+            "to": [
+              -0.85,
+              1.36,
+              0.8
+            ],
+            "lookFrom": [
+              0.35,
+              1.52,
+              1.45
+            ],
+            "lookTo": [
+              0.35,
+              1.52,
+              1.45
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyThreeFlats",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                1.45,
+                212
+              ],
+              "to": [
+                0.35,
+                1.45
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "angry",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "those": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              0.25,
+              1.18,
+              1.45
+            ],
+            "to": [
+              0.12,
+              1.17,
+              1.25
+            ],
+            "lookFrom": [
+              -0.52,
+              1.04,
+              0.0
+            ],
+            "lookTo": [
+              -0.52,
+              1.04,
+              0.0
+            ],
+            "fov": 32,
+            "fovTo": 28
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storyThoseToo",
+            "after": 0.7
+          },
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            },
+            "efe": {
+              "at": [
+                0.95,
+                1.35,
+                225
+              ],
+              "to": [
+                0.95,
+                1.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "mover": {
+          "seconds": 4.2,
+          "camera": {
+            "from": [
+              1.9,
+              1.6,
+              3.5
+            ],
+            "to": [
+              1.7,
+              1.58,
+              3.3
+            ],
+            "lookFrom": [
+              -1.6,
+              1.25,
+              1.2
+            ],
+            "lookTo": [
+              -1.2,
+              1.25,
+              1.1
+            ],
+            "fov": 46,
+            "fovTo": 43
+          },
+          "props": {
+            "ropeCoil": "tolgaMover right"
+          },
+          "line": {
+            "who": "tolgaMover",
+            "text": "storyMovingNow",
+            "after": 1.4
+          },
+          "actors": {
+            "tolgaMover": {
+              "at": [
+                -5.0,
+                1.75,
+                90
+              ],
+              "to": [
+                -1.55,
+                1.65
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                0.35,
+                1.35,
+                -70
+              ],
+              "to": [
+                0.35,
+                1.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "tolgaMover",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "tolgaMover",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "truck": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              -0.75,
+              1.6,
+              2.55
+            ],
+            "to": [
+              -0.75,
+              1.6,
+              2.55
+            ],
+            "lookFrom": [
+              0.35,
+              1.52,
+              1.35
+            ],
+            "lookTo": [
+              0.35,
+              1.52,
+              1.35
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWhereTruck",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                1.35,
+                -60
+              ],
+              "to": [
+                0.35,
+                1.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "tolgaMover",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "rope": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              0.05,
+              1.6,
+              2.75
+            ],
+            "to": [
+              -0.05,
+              1.6,
+              2.65
+            ],
+            "lookFrom": [
+              -1.5,
+              1.42,
+              1.65
+            ],
+            "lookTo": [
+              -1.5,
+              1.42,
+              1.65
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "line": {
+            "who": "tolgaMover",
+            "text": "storyBroughtRope",
+            "after": 0.8
+          },
+          "actors": {
+            "tolgaMover": {
+              "at": [
+                -1.55,
+                1.65,
+                75
+              ],
+              "to": [
+                -1.55,
+                1.65
+              ],
+              "lift": 0,
+              "pose": "offer",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "ropeShown"
+            },
+            "efe": {
+              "at": [
+                0.35,
+                1.35,
+                -70
+              ],
+              "to": [
+                0.35,
+                1.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ropeCoil",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "tied": {
+          "seconds": 4.2,
+          "light": "pavementNight",
+          "load": [
+            "lamp",
+            "rug",
+            "chair",
+            "table",
+            "mattress"
+          ],
+          "props": {},
+          "cue": {
+            "name": "belt",
+            "after": 0.5
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.5
+          },
+          "camera": {
+            "from": [
+              0.7,
+              1.5,
+              6.9
+            ],
+            "to": [
+              0.9,
+              1.55,
+              6.7
+            ],
+            "lookFrom": [
+              4.0,
+              1.35,
+              3.6
+            ],
+            "lookTo": [
+              4.0,
+              1.45,
+              3.6
+            ],
+            "fov": 50,
+            "fovTo": 47
+          },
+          "actors": {
+            "tolgaMover": {
+              "at": [
+                2.35,
+                2.55,
+                75
+              ],
+              "to": [
+                2.35,
+                2.55
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "happy",
+              "look": "roofTop",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                1.6,
+                2.5,
+                75
+              ],
+              "to": [
+                1.6,
+                2.5
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "roofTop",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "roofTop",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "stays": {
+          "seconds": 3.2,
+          "light": "flatNight",
+          "camera": {
+            "from": [
+              0.3,
+              1.45,
+              3.0
+            ],
+            "to": [
+              0.3,
+              1.4,
+              2.7
+            ],
+            "lookFrom": [
+              0.35,
+              0.8,
+              0.0
+            ],
+            "lookTo": [
+              0.35,
+              0.8,
+              0.0
+            ],
+            "fov": 42,
+            "fovTo": 39
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storySofaStays",
+            "after": 1.0
+          },
+          "easeIn": true,
+          "actors": {
+            "efe": {
+              "at": [
+                1.32,
+                0.12,
+                -105
+              ],
+              "to": [
+                1.32,
+                0.12
+              ],
+              "lift": 0,
+              "pose": "leanOver",
+              "expression": "neutral",
+              "look": "sofaArm",
+              "leftHand": "sofaEdge",
+              "rightHand": "sofaArm"
+            },
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "mine": {
+          "seconds": 2.2,
+          "light": "livingRoomSide",
+          "camera": {
+            "from": [
+              -0.2,
+              1.45,
+              1.9
+            ],
+            "to": [
+              -0.2,
+              1.45,
+              1.9
+            ],
+            "lookFrom": [
+              1.35,
+              1.45,
+              0.2
+            ],
+            "lookTo": [
+              1.35,
+              1.45,
+              0.2
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "efe",
+            "text": "storySofaMine",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.38,
+                0.2,
+                -80
+              ],
+              "to": [
+                1.38,
+                0.2
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "deposit": {
+          "seconds": 2.8,
+          "light": "flatNight",
+          "camera": {
+            "from": [
+              0.3,
+              1.18,
+              1.45
+            ],
+            "to": [
+              0.2,
+              1.17,
+              1.3
+            ],
+            "lookFrom": [
+              -0.52,
+              1.04,
+              0.0
+            ],
+            "lookTo": [
+              -0.52,
+              1.04,
+              0.0
+            ],
+            "fov": 33,
+            "fovTo": 29
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storyDeposit",
+            "after": 0.8
+          },
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            }
+          }
+        },
+        "power": {
+          "seconds": 3.2,
+          "light": "flatNight",
+          "camera": {
+            "from": [
+              2.6,
+              1.75,
+              3.9
+            ],
+            "to": [
+              2.5,
+              1.72,
+              3.8
+            ],
+            "lookFrom": [
+              -0.3,
+              0.85,
+              0.0
+            ],
+            "lookTo": [
+              -0.3,
+              0.85,
+              0.0
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storyPowerGood",
+            "after": 0.7
+          },
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            },
+            "efe": {
+              "at": [
+                3.6,
+                5.6,
+                215
+              ],
+              "to": [
+                3.6,
+                5.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolgaMover": {
+              "at": [
+                6.6,
+                1.5,
+                90
+              ],
+              "to": [
+                6.6,
+                1.5
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "ask": {
+          "seconds": 2.2,
+          "light": "carDoor",
+          "camera": {
+            "from": [
+              2.3,
+              1.55,
+              6.9
+            ],
+            "to": [
+              2.35,
+              1.55,
+              6.85
+            ],
+            "lookFrom": [
+              4.3,
+              1.45,
+              5.5
+            ],
+            "lookTo": [
+              4.3,
+              1.45,
+              5.5
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWhyAsk",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                4.4,
+                5.5,
+                228
+              ],
+              "to": [
+                4.4,
+                5.5
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "long": {
+          "seconds": 4.6,
+          "light": "flatNight",
+          "camera": {
+            "from": [
+              0.2,
+              1.3,
+              3.0
+            ],
+            "to": [
+              0.5,
+              1.9,
+              6.6
+            ],
+            "lookFrom": [
+              -0.3,
+              0.9,
+              0.0
+            ],
+            "lookTo": [
+              -0.1,
+              1.0,
+              0.0
+            ],
+            "fov": 38,
+            "fovTo": 44
+          },
+          "line": {
+            "who": "landlord",
+            "text": "storyLongSit",
+            "after": 0.8
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "actors": {
+            "landlord": {
+              "at": [
+                -0.545,
+                0.02,
+                0
+              ],
+              "to": [
+                -0.545,
+                0.02
+              ],
+              "lift": -0.32,
+              "pose": "lounge",
+              "expression": "happy",
+              "look": "camera",
+              "leftHand": "kneeLeft",
+              "rightHand": "kneeRight"
+            },
+            "efe": {
+              "at": [
+                4.4,
+                5.5,
+                228
+              ],
+              "to": [
+                4.4,
+                5.5
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlord",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
+    },
+    "sixthEnd": {
+      "goal": "fatherHome",
+      "shots": {
+        "arrive": {
+          "seconds": 4.4,
+          "location": "home",
+          "load": "kept",
+          "camera": {
+            "from": [
+              -6.0,
+              1.7,
+              12.0
+            ],
+            "to": [
+              -5.2,
+              1.65,
+              11.4
+            ],
+            "lookFrom": [
+              0.2,
+              1.7,
+              6.0
+            ],
+            "lookTo": [
+              0.2,
+              1.6,
+              6.4
+            ],
+            "fov": 48,
+            "fovTo": 44
+          },
+          "mood": 0.12,
+          "engine": 1,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.6
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {},
+          "car": {
+            "from": -13,
+            "to": 0,
+            "seconds": 3.8
+          },
+          "headlights": 1,
+          "actors": {
+            "nazim": {
+              "at": [
+                -1.7,
+                4.75,
+                40
+              ],
+              "to": [
+                -1.7,
+                4.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "roofTop",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "look": {
+          "seconds": 3.4,
+          "engine": 0,
+          "headlights": 0,
+          "camera": {
+            "from": [
+              0.75,
+              1.6,
+              6.0
+            ],
+            "to": [
+              0.6,
+              1.6,
+              5.95
+            ],
+            "lookFrom": [
+              -1.4,
+              1.45,
+              5.5
+            ],
+            "lookTo": [
+              -1.4,
+              1.45,
+              5.5
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyWhatIsThis",
+            "after": 1.6
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.35
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -1.7,
+                4.75,
+                45
+              ],
+              "to": [
+                -1.35,
+                5.75
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "puzzled",
+              "look": "roofTop",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                0.95,
+                6.7,
+                250
+              ],
+              "to": [
+                0.95,
+                6.7
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "mine": {
+          "seconds": 2.6,
+          "light": "fatherSide",
+          "camera": {
+            "from": [
+              -1.7,
+              1.7,
+              4.6
+            ],
+            "to": [
+              -1.6,
+              1.68,
+              4.75
+            ],
+            "lookFrom": [
+              1.0,
+              1.55,
+              7.0
+            ],
+            "lookTo": [
+              1.0,
+              1.55,
+              7.0
+            ],
+            "fov": 42,
+            "fovTo": 39
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyMyHome",
+            "after": 0.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.75,
+                6.65,
+                238
+              ],
+              "to": [
+                0.75,
+                6.65
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "sad",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "nazim": {
+              "at": [
+                -1.95,
+                6.3,
+                60
+              ],
+              "to": [
+                -1.95,
+                6.3
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "leak": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              1.75,
+              1.2,
+              5.2
+            ],
+            "to": [
+              1.65,
+              1.15,
+              5.2
+            ],
+            "lookFrom": [
+              -0.75,
+              0.95,
+              6.7
+            ],
+            "lookTo": [
+              -0.75,
+              0.95,
+              6.7
+            ],
+            "fov": 42,
+            "fovTo": 40
+          },
+          "easeIn": true,
+          "line": {
+            "who": "nazim",
+            "text": "storyLeaking",
+            "after": 1.2
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.75,
+                6.35,
+                30
+              ],
+              "to": [
+                -0.75,
+                6.35
+              ],
+              "lift": 0,
+              "pose": "leanOver",
+              "expression": "puzzled",
+              "look": "underCar",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                0.95,
+                6.55,
+                260
+              ],
+              "to": [
+                0.95,
+                6.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "mum": {
+          "seconds": 2.2,
+          "light": "fatherSide",
+          "camera": {
+            "from": [
+              -0.7,
+              1.62,
+              5.0
+            ],
+            "to": [
+              -0.7,
+              1.62,
+              5.0
+            ],
+            "lookFrom": [
+              0.95,
+              1.52,
+              6.55
+            ],
+            "lookTo": [
+              0.95,
+              1.52,
+              6.55
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWhereMum",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.95,
+                6.55,
+                238
+              ],
+              "to": [
+                0.95,
+                6.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "nazim": {
+              "at": [
+                -0.9,
+                6.2,
+                70
+              ],
+              "to": [
+                -0.9,
+                6.2
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "oil": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              0.75,
+              1.6,
+              5.35
+            ],
+            "to": [
+              0.75,
+              1.6,
+              5.35
+            ],
+            "lookFrom": [
+              -0.9,
+              1.47,
+              6.2
+            ],
+            "lookTo": [
+              -0.9,
+              1.47,
+              6.2
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyWentForOil",
+            "after": 0.7
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.9,
+                6.2,
+                110
+              ],
+              "to": [
+                -0.9,
+                6.2
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hour": {
+          "seconds": 2.1,
+          "light": "fatherSide",
+          "camera": {
+            "from": [
+              -0.7,
+              1.62,
+              5.0
+            ],
+            "to": [
+              -0.7,
+              1.62,
+              5.0
+            ],
+            "lookFrom": [
+              0.95,
+              1.52,
+              6.55
+            ],
+            "lookTo": [
+              0.95,
+              1.52,
+              6.55
+            ],
+            "fov": 35,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyThisHour",
+            "after": 0.5
+          }
+        },
+        "sale": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              0.75,
+              1.6,
+              5.35
+            ],
+            "to": [
+              0.75,
+              1.6,
+              5.35
+            ],
+            "lookFrom": [
+              -0.9,
+              1.48,
+              6.2
+            ],
+            "lookTo": [
+              -0.9,
+              1.48,
+              6.2
+            ],
+            "fov": 32,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyOnSale",
+            "after": 0.8
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.9,
+                6.2,
+                110
+              ],
+              "to": [
+                -0.9,
+                6.2
+              ],
+              "lift": 0,
+              "pose": "shrug",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "full": {
+          "seconds": 3.4,
+          "light": "fatherWindow",
+          "camera": {
+            "from": [
+              -0.7,
+              2.2,
+              7.3
+            ],
+            "to": [
+              -0.8,
+              2.3,
+              7.2
+            ],
+            "lookFrom": [
+              -1.58,
+              4.95,
+              4.0
+            ],
+            "lookTo": [
+              -1.58,
+              5.0,
+              4.0
+            ],
+            "fov": 38,
+            "fovTo": 30
+          },
+          "cue": {
+            "name": "doors",
+            "after": 0.1
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storySofaFull",
+            "after": 0.9
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                -1.6,
+                3.6,
+                10
+              ],
+              "to": [
+                -1.6,
+                3.6
+              ],
+              "lift": 3.58,
+              "pose": "leanOut",
+              "expression": "happy",
+              "look": "camera",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "bed": {
+          "seconds": 6.0,
+          "location": "interior",
+          "light": "carNight",
+          "camera": {
+            "from": [
+              -0.5,
+              1.42,
+              0.86
+            ],
+            "to": [
+              -0.44,
+              1.4,
+              0.8
+            ],
+            "lookFrom": [
+              0.04,
+              0.88,
+              -0.2
+            ],
+            "lookTo": [
+              0.04,
+              0.9,
+              -0.2
+            ],
+            "fov": 54,
+            "fovTo": 50
+          },
+          "props": {
+            "pottedPlant": "plantSeat"
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0.6,
+            "volume": 0.8
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "recline",
+              "expression": "sad",
+              "look": "plantTop",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
     }
   },
   "forecourt": 6,
@@ -6410,6 +8086,23 @@
       "models": [],
       "spot": "-1.51 429.05 131.5",
       "pavement": 0.1
+    },
+    "flat": {
+      "models": [
+        "livingRoom"
+      ],
+      "spot": "-255.5 394.95 0",
+      "pavement": 0.12,
+      "raised": 0.12,
+      "slope": -1.72
+    },
+    "home": {
+      "models": [
+        "fatherHome"
+      ],
+      "spot": "-387.3 350.5 102",
+      "pavement": 0.12,
+      "raised": -0.14
     }
   },
   "camera": {
@@ -6465,6 +8158,16 @@
         0.0,
         0.85,
         2.4
+      ],
+      "plantSeat": [
+        -0.36,
+        0.56,
+        -0.02
+      ],
+      "plantTop": [
+        -0.3,
+        0.85,
+        -0.1
       ]
     },
     "crossing": {
@@ -6558,6 +8261,40 @@
         -3.0,
         0,
         -0.75
+      ]
+    },
+    "flat": {
+      "bonnetSpot": [
+        3.4,
+        0.9,
+        4.1
+      ],
+      "roofTop": [
+        5.2,
+        2.0,
+        4.1
+      ],
+      "sofaArm": [
+        0.96,
+        0.66,
+        -0.12
+      ],
+      "sofaEdge": [
+        0.96,
+        0.64,
+        0.12
+      ]
+    },
+    "home": {
+      "roofTop": [
+        0.4,
+        2.0,
+        8.4
+      ],
+      "underCar": [
+        -0.2,
+        0.1,
+        7.9
       ]
     }
   },
@@ -6714,6 +8451,25 @@
           0
         ],
         "above": 0.126
+      },
+      "ropeCoil": {
+        "shift": [
+          0,
+          0,
+          0.02
+        ],
+        "turn": [
+          0,
+          90,
+          0
+        ]
+      },
+      "pottedPlant": {
+        "lies": [
+          0,
+          0,
+          0
+        ]
       }
     },
     "mouth": [
@@ -6750,6 +8506,21 @@
       -0.2,
       1.0,
       0.33
+    ],
+    "kneeLeft": [
+      0.17,
+      0.95,
+      0.34
+    ],
+    "kneeRight": [
+      -0.17,
+      0.95,
+      0.34
+    ],
+    "ropeShown": [
+      -0.22,
+      1.3,
+      0.36
     ]
   },
   "interior": {
@@ -7223,6 +8994,357 @@
           0.4
         ]
       }
+    },
+    "livingRoomSide": {
+      "key": {
+        "color": "#ffd9a6",
+        "strength": 26,
+        "position": [
+          -2.4,
+          2.6,
+          0.2
+        ],
+        "target": [
+          0.35,
+          1.35,
+          1.4
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 20,
+        "position": [
+          3.0,
+          3.0,
+          3.8
+        ],
+        "target": [
+          0.35,
+          1.4,
+          1.4
+        ]
+      },
+      "fill": {
+        "color": "#ffcf8a",
+        "strength": 2.2,
+        "position": [
+          -1.3,
+          1.35,
+          -0.1
+        ]
+      }
+    },
+    "pavementNight": {
+      "key": {
+        "color": "#ffe0b6",
+        "strength": 48,
+        "position": [
+          -0.6,
+          4.4,
+          7.4
+        ],
+        "target": [
+          3.0,
+          1.2,
+          3.2
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 24,
+        "position": [
+          7.6,
+          4.0,
+          -0.4
+        ],
+        "target": [
+          3.4,
+          1.3,
+          3.4
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 1.6,
+        "position": [
+          0.8,
+          2.4,
+          1.6
+        ]
+      }
+    },
+    "carDoor": {
+      "key": {
+        "color": "#ffe0b6",
+        "strength": 34,
+        "position": [
+          0.6,
+          3.4,
+          7.6
+        ],
+        "target": [
+          4.4,
+          1.35,
+          5.5
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 24,
+        "position": [
+          7.4,
+          3.6,
+          6.8
+        ],
+        "target": [
+          4.4,
+          1.4,
+          5.5
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 1.4,
+        "position": [
+          3.0,
+          2.2,
+          6.8
+        ]
+      }
+    },
+    "fatherSide": {
+      "key": {
+        "color": "#ffe2b8",
+        "strength": 34,
+        "position": [
+          -3.0,
+          3.4,
+          4.6
+        ],
+        "target": [
+          0.9,
+          1.35,
+          6.7
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 22,
+        "position": [
+          3.8,
+          3.4,
+          5.6
+        ],
+        "target": [
+          0.9,
+          1.4,
+          6.6
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a0",
+        "strength": 1.6,
+        "position": [
+          -0.8,
+          2.0,
+          5.0
+        ]
+      }
+    },
+    "fatherWindow": {
+      "key": {
+        "color": "#ffe2b8",
+        "strength": 16,
+        "position": [
+          0.6,
+          4.6,
+          8.2
+        ],
+        "target": [
+          -1.6,
+          4.9,
+          4.0
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 6,
+        "position": [
+          -4.6,
+          5.4,
+          6.6
+        ],
+        "target": [
+          -1.6,
+          5.0,
+          4.0
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a0",
+        "strength": 0.25,
+        "position": [
+          -1.6,
+          5.3,
+          4.6
+        ]
+      }
+    },
+    "carNight": {
+      "key": {
+        "color": "#b9cdf5",
+        "strength": 9,
+        "position": [
+          -0.3,
+          2.3,
+          2.4
+        ],
+        "target": [
+          0.2,
+          0.95,
+          -0.2
+        ]
+      },
+      "rim": {
+        "color": "#7fa0ff",
+        "strength": 8,
+        "position": [
+          1.9,
+          1.9,
+          -1.9
+        ],
+        "target": [
+          0.3,
+          1.0,
+          -0.3
+        ]
+      },
+      "fill": {
+        "color": "#ffb868",
+        "strength": 0.28,
+        "position": [
+          -0.1,
+          1.1,
+          0.45
+        ]
+      }
+    },
+    "flat": {
+      "key": {
+        "color": "#ffd9a6",
+        "strength": 30,
+        "position": [
+          -2.6,
+          2.9,
+          3.6
+        ],
+        "target": [
+          0.1,
+          0.7,
+          0
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 16,
+        "position": [
+          3.4,
+          3.0,
+          -1.2
+        ],
+        "target": [
+          0.2,
+          0.8,
+          0.1
+        ]
+      },
+      "fill": {
+        "color": "#ffcf8a",
+        "strength": 2.2,
+        "position": [
+          -1.3,
+          1.35,
+          -0.1
+        ]
+      }
+    },
+    "home": {
+      "key": {
+        "color": "#ffe2b8",
+        "strength": 70,
+        "position": [
+          1.6,
+          5.2,
+          8.6
+        ],
+        "target": [
+          -1.7,
+          2.6,
+          4.4
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 18,
+        "position": [
+          -4.6,
+          3.4,
+          6.6
+        ],
+        "target": [
+          -1.7,
+          1.4,
+          4.8
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a0",
+        "strength": 1.6,
+        "position": [
+          -1.7,
+          2.0,
+          4.7
+        ]
+      }
+    },
+    "flatNight": {
+      "key": {
+        "color": "#ffd9b0",
+        "strength": 24,
+        "position": [
+          2.8,
+          3.4,
+          4.4
+        ],
+        "target": [
+          -0.4,
+          0.8,
+          0
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 18,
+        "position": [
+          -3.4,
+          3.0,
+          -0.8
+        ],
+        "target": [
+          -0.3,
+          0.9,
+          0.1
+        ]
+      },
+      "fill": {
+        "color": "#cfdcff",
+        "strength": 1.2,
+        "position": [
+          -1.0,
+          2.2,
+          2.4
+        ]
+      }
     }
   },
   "colors": {
@@ -7297,7 +9419,17 @@
     "klodTrim": "#3c4350",
     "badgeSkin": "#d9a17c",
     "badgeHair": "#241a17",
-    "leafDry": "#a9923f"
+    "leafDry": "#a9923f",
+    "stripeBlue": "#5f7fa3",
+    "kilimA": "#9c3a33",
+    "kilimB": "#2f4b66",
+    "kilimC": "#e0cfa6",
+    "sofa": "#b08435",
+    "sofaDark": "#7a5722",
+    "tea": "#a8401c",
+    "lampLit": "#ffd9a0",
+    "hallLit": "#c79a62",
+    "fatherDoor": "#3f7a68"
   },
   "saveSlots": 3,
   "glow": {
@@ -7306,9 +9438,32 @@
     "panel": 2.4,
     "windowLit": 0.9,
     "alarm": 0.8,
-    "skylineLit": 0.8
+    "skylineLit": 0.8,
+    "lampLit": 1.3,
+    "hallLit": 0.3
   },
   "bumper": 2.1,
   "darkSeconds": 0.45,
-  "liftOpens": 0.52
+  "liftOpens": 0.52,
+  "flatParts": {
+    "lamp": [
+      "lamp"
+    ],
+    "rug": [
+      "rugFlat"
+    ],
+    "chair": [
+      "chair"
+    ],
+    "table": [
+      "table",
+      "teaGlass"
+    ],
+    "mattress": [
+      "mattress"
+    ],
+    "plant": [
+      "plant"
+    ]
+  }
 }

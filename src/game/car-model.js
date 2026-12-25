@@ -161,6 +161,7 @@ export async function createCarModel() {
     glass.depthWrite = !clear;
   }
 
+  let takenOff = []; // Slots that stay empty while something lies in their place.
   let design; // A car from the garage. Without one it is the car of the story.
   let stance;
   let flameColor;
@@ -186,7 +187,7 @@ export async function createCarModel() {
     lamps.place(bodies[vehicle.name].lamps, car.headlight, colors.headlight);
     flameColor = colors.flame;
     materials.core.color.set(car.flame.core);
-    wear({ ...car.parts, ...design?.parts });
+    wear({ ...car.parts, ...design?.parts, ...Object.fromEntries(takenOff.map((slot) => [slot, NONE])) });
     findPipes();
     glaze();
 
@@ -257,6 +258,10 @@ export async function createCarModel() {
     // `look` is a car of the garage. Nothing means the car of the story.
     dress(look) {
       design = look;
+      applyData();
+    },
+    takeOff(slots) {
+      takenOff = slots;
       applyData();
     },
     // Lights the flames of a parked car, to show their colour.

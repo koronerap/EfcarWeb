@@ -3,6 +3,7 @@ import moneyIcon from 'lucide-static/icons/coins.svg?raw';
 import { data } from './data/index.js';
 import { drawStars, formatGoal } from './event-card.js';
 import { formatNumber, formatSeconds, t } from './i18n.js';
+import { createLoadLine } from './load-line.js';
 import { createNitroGauge } from './nitro-gauge.js';
 import { createSpeedometer } from './speedometer.js';
 
@@ -12,6 +13,7 @@ const LOST_MESSAGE_SECONDS = 1.5;
 export function createHud(ui) {
   const nitroGauge = createNitroGauge(ui);
   const speedometer = createSpeedometer(ui);
+  const loadLine = createLoadLine(ui.loadLine);
   ui.moneyIcon.innerHTML = moneyIcon;
   let breaks = 0;
   let lostLeft = 0;
@@ -70,6 +72,7 @@ export function createHud(ui) {
       lostLeft = run.chained ? 0 : Math.max(0, lostLeft - dt);
       ui.scoreboard.hidden = !goal && !run.chained && lostLeft <= 0;
       showGoals(goal);
+      loadLine.update(run.left);
       const amount = goal ? goal.value : run.chainScore;
       setText(ui.points, goal ? formatGoal(goal.type, amount) : formatNumber(Math.floor(amount)));
       ui.chainBar.style.transform = `scaleX(${run.chainLeft.toFixed(3)})`;

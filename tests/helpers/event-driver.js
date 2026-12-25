@@ -10,7 +10,7 @@ import { settle, standOn } from '../../src/game/footing.js';
 import { createTown, keepInTown } from '../../src/town/roads.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL(`../../src/data/${file}.json`, import.meta.url), 'utf8'));
-const [driving, events, map, scoring, showcase, vehicles] = await Promise.all(['driving', 'events', 'map', 'scoring', 'showcase', 'vehicles'].map(read));
+const [driving, events, map, scoring, showcase, vehicles, load] = await Promise.all(['driving', 'events', 'map', 'scoring', 'showcase', 'vehicles', 'load'].map(read));
 const dt = 1 / 60;
 export const town = createTown(map);
 standOn(town.terrain);
@@ -25,7 +25,7 @@ export function driveEvent(name, { outward = 0, change = (input) => input, watch
   const closed = closeRoads(town, route, events.barrier);
   const start = pointAt(route, route.start);
   const car = Object.assign(createCarState(), { x: start.x, z: start.z, heading: start.heading, travel: start.heading, nitro: tuned.nitro.startAmount });
-  const run = createRun();
+  const run = createRun(events.list[name].load && load.order);
   let place = locate(route, car.x, car.z);
   let widest = 0;
   for (let time = 0; time < seconds && !run.finished; time += dt) {
@@ -36,7 +36,7 @@ export function driveEvent(name, { outward = 0, change = (input) => input, watch
     const { impact, gap } = keepInTown(car, before, closed.town, tuned.wall, body);
     place = { ...locate(route, car.x, car.z, place), gap };
     widest = Math.max(widest, Math.abs(place.lateral) - route.width / 2);
-    updateRun(run, { scoreRate: car.scoreRate, along: place.along, impact, gap }, { chainStartsBy: route.start + events.chainStartsBy, finish: route.finish }, scoring, dt);
+    updateRun(run, { scoreRate: car.scoreRate, along: place.along, impact, gap }, { chainStartsBy: route.start + events.chainStartsBy, finish: route.finish, hit: load.hit }, scoring, dt);
     watch({ car, track: route, place, run }, dt);
   }
   return { run, route, closed, widest };

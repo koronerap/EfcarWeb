@@ -40,7 +40,8 @@ export function createEventCard(ui) {
       ui.eventCard.style.setProperty('--event', color);
       ui.eventName.replaceChildren(icon(signIcons[type]), start.shop ? shopTitle(name) : eventTitle(name));
       ui.eventGoals.hidden = Boolean(start.shop);
-      ui.eventTask.textContent = start.shop ? '' : t(`task${type[0].toUpperCase()}${type.slice(1)}`);
+      const task = data.events.list[name]?.load ? 'load' : type;
+      ui.eventTask.textContent = start.shop ? '' : t(`task${task[0].toUpperCase()}${task.slice(1)}`);
       ui.eventGoals.replaceChildren(
         ...goals.map((goal, i) => element(
           'li',

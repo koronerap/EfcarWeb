@@ -401,6 +401,24 @@ def cart(m):
     anchor("handleRight", [-0.17, 0.975, -deep / 2 - 0.095])
 
 
+def potted_plant(m, at):
+    """One small plant that has seen better weeks. The pot reaches 0.118 below `at`."""
+    pot = loft([[-0.118, 0.042, 0.042], [0.0, 0.056, 0.056], [0.012, 0.062, 0.062], [0.032, 0.062, 0.062], [0.032, 0.052, 0.052], [0.018, 0.05, 0.05]], m["awningA"], 24)
+    parts = [shade(move(pot, lambda p: p + at), 40), move(loft([[0.01, 0.05, 0.05], [0.022, 0.05, 0.05]], m["coffee"], 20), lambda p: p + at)]
+    stem = np.array([[0, 0.015, 0], [0.004, 0.1, 0.004], [0.02, 0.18, 0.01], [0.055, 0.23, 0.016], [0.095, 0.222, 0.02]]) + at
+    parts.append(shade(along(stem, [0.0055, 0.005, 0.0045, 0.0036, 0.0028], m["leaves"], 8), 60))
+    for k, (t, a, long) in enumerate(((0.95, -2.7, 0.085), (1.7, 0.4, 0.095), (2.5, 2.3, 0.085), (3.2, -0.9, 0.08), (4.0, 0.15, 0.07))):
+        root = np.array([np.interp(t, np.arange(5), stem[:, j]) for j in range(3)])
+        way, across = np.array([np.cos(a), 0, np.sin(a)]), np.array([-np.sin(a), 0, np.cos(a)])
+        rows = []
+        for u in np.linspace(0, 1, 7):
+            spot = root + way * long * (u - 0.35 * u**3) + [0, 0.028 * np.sin(u * np.pi * 0.7) - 0.075 * u**2.4, 0]
+            half = 0.027 * np.sin(np.pi * min(1, 0.06 + u * 0.94)) ** 0.8 + 0.001
+            rows.append(np.array([spot + across * half, spot + [0, 0.005, 0], spot - across * half, spot + [0, 0.0015, 0]]))
+        parts.append(tube(rows, m["leaves" if k < 4 else "leafDry"]))
+    return parts
+
+
 def moving_box(m):
     """Everything Efe owned in the office. Its origin is the middle of the box."""
     w, h, d, wall = 0.38, 0.25, 0.29, 0.006
@@ -416,21 +434,7 @@ def moving_box(m):
         flap = box([0, 0, 0], [w - 0.02, wall * 0.8, 0.13], m["cardboard"], 0)
         parts.append(move(flap, lambda p, s=side: np.stack([p[:, 0], h / 2 - 0.002 - (p[:, 2] + 0.065) * np.sin(lean2) + p[:, 1], s * (d / 2 + 0.001 + (p[:, 2] + 0.065) * np.cos(lean2) - p[:, 1] * np.sin(lean2))], 1)))
     parts += [box([0, -0.02, d / 2 + 0.0012], [0.05, h - 0.045, 0.0024], m["tape"], 0), box([0.11, -0.05, d / 2 + 0.0015], [0.09, 0.06, 0.003], m["label"], 0)]
-    # One small plant that has seen better weeks.
-    pot = loft([[-h / 2 + 0.007, 0.042, 0.042], [0.0, 0.056, 0.056], [0.012, 0.062, 0.062], [0.032, 0.062, 0.062], [0.032, 0.052, 0.052], [0.018, 0.05, 0.05]], m["awningA"], 24)
-    at = np.array([-0.05, 0, -0.01])
-    parts += [shade(move(pot, lambda p: p + at), 40), move(loft([[0.01, 0.05, 0.05], [0.022, 0.05, 0.05]], m["coffee"], 20), lambda p: p + at)]
-    stem = np.array([[0, 0.015, 0], [0.004, 0.1, 0.004], [0.02, 0.18, 0.01], [0.055, 0.23, 0.016], [0.095, 0.222, 0.02]]) + at
-    parts.append(shade(along(stem, [0.0055, 0.005, 0.0045, 0.0036, 0.0028], m["leaves"], 8), 60))
-    for k, (t, a, long) in enumerate(((0.95, -2.7, 0.085), (1.7, 0.4, 0.095), (2.5, 2.3, 0.085), (3.2, -0.9, 0.08), (4.0, 0.15, 0.07))):
-        root = np.array([np.interp(t, np.arange(5), stem[:, j]) for j in range(3)])
-        way, across = np.array([np.cos(a), 0, np.sin(a)]), np.array([-np.sin(a), 0, np.cos(a)])
-        rows = []
-        for u in np.linspace(0, 1, 7):
-            spot = root + way * long * (u - 0.35 * u**3) + [0, 0.028 * np.sin(u * np.pi * 0.7) - 0.075 * u**2.4, 0]
-            half = 0.027 * np.sin(np.pi * min(1, 0.06 + u * 0.94)) ** 0.8 + 0.001
-            rows.append(np.array([spot + across * half, spot + [0, 0.005, 0], spot - across * half, spot + [0, 0.0015, 0]]))
-        parts.append(tube(rows, m["leaves" if k < 4 else "leafDry"]))
+    parts += potted_plant(m, np.array([-0.05, 0, -0.01]))
     flat(parts, "movingBox", 30)
 
 

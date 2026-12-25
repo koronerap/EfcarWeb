@@ -187,7 +187,18 @@ export function createPanel({ renderer, preview, first = 'driving', readLines, s
     return [element('label', {}, element('span', { textContent: 'Preview passenger' }), choice), element('h3', { textContent: 'Shift in this vehicle' }), seat, ...pickedFields('passengers', 'Passenger', list, ['list']), ...build('passengers', rest, [])];
   }
 
-  const special = { passengers: preview && passengerFields, camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, callers: () => pickedFields('callers', 'Caller', data.callers), map: mapFields };
+  // The things of the flat on the roof, in any drive. Never saved. Only the chosen
+  // thing and the vehicle being driven are listed.
+  function loadFields() {
+    const { things, spots, ...rest } = data.load;
+    const tied = element('input', { type: 'checkbox', checked: Boolean(preview.load) });
+    tied.addEventListener('change', () => (preview.load = tied.checked));
+    const { [vehicle.name]: spot } = spots;
+    const here = spot ? [element('h3', { textContent: 'On this vehicle' }), ...build('load', spot, ['spots', vehicle.name])] : [];
+    return [element('label', {}, element('span', { textContent: 'Preview load' }), tied), ...here, ...pickedFields('load', 'Thing', things, ['things']), ...build('load', rest, [])];
+  }
+
+  const special = { load: preview && loadFields, passengers: preview && passengerFields, camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, callers: () => pickedFields('callers', 'Caller', data.callers), map: mapFields };
   function show(file) {
     for (const tab of tabs.children) tab.ariaPressed = String(tab.dataset.file === file);
     fields.replaceChildren(...(['atmosphere', 'effects'].includes(file) && preview ? weatherPreview() : []), ...(special[file]?.() ?? build(file, data[file], [])));

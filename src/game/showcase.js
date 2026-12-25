@@ -7,10 +7,22 @@ import { pointAt } from './track.js';
 
 const ABOVE_GROUND = 0.35; // Metres the camera keeps from the slope of a hill.
 
+const shift = new THREE.Vector3();
+
+// Looks at the target, with the car a share of the picture to the right and up.
+export function leaveRoom(camera, target, aside, up) {
+  camera.lookAt(target);
+  const halfHeight = Math.tan(radians(camera.fov) / 2) * camera.position.distanceTo(target);
+  camera.updateMatrix();
+  if (camera.aspect > 1) target.addScaledVector(shift.setFromMatrixColumn(camera.matrix, 0), -halfHeight * camera.aspect * aside);
+  target.addScaledVector(shift.setFromMatrixColumn(camera.matrix, 1), -halfHeight * up);
+  camera.lookAt(target);
+  camera.updateProjectionMatrix();
+}
+
 export function createShowcaseCamera({ calm }) {
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1200);
   const target = new THREE.Vector3();
-  const shift = new THREE.Vector3();
   let index = 0;
   let time = 0;
   let direction = 0;
@@ -53,16 +65,10 @@ export function createShowcaseCamera({ calm }) {
         camera.position.y = Math.max(camera.position.y, ground.height(camera.position.x, camera.position.z) + ABOVE_GROUND);
       }
       beside(target, car, shot.look);
-      camera.lookAt(target);
       // The car leaves room for the menu below it, and on wide screens for the
       // name of the game on the left.
       camera.fov = shot.fov;
-      const halfHeight = Math.tan(radians(shot.fov) / 2) * camera.position.distanceTo(target);
-      camera.updateMatrix();
-      if (camera.aspect > 1) target.addScaledVector(shift.setFromMatrixColumn(camera.matrix, 0), -halfHeight * camera.aspect * carAside);
-      target.addScaledVector(shift.setFromMatrixColumn(camera.matrix, 1), -halfHeight * carUp);
-      camera.lookAt(target);
-      camera.updateProjectionMatrix();
+      leaveRoom(camera, target, carAside, carUp);
     },
   };
 }

@@ -1,7 +1,7 @@
 """Things that a character wears only in some shots. Each is an object of its own
 that follows the bones like the clothes do. The game hides them by their names."""
 import numpy as np
-from body import FOREARM, UPPER_ARM, arm_weights, hand_weights, limb_part, on_front
+from body import BONES, FOREARM, UPPER_ARM, arm_weights, hand_weights, limb_part, on_front
 from shapes import *
 
 
@@ -57,4 +57,28 @@ def watch(look, _, m):
     return item, hand_weights(coords(item), look, 1)
 
 
-EXTRAS = {"tear": tear, "bandage": bandage, "watch": watch}
+def keys(look, body, m):
+    """A ring on the belt with the keys of every flat he owns."""
+    from body import SPINE
+    at = on_front(body, 0.092 * look["waist"], SPINE - 0.1, 0.011)
+    a = circle(28)
+    ring = along(np.stack([np.cos(np.append(a, a[:2])) * 0.019, np.sin(np.append(a, a[:2])) * 0.019 - 0.028, np.zeros(30)], 1), [0.0018] * 30, m["metal"], 6)
+    parts = [ring, along([[0, 0.012, -0.004], [0, 0.004, 0.003], [0, -0.0085, 0.001]], [0.0035, 0.0035, 0.0028], m["metal"], 8)]
+    for k, lean in enumerate(np.linspace(-0.62, 0.62, 6)):
+        material, long, z = m["brass" if k % 2 else "metal"], 0.043 + 0.006 * (k % 3), 0.0045 * (k - 2.5) * 0.9 + 0.006
+        head = loft([[-0.0014, 0.0085, 0.0085], [0.0014, 0.0085, 0.0085]], material, 14)
+        move(head, lambda p: np.stack([p[:, 0], p[:, 2] - 0.0075, p[:, 1]], 1))
+        shaft = box([0, -0.014 - long / 2, 0], [0.0046, long, 0.0024], material, 0)
+        teeth = [box([0.004, -0.014 - long + 0.004 + j * 0.0075, 0], [0.0055, 0.0042, 0.0024], material, 0) for j in range(3)]
+        key = join([head, shaft, *teeth])
+        foot = np.array([np.sin(lean) * 0.019, -0.028 - np.cos(lean) * 0.019, z])
+        turn = lean * 0.5
+        parts.append(move(key, lambda p, f=foot, t=turn: np.stack([p[:, 0] * np.cos(t) - p[:, 1] * np.sin(t), p[:, 0] * np.sin(t) + p[:, 1] * np.cos(t), p[:, 2]], 1) + f))
+    item = join([shade(part, 40) for part in parts], "keys")
+    move(item, lambda p: p + at)
+    weights = np.zeros((len(coords(item)), len(BONES)))
+    weights[:, BONES.index("hips")] = 1
+    return item, weights
+
+
+EXTRAS = {"tear": tear, "bandage": bandage, "watch": watch, "keys": keys}

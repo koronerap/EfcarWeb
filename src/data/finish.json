@@ -1,0 +1,25 @@
+{
+  "seconds": 3,
+  "skipAfter": 0.8,
+  "roll": {
+    "metres": 45,
+    "slowestBrake": 0.12
+  },
+  "shot": {
+    "angle": 148,
+    "distance": 6.2,
+    "height": 1.15,
+    "look": 0.6,
+    "fov": 44,
+    "turnPerSecond": 1.5,
+    "followRate": 5,
+    "carAside": 0.22,
+    "carUp": 0.24
+  },
+  "room": {
+    "fromKerb": 0.4,
+    "closest": 3.8,
+    "rate": 6,
+    "aboveGround": 0.4
+  }
+}

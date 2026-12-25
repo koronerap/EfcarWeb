@@ -10,6 +10,8 @@ export function createMenu(ui, { onRootBack }) {
   const strips = new Map([...ui.menu.querySelectorAll('.items')].map((nav) => [nav, createStrip(nav)]));
   const stripOf = (element) => strips.get(element?.closest('.items'));
   let last; // Selected before the focus went elsewhere.
+  let resting = true; // The stick was let go since the screen opened.
+  const pressed = new Set(); // Keys pressed since then. One that is still held from the drive moves nothing.
   let stack = []; // Names of the open screens and what was selected in them.
 
   const usable = () => [...ui.menu.querySelectorAll(FOCUSABLE)].filter((element) => !element.disabled && element.checkVisibility());
@@ -33,6 +35,8 @@ export function createMenu(ui, { onRootBack }) {
     ui.menu.hidden = false;
     ui.back.hidden = stack.length < 2 && !closable;
     ui.menu.scrollTop = 0;
+    resting = false;
+    pressed.clear();
     const focus = enter?.() ?? stack.at(-1).focus;
     if (focus?.isConnected && focus.checkVisibility()) select(focus);
     else selectFirst();
@@ -91,9 +95,11 @@ export function createMenu(ui, { onRootBack }) {
     selectFirst,
     fill: (nav, buttons) => strips.get(nav).fill(buttons),
     // One frame of controller input.
-    steer({ x, y, accept, back }) {
+    steer({ x, y, accept, back, held }) {
       if (ui.menu.hidden) return;
       const now = selected();
+      resting ||= !held;
+      if (!resting) x = y = 0;
       if (x && now?.type === 'range') slide(now, x);
       else if (x || y) move(x, y);
       if (accept) (now ?? (selectFirst(), document.activeElement)).click();
@@ -104,6 +110,8 @@ export function createMenu(ui, { onRootBack }) {
   ui.back.addEventListener('click', menu.back);
   addEventListener('keydown', (event) => {
     if (ui.menu.hidden || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('[data-dev-panel]')) return;
+    if (!event.repeat) pressed.add(event.key);
+    else if (!pressed.has(event.key)) return event.preventDefault();
     const direction = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
     if (!direction || (direction[0] && ['range', 'text'].includes(event.target.type))) return;
     event.preventDefault();
@@ -134,7 +142,7 @@ export function createPadSteps() {
     const step = (x || y) && (changed || repeatIn <= 0);
     if (step && !changed) repeatIn = menuPad.repeatEvery;
     const now = { x, y, accept: down(gamepad.accept), back: down(gamepad.back) };
-    const result = { x: step ? x : 0, y: step ? y : 0, accept: now.accept && !last.accept, back: now.back && !last.back };
+    const result = { x: step ? x : 0, y: step ? y : 0, accept: now.accept && !last.accept, back: now.back && !last.back, held: Boolean(x || y) };
     Object.assign(last, now);
     return result;
   };

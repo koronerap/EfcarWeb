@@ -45,6 +45,11 @@ LOOKS = {
         "jacket": "blazer", "tie": True, "trouserFolds": 0.6, "laces": False, "hair": "swept", "scalp": (0.17, -0.055),
         "nose": 1.18, "jaw": 1.5, "chin": 1.5, "stubble": 0.0, "blush": 0.45, "lipSize": 0.8, "eyeSize": 0.94, "lashes": 0.0, "brows": 1.7, "glasses": False,
     },
+    "landlord": {
+        "head": 1.13, "shoulders": 0.97, "waist": 1.04, "hips": 1.0, "bust": 0.0, "belly": 0.03, "neck": 1.02, "sleeve": 1.0, "leg": 0.94, "hand": 1.02, "faceScale": (0.95, 1.07, 1.0),
+        "jacket": "slipover", "slippers": True, "trouserFolds": 1.1, "laces": False, "hair": "receding", "scalp": (0.17, -0.055),
+        "nose": 1.6, "jaw": 0.5, "chin": 1.0, "stubble": 0.2, "blush": 0.4, "lipSize": 0.62, "eyeSize": 0.94, "lashes": 0.0, "brows": 1.9, "glasses": True, "moustache": 1.35, "extras": ("keys",),
+    },
     "queueUncle": {
         "head": 1.13, "shoulders": 1.04, "waist": 1.18, "hips": 1.1, "bust": 0.0, "belly": 0.055, "neck": 1.2, "sleeve": 1.1, "leg": 1.02, "hand": 1.05, "faceScale": (1.05, 0.96, 1.0),
         "jacket": "camp", "trouserFolds": 1.0, "laces": False, "hair": "balding", "scalp": (9, 9), "hat": True,

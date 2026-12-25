@@ -20,3 +20,15 @@ export function autopilot(car, track, place, driving, { pace, swing }) {
   const throttle = car.speed > fastest ? 0 : 1;
   return { throttle, brake: 0, steer: clamp(steer, -1, 1), handbrake: !loose && Math.abs(wanted) > 0.2 && car.speed > 15, nitro: false };
 }
+
+const STOPPED = 0.5; // Metres per second.
+
+// Stays on the road and comes to a stop within `metres`, the distance still to roll.
+// `slowest` is the least the brake is pressed.
+export function rollOut(car, track, place, driving, { driver, metres, slowest }) {
+  if (car.speed < STOPPED) return { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
+  const needed = car.speed ** 2 / (2 * Math.max(metres, 1)) / driving.engine.braking;
+  const { throttle, steer } = autopilot(car, track, place, driving, driver);
+  // The autopilot lifts off before a bend that is too tight for the speed.
+  return { throttle: 0, brake: throttle ? clamp(needed, slowest, 1) : 1, steer, handbrake: false, nitro: false };
+}

@@ -163,6 +163,10 @@ A saved game drives the car from `src/data/car.json` until the player enters a s
 
 A chapter may also have a `meeting`, a scene shown at its goal, followed by its `event`. One star there leads to the `ending`. Until the meeting that event is not in the town. Without an `event` the ending follows the meeting at once. `caller` is the locale name of whoever calls and writes, Efe's father if it is left out. `exit` names the goal where the car stands after the chapter. A goal with `stopSpeed` waits until the car stands still, and its traffic light stays red for a car within `redWithin` metres. `pace` gives the messages of one chapter their own times. A chapter with `part` has a parcel on the bonnet in its event, and the `part` of the whole file says when it flies off.
 
+An event with `"load": true` in `events.json` ties the things of Efe's flat on the roof. `src/data/load.json`, the Load tab, holds their places, how hard a hit shakes one off and where it lands. Each thing still there multiplies the points. The last scene shows only what was left. The models were made by `scripts/blender/moving.py`.
+
+After an event the car rolls out by itself while the camera swings to its front, and the result opens then. `src/data/finish.json`, the Finish tab, holds the time, the shot and the braking.
+
 `call` and `messages` hold the times. The font of the mission names is Yesteryear (SIL Open Font License), from the package `@fontsource/yesteryear`. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
 
 ## Story scenes

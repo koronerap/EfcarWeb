@@ -25,10 +25,10 @@ const BESIDE_HEAD = ['ear', 'mouth']; // Points that move with the own head.
 const nameKey = (who) => `name${who[0].toUpperCase()}${who.slice(1)}`;
 // Somebody in other clothes keeps the name and the voice.
 const personOf = (who) => data.characters.cast[who]?.as ?? who;
-const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower']; // Places that show the car from outside with Efe in it.
-const ON_THE_STREET = ['crossing', 'shop', 'tower']; // Places where people walk on the ground of the town.
+const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower', 'flat', 'home']; // Places that show the car from outside with Efe in it.
+const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'home']; // Places where people walk on the ground of the town.
 
-export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, car, calm, getPaint }) {
+export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, roofLoad, car, calm, getPaint }) {
   const carModel = ownCar.root;
   const camera = new THREE.PerspectiveCamera(40, 1, data.story.camera.near, 1200);
   const root = new THREE.Group();
@@ -42,10 +42,11 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
 
   // Loads a place with everything in it. The way to a place without models is short.
   async function build(name) {
-    const { models, at, town, spot } = data.story.places[name];
+    const { models, at, town, spot, slope = 0 } = data.story.places[name];
     const group = locations[name];
     const loaded = await Promise.all(models.map(loadPlace));
     if (loaded.length) group.add(...loaded);
+    for (const model of loaded) model.rotation.x = radians(slope); // Lies on a pavement that falls away.
     if (at) group.position.set(...at);
     if (spot) {
       // In front of a building of the town, which looks to +z.
@@ -106,6 +107,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
         parts.props[KLOD] = await once(KLOD, () => loadPlace(KLOD));
         parts.face = createKlodFace(parts.props[KLOD]);
       }) : [],
+      shots.some((shot) => shot.load) ? once('roofLoad', roofLoad.prepare) : [],
       once('bouquet', async () => (parts.flowers = await loadPlace('bouquet'))),
       once('phone', async () => (parts.phone = createPhoneProp(await loadPlace('phone')))),
     ));
@@ -261,6 +263,24 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     playing.wiped += dt;
     parts.wipers.show(playing.wiped);
     if (playing.location === 'interior' && Math.floor((playing.wiped / seconds) * 2) > before) sounds.cue('wiper', 1 - playing.state.music.volume * 0.7);
+  }
+
+  // What is tied on the roof is gone from where it stood. `load` names the things from
+  // the flat, or is "kept" for what came through the event. The plant goes with them.
+  function placeLoad() {
+    const { load: wanted } = playing.state;
+    const things = wanted === 'kept' ? (roofLoad.kept ?? data.load.order) : wanted;
+    const state = things?.join() ?? 'none';
+    if (state === playing.tied) return;
+    playing.tied = state;
+    if (things) roofLoad.show(things).catch(console.error);
+    else roofLoad.hide();
+    for (const [name, parts] of Object.entries(data.story.flatParts)) {
+      for (const part of parts) {
+        const object = locations.flat.getObjectByName(part);
+        if (object) object.visible = !things || !(name === 'plant' || things.includes(name));
+      }
+    }
   }
 
   function placeActors(dt, rolling) {
@@ -469,6 +489,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     playing = undefined;
     ownCar.dimHeadlights(1);
     for (const prop of Object.values(parts.props)) root.add(prop); // Off the car.
+    roofLoad.hide();
     ui.cutscene.hidden = true;
     ui.subtitle.hidden = true;
     parts.lights.remove();
@@ -568,7 +589,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
         const { stands } = location.userData;
         if (stands) location.position.y = stands.y + ground.height(...stands.door);
         const { spot } = location.userData;
-        if (spot) location.position.set(spot.x, ground.height(spot.x, spot.z), spot.z);
+        if (spot) location.position.set(spot.x, ground.height(spot.x, spot.z) + (data.story.places[name].raised ?? 0), spot.z);
       }
       showCar(!inside);
       ownCar.dimHeadlights(state.headlights ?? 1);
@@ -578,6 +599,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       parts.lights.use(locations[playing.location], shots[index].light ?? playing.scene.light ?? playing.location);
       if (playing.scene.chart) parts.chart.show(state.page, time < 0.25 ? 0 : dt);
       const rolling = placeStretcher(time);
+      placeLoad();
       moveOffice(time, dt);
       moveWipers(dt);
       locations[playing.location].updateWorldMatrix(true, true);

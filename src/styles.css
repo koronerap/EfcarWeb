@@ -214,6 +214,11 @@ th { color: var(--muted); }
 #moneyIcon { line-height: 0; color: var(--accent); }
 #earned { grid-column: 1 / -1; justify-self: end; margin-top: 8px; font-size: 20px; color: var(--accent); }
 #goalLine { display: flex; justify-self: center; width: max-content; justify-content: center; align-items: center; gap: 10px; font-weight: 600; }
+#loadLine { display: flex; justify-self: center; gap: 9px; height: 24px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.8)); }
+#loadLine i { width: 24px; }
+#loadLine svg { display: block; width: 24px; height: 24px; }
+#loadLine .lost { color: #ff8d80; animation: fallOff 520ms ease-in forwards; }
+@keyframes fallOff { 30% { transform: translateY(-4px) rotate(-12deg); opacity: 1; width: 24px; margin-right: 0; } 80% { transform: translateY(26px) rotate(70deg); opacity: 0; width: 24px; margin-right: 0; } to { transform: translateY(26px) rotate(70deg); opacity: 0; width: 0; margin-right: -9px; } }
 #nextGoal { white-space: nowrap; transform-origin: left; }
 /* A new guess of whoever bets against the player. */
 @media (prefers-reduced-motion: no-preference) { #nextGoal.shown { animation: newGuess 700ms ease-out; } }

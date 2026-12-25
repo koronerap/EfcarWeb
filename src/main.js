@@ -15,6 +15,7 @@ import { autopilot } from './game/autopilot.js';
 import { createCarModel } from './game/car-model.js';
 import { createDriveCamera } from './game/drive-camera.js';
 import { createCarState, driftAngle, updateCar } from './game/driving.js';
+import { createFinish } from './game/finish.js';
 import { currentPad, listenForInput, readInput, releaseKeys } from './game/input.js';
 import { createRain } from './game/rain.js';
 import { mix } from './game/math.js';
@@ -52,6 +53,7 @@ import { createSettingsScreen } from './settings-screen.js';
 import { createCutscene } from './story/cutscene.js';
 import { createDriver } from './story/driver.js';
 import { createLoosePart } from './story/loose-part.js';
+import { createRoofLoad } from './story/roof-load.js';
 import { conversation, createMission, hiddenEvents, openingOf, plan } from './story/mission.js';
 import { createPassenger } from './story/passenger.js';
 import { createSaves, nextChapter } from './story/saves.js';
@@ -115,8 +117,10 @@ async function start() {
   const driver = createDriver(model, cabin);
   const passenger = createPassenger({ model, cabin, sounds, ui });
   const loosePart = createLoosePart(world.scene, model);
-  const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, car, calm, getPaint });
+  const roofLoad = createRoofLoad(world.scene, model);
+  const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, roofLoad, car, calm, getPaint });
   const showcase = createShowcaseCamera({ calm });
+  const finish = createFinish({ calm });
   const garageCamera = createGarageCamera({ calm });
   function factoryParts(name) {
     const own = Object.entries(model.choices(name)).filter(([, variants]) => variants.includes('none') || variants.includes('stock'));
@@ -192,11 +196,21 @@ async function start() {
   // The route that counts how far the car has come.
   const routeNow = () => event?.route ?? (mode === 'title' ? tour : undefined);
 
+  // Whether the things of the flat are tied on the roof.
+  const isLoaded = () => (mode === 'drive' || mode === 'pause') && Boolean(event?.tuning.load || preview.load);
+  async function tieLoad() {
+    if (!isLoaded()) return void roofLoad.hide();
+    run.left ??= [...data.load.order];
+    return roofLoad.show(run.left).catch(console.error);
+  }
+
   // Everything as it is before driving off at a spot.
   function reset({ x = 0, z = 0, heading = 0, speed = 0 } = {}) {
+    finish.end();
     Object.assign(car, createCarState(), { x, z, heading, speed, travel: heading, nitro: data.driving.nitro.startAmount });
     place = routeNow() && locate(routeNow(), x, z, event && { along: event.route.start }); // Laps pass here again.
-    run = createRun();
+    run = createRun(event?.tuning.load && data.load.order);
+    tieLoad();
     caller.begin(event?.tuning.caller);
     tutorial = undefined;
     nearby = undefined;
@@ -331,9 +345,9 @@ async function start() {
   const learn = (name) => slot >= 0 && !saves.slots[slot].learned.includes(name) && saves.markLearned(slot, name);
 
   // The driver's view waits for the cockpit to arrive.
-  const isDriving = () => mode === 'drive' || mode === 'pause' || mode === 'result';
+  const isDriving = () => mode === 'drive' || mode === 'pause' || mode === 'finish' || mode === 'result';
   const wantedView = () => (settings.view === 'driver' && !cabin.ready ? Object.keys(data.camera.views)[0] : settings.view);
-  const isInside = () => isDriving() && chase.view === 'driver';
+  const isInside = () => isDriving() && !finish.active && chase.view === 'driver';
 
   function changeView() {
     settings.nextView();
@@ -461,7 +475,7 @@ async function start() {
   let drawnCockpit;
   async function openDrive(isNew) {
     const { name: before } = passenger;
-    await Promise.all([cabin.load(), passenger.invite(guest(), event?.tuning.wears)].map((arriving) => arriving.catch(console.error)));
+    await Promise.all([tieLoad(), cabin.load(), passenger.invite(guest(), event?.tuning.wears)].map((arriving) => arriving.catch(console.error)));
     if (isNew || (cabin.ready && drawnCockpit !== vehicle.name) || passenger.name !== before) warmUp();
     loading.reveal();
   }
@@ -549,6 +563,7 @@ async function start() {
     menu.close();
     setEvent();
     loosePart.show(false);
+    roofLoad.hide();
     ui.cutscene.hidden = false;
     ui.fade.style.opacity = 1;
     const end = () => {
@@ -643,8 +658,11 @@ async function start() {
   }
   onMusicSource = showMusicButton;
 
+  // The car rolls out first, so nobody is still steering when the menu opens.
+  let showResult;
   function finishEvent() {
     const { name, tuning } = event;
+    if (run.left) roofLoad.kept = [...run.left];
     const value = measures[tuning.type](run);
     const reached = goalsReached(tuning, value);
     const before = saves.slots[slot]?.events[name] ?? { best: 0, reached: 0 };
@@ -663,9 +681,13 @@ async function start() {
     ui.resultPay.hidden = slot < 0;
     ui.resultMoney.innerHTML = `<i>${moneyIcon}</i>`;
     ui.resultMoney.append(formatNumber(money));
-    if (slot >= 0 && money) sounds.cue('money');
-    setMode('result');
-    menu.open('result', { root: true });
+    finish.begin(car, event.route, place, inward(), chase.camera);
+    setMode('finish');
+    showResult = () => {
+      if (slot >= 0 && money) sounds.cue('money');
+      setMode('result');
+      menu.open('result', { root: true });
+    };
   }
 
   // Money for a chain that ended without a crash.
@@ -722,6 +744,7 @@ async function start() {
   function onMenuKey() {
     if (loading.covers && mode !== 'film') return;
     if (mode === 'film') cutscene.skip();
+    else if (mode === 'finish') finish.skip();
     else if (mode === 'drive') pause();
     else menu.back();
   }
@@ -780,6 +803,7 @@ async function start() {
     view: () => onTheRoad() && changeView(),
   };
   listenForInput({ isDriving: () => mode === 'drive', onMenu: onMenuKey, onPress });
+  addEventListener('keydown', (event) => event.key === 'Enter' && !event.repeat && mode === 'finish' && finish.skip());
   const clicks = {
     continueStory: () => askForMusic(() => continueStory(saves.last)),
     newGame: () => (saves.firstEmpty < 0 ? savesScreen.open({ replace: true }) : askForMusic(() => startNew(saves.firstEmpty))),
@@ -840,11 +864,20 @@ async function start() {
 
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
-    chase.camera.aspect = showcase.camera.aspect = garageCamera.camera.aspect = innerWidth / innerHeight;
+    chase.camera.aspect = showcase.camera.aspect = finish.camera.aspect = garageCamera.camera.aspect = innerWidth / innerHeight;
     cutscene.resize(innerWidth / innerHeight);
   }
   addEventListener('resize', resize);
   resize();
+
+  // From the car to the middle of the route, and whether a thing has room on the road.
+  function inward() {
+    if (!event) return { x: 0, z: 0 };
+    const { x, z } = pointAt(event.route, place.along);
+    const away = Math.hypot(x - car.x, z - car.z) || 1;
+    return { x: (x - car.x) / away, z: (z - car.z) / away };
+  }
+  const onRoad = (x, z) => level !== TOWN || track.distance(x, z) < -data.load.fall.clear;
 
   function moveCar(input, dt) {
     const before = { x: car.x, z: car.z };
@@ -859,6 +892,7 @@ async function start() {
     }
     settle(car, vehicle.body, dt);
     if (loosePart.update(car, dt)) sounds.cue('doors', 0.5);
+    if (roofLoad.update(car, run.left, inward(), onRoad, dt)) sounds.cue('doors');
     tyres.update(car, input, weather.wet, dt);
     model.update(car, input, dt);
   }
@@ -868,6 +902,8 @@ async function start() {
     if (!run.finished) {
       const { lastChain } = run;
       const limits = event ? { chainStartsBy: event.route.start + data.events.chainStartsBy, finish: event.route.finish } : {};
+      if (isLoaded() !== roofLoad.shown) tieLoad(); // The developer panel asked for it.
+      if (run.left) limits.hit = data.load.hit;
       updateRun(run, { scoreRate: car.scoreRate, along: place.along, impact: car.impact, gap: place.gap }, limits, data.scoring, dt);
       if (run.finished) finishEvent();
       else if (!event && run.lastChain !== lastChain) payChain(run.lastChain);
@@ -918,7 +954,7 @@ async function start() {
 
   // What the car and the wet road mirror.
   function drawAround(camera, weather, car, all) {
-    world.renderSurroundings(car, [...model.shapes, ...loosePart.shapes, ...cutscene.nearCar, model.neon, rain.mesh, ...tyres.clouds], all);
+    world.renderSurroundings(car, [...model.shapes, ...loosePart.shapes, ...roofLoad.shapes, ...cutscene.nearCar, model.neon, rain.mesh, ...tyres.clouds], all);
     world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
   }
 
@@ -1019,7 +1055,7 @@ async function start() {
       return;
     }
     // A late frame in a hidden tab must not switch the sound back on.
-    const driving = (mode === 'drive' || mode === 'result') && !document.hidden && !loading.covers;
+    const driving = (mode === 'drive' || mode === 'finish' || mode === 'result') && !document.hidden && !loading.covers;
     const sliding = driving || mode === 'title';
     // One level slows the song and the game, so they always move together.
     const drift = followDrift(sliding ? car.scoreRate : 0, data.audio.response, realDt);
@@ -1027,8 +1063,11 @@ async function start() {
     // The menu and hidden tabs play the song as it is.
     music.setDrift(driving ? drift : 0);
     // After the finish the car brakes to a stop by itself, but never into reverse.
-    const parked = car.speed > 0.5 ? parkedInput : idleInput;
-    if (driving && dt > 0) drive(mode === 'result' ? parked : driverInput, dt, dt / realDt);
+    const parked = () => (finish.active ? finish.input(car, event.route, place, vehicle.driving) : car.speed > 0.5 ? parkedInput : idleInput);
+    const input = mode === 'drive' || mode === 'pause' ? driverInput : parked();
+    if (driving && dt > 0) drive(input, dt, dt / realDt);
+    if (mode === 'finish' && steps.accept) finish.skip();
+    if (mode === 'finish' && finish.over) showResult();
     if (mode === 'title') dt > 0 && driveShowcase(dt);
     else if (mode === 'garage') {
       const stick = pad?.axes[data.controls.gamepad.lookAxis] ?? 0;
@@ -1037,20 +1076,21 @@ async function start() {
       model.update(car, idleInput, dt);
       if (visited) sounds.update({ car, input: idleInput, weather, dt, pace: 1, scraping: false, engineOn: 0 });
       photos.work();
-    } else {
+    } else if (finish.active) finish.update(car, track.distance, driving ? realDt : 0);
+    else {
       chase.use(wantedView(), car);
       chase.update(car, dt, mode === 'drive' ? passenger.glance : 0);
     }
     const inside = isInside() && !fixedView;
     model.cutAway(inside);
     if (inside) driver.leave();
-    else driver.update(car, driverInput, mode !== 'garage', dt);
+    else driver.update(car, input, mode !== 'garage', dt);
     if (fixedView) {
       chase.camera.position.set(...fixedView.slice(0, 3));
       chase.camera.lookAt(...fixedView.slice(3));
     }
     sounds.setActive(driving || Boolean(visited));
-    const { camera } = { title: showcase, garage: garageCamera }[mode] ?? chase;
+    const { camera } = { title: showcase, garage: garageCamera }[mode] ?? (finish.active ? finish : chase);
     if (mode === 'garage') Object.assign(weather, { storm: data.garage.storm, rain: 0, wet: data.garage.wet });
     else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
     // Only on the road. Players who ask for less motion just hear it.
@@ -1066,7 +1106,7 @@ async function start() {
     if (isDriving()) passenger.update(car, { inside, shown: true }, mode === 'pause' ? 0 : dt);
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),
-      blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, chase.focus, dt) : undefined,
+      blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, (finish.active ? finish : chase).focus, dt) : undefined,
       inside: inside ? (road) => cabin.render(camera, road) : undefined,
       sorrow: isDriving() ? preview.mood ?? car.intensity : 0,
       dt: realDt,
@@ -1112,6 +1152,7 @@ async function start() {
       play,
       film: (name) => film(name, showTitle),
       loosePart,
+      roofLoad,
       loadTown,
       snap: () => chase.snap(car),
       // Holds the view at six numbers, eye and target, or lets go of it.

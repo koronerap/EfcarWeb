@@ -78,3 +78,24 @@ test('praise grows with the chain and starts over after a break', () => {
   step(scoring.hardHitSpeed + 1);
   assert.equal(run.praise, 0);
 });
+
+test('things on the roof multiply the points and a wall shakes them off one by one', () => {
+  const hit = { speed: 4, apartSeconds: 1 };
+  const things = ['lamp', 'rug'];
+  const slide = (run, seconds, impact = 0) => {
+    const before = run.score;
+    for (let i = 0; i < Math.round(seconds / dt); i++) updateRun(run, { scoreRate: 1, impact, gap: 9 }, { hit }, scoring, dt);
+    return run.score - before;
+  };
+  const plain = slide(createRun(), 1);
+  const run = createRun(things);
+  assert.ok(Math.abs(slide(run, 1) - plain * 3) < 1e-6);
+  slide(run, 0.2, hit.speed - 0.1);
+  assert.equal(run.left.length, 2, 'a soft touch keeps everything');
+  slide(run, 0.5, hit.speed);
+  assert.deepEqual(run.left, ['rug'], 'one crash takes one thing');
+  slide(run, 5, hit.speed);
+  assert.deepEqual(run.left, []);
+  assert.ok(slide(run, 0.1) > 0, 'the plant still counts');
+  assert.deepEqual(things, ['lamp', 'rug']);
+});

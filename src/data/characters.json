@@ -242,6 +242,42 @@
         "shoes": "#2a1a14",
         "soles": "#120d0b"
       }
+    },
+    "landlord": {
+      "height": 0.98,
+      "colors": {
+        "hair": "#2e1d17",
+        "skin": "#d3a07c",
+        "eyes": "#5a4630",
+        "brows": "#6d5f55",
+        "lips": "#a8654f",
+        "jacket": "#dfd8c4",
+        "vest": "#7c2f35",
+        "cuffs": "#662329",
+        "stripe": "#d9b46a",
+        "buttons": "#8a7a5c",
+        "glasses": "#5a3d20",
+        "trousers": "#5b5140",
+        "socks": "#b9b3a4",
+        "shoes": "#4a5a4a",
+        "soles": "#2a211b",
+        "metal": "#aab0b6",
+        "brass": "#c79a3e"
+      }
+    },
+    "tolgaMover": {
+      "as": "tolga",
+      "model": "tolgaPorter",
+      "height": 1.05,
+      "colors": {
+        "jacket": "#d9772f",
+        "cuffs": "#b45f22",
+        "shirt": "#efe9dc",
+        "trousers": "#2f3f5c",
+        "badge": "#f2f4f5",
+        "shoes": "#5a4030",
+        "soles": "#2a1d15"
+      }
     }
   },
   "shared": {
@@ -1357,6 +1393,82 @@
       "rightKnee": 2,
       "leftGrip": 72,
       "rightGrip": 14
+    },
+    "leanOut": {
+      "spine": [
+        36,
+        0,
+        0
+      ],
+      "head": [
+        -14,
+        0,
+        0
+      ],
+      "leftArm": [
+        62,
+        22,
+        0
+      ],
+      "leftElbow": 62,
+      "rightArm": [
+        62,
+        22,
+        0
+      ],
+      "rightElbow": 62,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 30,
+      "rightGrip": 30
+    },
+    "lounge": {
+      "spine": [
+        -13,
+        0,
+        0
+      ],
+      "head": [
+        7,
+        0,
+        0
+      ],
+      "leftArm": [
+        14,
+        34,
+        10
+      ],
+      "leftElbow": 42,
+      "rightArm": [
+        14,
+        34,
+        10
+      ],
+      "rightElbow": 42,
+      "leftLeg": [
+        80,
+        12,
+        8
+      ],
+      "leftKnee": 62,
+      "rightLeg": [
+        80,
+        12,
+        8
+      ],
+      "rightKnee": 62,
+      "leftGrip": 16,
+      "rightGrip": 16
     }
   },
   "motion": {

@@ -13,6 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 from hospital import PLACES  # noqa: E402
+from moving import PLACES as MOVING
 from office import PLACES as OFFICE  # noqa: E402
 from shapes import *  # noqa: E402,F403
 
@@ -376,7 +377,7 @@ def doner_knife(m):
 INTERIOR_EXTRAS = {"wiperLeft": lambda m: wiper(m, "wiperLeft", -0.02), "wiperRight": lambda m: wiper(m, "wiperRight", -0.6), "phoneHolder": phone_holder}
 EXTRAS = {"interior": INTERIOR_EXTRAS}
 
-SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, "durum": durum, "donerKnife": doner_knife, **PLACES, **OFFICE}
+SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, "durum": durum, "donerKnife": doner_knife, **PLACES, **OFFICE, **MOVING}
 
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1 :]

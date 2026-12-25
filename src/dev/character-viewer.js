@@ -195,4 +195,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 createPanel({ renderer, first: 'characters', readLines: () => [`${renderer.info.render.triangles} triangles`] });
-window.viewer = { camera, orbit }; // For the console.
+window.viewer = { camera, orbit, cast, carModel }; // For the console.

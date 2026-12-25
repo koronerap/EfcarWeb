@@ -342,6 +342,45 @@ def waiter(look, m):
     return parts
 
 
+def slipover(look, m):
+    """A long-sleeved shirt under a knitted slipover with a row of diamonds."""
+    torso = torso_surface(look, 0.002)
+    ys = np.array([-0.14, -0.1, -0.05, 0.03, 0.1, 0.18, 0.25, 0.31, 0.36, 0.4, 0.43, 0.45]) + SPINE
+    body = fuse([tube([torso.point(circle(40), y) for y in ys]), sleeve(look, 1, 0.495, True), sleeve(look, -1, 0.495, True)], 0.008, m["jacket"], 5)
+    folds(body, look, 0.007)
+    trim_neck(body, 1.385)
+    knit = smooth(push_out(copy(body, m["vest"]), 0.0095), 5)
+    for side in (1, -1):
+        armhole = [(0.136, 1.5), (0.136, 1.32), (0.14, 1.285), (0.15, 1.245), (0.17, 1.21), (0.2, 1.185), (0.2, 0.7), (0.9, 0.7), (0.9, 1.5)]
+        cut(knit, prism([(side * x * look["shoulders"], y) for x, y in armhole], -0.4, 0.4))
+    parts = [lighten(body, 5200)]
+    for side in (1, -1):
+        wrist = Surface([[-0.52, 0.038 * look["sleeve"], 0.038 * look["sleeve"]], [-0.47, 0.044 * look["sleeve"], 0.044 * look["sleeve"]]])
+        cuff = tube([wrist.point(circle(28), y, o) for y, o in ((-0.519, -0.001), (-0.519, 0.006), (-0.472, 0.0075), (-0.468, 0))], m["jacket"])
+        parts.append(limb_part(shade(cuff, 40), look, side))
+    low = SPINE + 0.215
+    opening = lambda y: float(np.interp(y, [low, SPINE + 0.4], [0.0005, 0.07]))
+    cut(knit, wedge(low, SPINE + 0.5, opening, 0.02))
+    parts.append(shade(lighten(knit, 3600), 35))
+    # Ribbed edges along the neck and the hem.
+    for side in (1, -1):
+        edge = [on_front(knit, side * (opening(y) + 0.0055), y, 0.0005) for y in np.linspace(low + 0.004, SPINE + 0.385, 14)]
+        parts.append(shade(along(edge, [0.0062] * 14, m["cuffs"], 7, 0.7), 40))
+    parts.append(ribbed(torso_surface(look, 0.009), SPINE - 0.146, SPINE - 0.098, 160, 0.0085, m["cuffs"]))
+    half, tall = 0.03, 0.043
+    for k in range(-2, 3):
+        rows = []
+        for v in np.linspace(-1, 1, 9):
+            top = np.array([on_front(knit, k * 0.062 + u * half * (1 - abs(v)) + 0.0004 * u, SPINE + 0.07 + v * tall, 0) for u in np.linspace(-1, 1, 7)])
+            rows.append(np.concatenate([top + [0, 0, 0.0024], top[::-1] - [0, 0, 0.004]]))
+        parts.append(shade(tube(rows, m["stripe"]), 40))
+    collar = Surface([[1.3, 0.085, 0.08, -0.009], [1.37, 0.067, 0.066, -0.011], [1.44, 0.057, 0.059, -0.009]])
+    parts.append(arc_band(collar, 1.362, 1.42, 0.3, 0.0055, 0.002, m["jacket"]))
+    for y in (1.355, 1.31, 1.265):
+        parts.append(shade(ball(on_front(body, 0.0, y, 0.001), [0.006, 0.006, 0.0034], m["buttons"], 12, 6), 180))
+    return parts
+
+
 def apron(look, m):
     hips = torso_surface(look, 0)
     angles_ = np.linspace(-1.85, 1.85, 49) + FRONT
@@ -541,7 +580,7 @@ def gown_weights(points, look):
 
 
 FRONT = np.pi / 2
-JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "workwear": workwear, "scrubs": scrubs, "camp": camp, "gown": gown}
+JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "slipover": slipover, "workwear": workwear, "scrubs": scrubs, "camp": camp, "gown": gown}
 
 
 def hand(look, side, material):
@@ -582,7 +621,25 @@ def trousers(look, m):
     return shade(lighten(item, 4200), 38)
 
 
+def slipper(look, side, m):
+    """A sock in a felt slipper that is open at the heel."""
+    ankle = THIGH + SHIN
+    sock = loft([[-0.05, 0.036, 0.1, 0.036], [-0.03, 0.039, 0.106, 0.036], [-0.008, 0.037, 0.09, 0.022], [0.015, 0.036, 0.062, 0.002], [0.045, 0.036, 0.047, -0.01], [0.075, 0.036, 0.042, -0.012]], None, 28, 2.3)
+    sock = fuse([sock], 0.0055, m["socks"], 3)
+    felt = loft([[-0.053, 0.047, 0.122, 0.043], [-0.03, 0.0485, 0.121, 0.042], [-0.004, 0.0455, 0.107, 0.033], [0.012, 0.038, 0.08, 0.026], [0.02, 0.022, 0.05, 0.03]], None, 32, 2.3)
+    felt = fuse([felt], 0.0055, m["shoes"], 3)
+    # Only the front of the foot is covered.
+    cut(felt, box([0, 0, -0.06], [0.3, 0.3, 0.2], None, 0))
+    lighten(sock, 900), lighten(felt, 1100)
+    sole = loft([[-0.065, 0.047, 0.123, 0.044], [-0.061, 0.0505, 0.1275, 0.044], [-0.05, 0.0505, 0.1275, 0.044], [-0.046, 0.048, 0.125, 0.043]], m["soles"], 36, 2.4)
+    item = join([shade(sock, 40), shade(felt, 40), shade(sole, 35)])
+    move(item, lambda p: p + [0, -ankle, 0])
+    return limb_part(item, look, side, LEG_OUT, hip_of(look))
+
+
 def shoe(look, side, m):
+    if look.get("slippers"):
+        return slipper(look, side, m)
     ankle = THIGH + SHIN
     narrow = lambda p: np.stack([p[:, 0] * np.interp(p[:, 2], [-0.08, -0.02, 0.09, 0.16], [0.82, 0.8, 1.04, 0.9]) + np.interp(p[:, 2], [0, 0.17], [0, -0.008]), p[:, 1], p[:, 2]], 1)
     upper = loft([[-0.052, 0.046, 0.121, 0.043], [-0.03, 0.047, 0.12, 0.042], [-0.008, 0.043, 0.1, 0.026], [0.015, 0.038, 0.068, 0.004], [0.045, 0.036, 0.047, -0.01], [0.075, 0.034, 0.04, -0.012]], None, 32, 2.3)
@@ -611,8 +668,8 @@ def on_front_down(item, x, z):
 def create_body(look, m):
     """Returns one object with all clothes and hands, and its bone weights."""
     parts = []
-    if look["jacket"] == "waiter":
-        jacket_parts = waiter(look, m)
+    if look["jacket"] in ("waiter", "slipover"):
+        jacket_parts = JACKETS[look["jacket"]](look, m)
         shade(jacket_parts[0], 32)
         parts += [(item, "arm") for item in jacket_parts]
         return finish_body(look, m, parts)

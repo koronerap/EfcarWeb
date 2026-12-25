@@ -1,6 +1,7 @@
-// Score and drift chain, for one try at an event or a drive around the town.
-export function createRun() {
-  return { finished: false, score: 0, chainTime: 0, chainLeft: 0, multiplier: 1, breaks: 0, longestChain: 0, chained: false, late: false, nearness: 0, wallTime: 0, chainScore: 0, lastChain: undefined, sinceTouch: Infinity, praise: 0 };
+// Score and drift chain, for one try at an event or a drive around the town. `things`
+// are tied on the roof, in the order they fall.
+export function createRun(things) {
+  return { left: things && [...things], sinceDrop: Infinity, finished: false, score: 0, chainTime: 0, chainLeft: 0, multiplier: 1, breaks: 0, longestChain: 0, chained: false, late: false, nearness: 0, wallTime: 0, chainScore: 0, lastChain: undefined, sinceTouch: Infinity, praise: 0 };
 }
 
 function breakChain(run, crashed) {
@@ -23,11 +24,24 @@ function updateNearness(run, scoreRate, gap, { gaps, touchPenaltySeconds, timedF
   if (run.nearness >= timedFrom) run.wallTime += dt;
 }
 
-// `chainStartsBy` and `finish` are places along the route. Without them the run
+// A hit against a wall shakes one thing off. One crash counts once, however often the
+// car bounces.
+function shakeLoad(run, impact, { speed, apartSeconds }, dt) {
+  run.sinceDrop += dt;
+  if (impact < speed || run.sinceDrop < apartSeconds || !run.left.length) return;
+  run.left.shift();
+  run.sinceDrop = 0;
+}
+
+// How often the points count with a load. The plant never falls, so it is at least once.
+export const loadFactor = ({ left }) => (left ? left.length + 1 : 1);
+
+// `hit` tells what shakes a thing off the roof. `chainStartsBy` and `finish` are places along the route. Without them the run
 // has no end.
-export function updateRun(run, { scoreRate, along = 0, impact, gap }, { chainStartsBy, finish = Infinity }, tuning, dt) {
+export function updateRun(run, { scoreRate, along = 0, impact, gap }, { chainStartsBy, finish = Infinity, hit }, tuning, dt) {
   if (run.finished) return;
   updateNearness(run, scoreRate, gap, tuning.nearWall, dt);
+  if (run.left && hit) shakeLoad(run, impact, hit, dt);
   if (impact > tuning.hardHitSpeed) breakChain(run, true);
   else if (scoreRate > 0) {
     run.chained = true;
@@ -43,7 +57,7 @@ export function updateRun(run, { scoreRate, along = 0, impact, gap }, { chainSta
     run.multiplier = Math.min(tuning.maxMultiplier, 1 + Math.floor(run.chainTime / tuning.multiplierSeconds));
     run.praise = tuning.praiseSeconds.filter((seconds) => run.chainTime >= seconds).length;
     const nearWall = tuning.nearWall.multipliers[run.nearness - 1] ?? 1;
-    const points = scoreRate * tuning.pointsPerSecond * run.multiplier * nearWall * dt;
+    const points = scoreRate * tuning.pointsPerSecond * run.multiplier * nearWall * loadFactor(run) * dt;
     run.score += points;
     run.chainScore += points;
   } else if (along > chainStartsBy && run.breaks === 0) {
