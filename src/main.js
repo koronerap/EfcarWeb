@@ -42,6 +42,8 @@ import { formatNumber, onLanguageChange, t, translatePage } from './i18n.js';
 import { createMenu, createPadSteps } from './menu.js';
 import { createMinimap } from './minimap.js';
 import { createPhone } from './phone.js';
+import { createCall } from './call.js';
+import { createMissionTitle } from './mission-title.js';
 import { createPicture } from './picture/picture.js';
 import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
 import { settings } from './settings.js';
@@ -49,7 +51,7 @@ import { createSettingsScreen } from './settings-screen.js';
 import { createCutscene } from './story/cutscene.js';
 import { createDriver } from './story/driver.js';
 import { createLoosePart } from './story/loose-part.js';
-import { chapterOfScene, conversation, createMission, hiddenEvents, plan } from './story/mission.js';
+import { conversation, createMission, hiddenEvents, openingOf, plan } from './story/mission.js';
 import { createPassenger } from './story/passenger.js';
 import { createSaves, nextChapter } from './story/saves.js';
 import { chainPay, closeRoads, createRoute, eventPay, goalsReached, measures, nearestSpot } from './town/events.js';
@@ -97,11 +99,13 @@ async function start() {
   const hints = createHints(ui);
   const eventCard = createEventCard(ui);
   const phone = createPhone(ui);
+  const missionTitle = createMissionTitle(ui);
   const minimap = createMinimap(ui.map);
   const rain = createRain();
   const weather = createWeather();
   const lightning = createLightning();
   const dark = { flash: 0 };
+  const call = createCall(ui, sounds);
   const preview = { mood: null, passenger: '' }; // The developer panel can hold the weather here, and offer somebody a lift.
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
@@ -109,7 +113,7 @@ async function start() {
   const driver = createDriver(model, cabin);
   const passenger = createPassenger({ model, cabin, sounds, ui });
   const loosePart = createLoosePart(world.scene, model);
-  const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, car, calm, getTown: () => getTown(), getPaint });
+  const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, car, calm, getPaint });
   const showcase = createShowcaseCamera({ calm });
   const garageCamera = createGarageCamera({ calm });
   function factoryParts(name) {
@@ -166,6 +170,7 @@ async function start() {
     else if (mode !== 'film') delete ui.menu.dataset.garage;
     ui.hud.hidden = mode !== 'drive';
     if (mode !== 'drive') music.setRadio();
+    if (mode !== 'drive' && mode !== 'film') missionTitle.hide();
     if (mode !== 'garage' && mode !== 'film') ui.balance.hidden = true;
     ui.menu.inert = mode === 'film'; // No second click while the screen goes dark.
     releaseKeys();
@@ -260,24 +265,28 @@ async function start() {
     const save = saves.slots[slot];
     const next = save && plan(save, data.missions);
     const state = next && [slot, next.chapter, next.call, next.goal, next.event, next.ending].join();
-    if (state !== mission?.state) mission = next && { ...next, state, phone: createMission(next, data.missions) };
+    if (state !== mission?.state) mission = next && { ...next, state, phone: createMission(next, data.missions, call.secondsOf) };
     phone.hide();
+    call.stop();
   }
 
   // The phone and the way to the goal, only while driving freely.
   function updateMission(dt) {
     if (!mission || event) return phone.update({ ringing: false, read: [] }, 0);
     const save = saves.slots[slot];
-    const { tone, message } = mission.phone.update(dt);
+    const { tone, message, line, ended } = mission.phone.update(dt);
+    call.update(dt);
+    if (line) call.say(line);
+    if (ended) return beginMission();
     if (tone) sounds.cue('ring');
     if (message) {
       saves.markRead(slot, message);
       phone.buzz();
       sounds.cue('message');
     }
-    const { ringing } = mission.phone;
-    music.setRadio(ringing ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
-    phone.update({ ringing, ...(ringing ? { caller: mission.caller, read: [] } : conversation(save.read, data.missions)) }, dt);
+    const { ringing, talked, busy } = mission.phone;
+    music.setRadio(busy ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
+    phone.update({ ringing, talked, ...(busy ? { caller: mission.caller, read: [] } : conversation(save.read, data.missions)) }, dt);
     if (!mission.goal) return;
     const spot = goalPlace();
     const { near, stopSpeed, redWithin } = data.missions.goals[mission.goal];
@@ -312,7 +321,7 @@ async function start() {
       const { x, z } = goalPlace();
       if (redWithin && Math.hypot(x - car.x, z - car.z) < redWithin) return { hint: 'stop', done: false };
     }
-    if (!save?.done.includes(data.tutorial.chapter) || event || nearby || mission?.phone.ringing) return undefined;
+    if (!save?.done.includes(data.tutorial.chapter) || event || nearby || mission?.phone.busy) return undefined;
     return { hint: FREE_HINTS.find((name) => !save.learned.includes(name)), done: false };
   }
   const learn = (name) => slot >= 0 && !saves.slots[slot].learned.includes(name) && saves.markLearned(slot, name);
@@ -337,14 +346,14 @@ async function start() {
     bigMap.open({ town: track, starts, car, chosen: way?.name, way, save: saves.slots[slot] }, { root, closable: root });
   }
 
-  // Efe picks up. The scene follows, and then he is on the road again.
-  function answerCall() {
-    const { scene } = data.missions.chapters[mission.chapter];
-    const spot = { ...nearestSpot(getTown(), car), speed: data.missions.call.driveOnSpeed };
-    film(scene, () => {
-      saves.markSeen(slot, scene);
-      play(undefined, spot);
-    });
+  // The call is over and the player knows where to go.
+  function beginMission() {
+    const { chapter } = mission;
+    saves.markSeen(slot, openingOf(data.missions.chapters, chapter));
+    music.setRadio();
+    continueMission();
+    showStarts();
+    missionTitle.show(chapterTitle(chapter));
   }
 
   // The car reached the goal: the end of the chapter, or a meeting before its event.
@@ -356,7 +365,7 @@ async function start() {
       saves.markSeen(slot, meeting);
       if (next) play(next);
       else endChapter(chapter);
-    }, { card: false });
+    }, { title: false });
   }
 
   // The last scene of the chapter, and what it brought.
@@ -369,7 +378,7 @@ async function start() {
       saves.markDone(slot, name);
       play(undefined, spot);
       showEnding(name, gift);
-    }, { card: false });
+    }, { title: false });
   }
 
   function showEnding(name, gift) {
@@ -528,24 +537,19 @@ async function start() {
     if (mode === 'film' && !between) return;
     setMode('film');
     sounds.start();
-    const { card = true } = options;
-    ui.chapterNumber.textContent = chapterNumber(chapterOfScene(data.missions.chapters, name), chapters);
-    ui.chapterName.textContent = chapterTitle(name);
-    ui.chapterCard.hidden = true;
+    const { title = true } = options;
+    missionTitle.hide();
     ui.skipScene.hidden = true;
     ui.fade.style.opacity = 0;
-    const { seconds, fadeSeconds } = data.story.chapterCard;
-    await loading.cover(fadeSeconds);
+    await loading.cover(data.story.darkSeconds);
     menu.close();
     setEvent();
     loosePart.show(false);
     ui.cutscene.hidden = false;
-    ui.chapterCard.hidden = !card;
     ui.fade.style.opacity = 1;
-    loading.besideTitle();
-    const read = new Promise((resolve) => setTimeout(resolve, card ? seconds * 1000 : 0));
     const end = () => {
       loading.cover(0);
+      missionTitle.hide();
       ui.cutscene.hidden = true;
       world.hidePlace();
       world.holdSignal();
@@ -564,13 +568,11 @@ async function start() {
       tyres.clear();
       await cutscene.prepare(picture);
       drawEverything(cutscene.camera);
-      await read;
     } catch (error) {
       // The game goes on without its film.
       console.error(error);
       return end();
     }
-    ui.chapterCard.hidden = true;
     ui.skipScene.hidden = false;
     loading.uncover(0);
     Object.assign(weather, createWeather());
@@ -579,6 +581,7 @@ async function start() {
       onEnd: end,
     });
     ui.skipScene.focus();
+    if (title) missionTitle.show(chapterTitle(name));
   }
 
   // The next part of the story: its scene the first time, then the road.
@@ -586,11 +589,12 @@ async function start() {
     slot = index;
     const save = saves.slots[slot];
     saves.markPlayed(slot);
+    mission = undefined; // A call that was left rings again.
     const { chapter, event: first, ending } = plan(save, data.missions);
     if (ending) return endChapter(chapter);
     const { scene } = data.missions.chapters[chapter] ?? {};
     // Without an event a chapter begins with a call in the town.
-    if (!first || save.seen.includes(scene)) return goTo(first);
+    if (!first || !scene || save.seen.includes(scene)) return goTo(first);
     film(scene, () => {
       saves.markSeen(slot, scene);
       play(first);
@@ -605,7 +609,7 @@ async function start() {
   async function leaveMenu(next) {
     if (mode === 'film') return;
     setMode('film');
-    await loading.cover(data.story.chapterCard.fadeSeconds);
+    await loading.cover(data.story.darkSeconds);
     next();
   }
 
@@ -704,7 +708,7 @@ async function start() {
   const leaveEvent = () => goTo(undefined, { x: car.x, z: car.z, heading: car.heading });
 
   function interact() {
-    if (mission?.phone.ringing && !event) return answerCall();
+    if (mission?.phone.ringing && !event) return mission.phone.answer();
     if (!nearby) return;
     const { name, shop } = nearby;
     if (shop) leaveMenu(() => showShop(name));
@@ -865,8 +869,8 @@ async function start() {
       else if (!event && run.lastChain !== lastChain) payChain(run.lastChain);
     }
     tutorial?.update({ car, track: event.route, place, run }, data.tutorial, dt);
-    // The key picks up the phone first.
-    nearby = event || mission?.phone.ringing ? undefined : starts.find((start) => start.type !== 'goal' && Math.hypot(start.x - car.x, start.z - car.z) < data.events.startNear);
+    // The key picks up the phone first, and during a call nothing else begins.
+    nearby = event || mission?.phone.busy ? undefined : starts.find((start) => start.type !== 'goal' && Math.hypot(start.x - car.x, start.z - car.z) < data.events.startNear);
     const save = saves.slots[slot];
     hints.update(tutorial ?? freeHint(save));
     eventCard.update(nearby, save?.events[nearby?.name], Boolean(save));
@@ -877,7 +881,7 @@ async function start() {
       updateGuide(dt / pace);
       if (guest() !== passenger.name) passenger.invite(guest(), event?.tuning.wears).catch(console.error);
       const way = event && { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along };
-      passenger.listen({ hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, ...way }, dt / pace);
+      if (!mission?.phone.busy) passenger.listen({ hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, ...way }, dt / pace);
     }
     sounds.update({ car, input, weather, dt, pace, scraping: place?.gap === 0 });
   }
@@ -1126,7 +1130,7 @@ async function start() {
     for (const name of Object.keys(data.events.list)) choices[`events.list.${name}.type`] = Object.keys(measures);
     for (const name of Object.keys(data.map.roads)) choices[`map.roads.${name}.region`] = Object.keys(data.map.regions);
     for (const name of Object.keys(data.interiors)) choices[`interiors.${name}.dials.cluster`] = CLUSTERS;
-    import('./dev/panel.js').then(({ createPanel }) => createPanel({ renderer, preview, readLines, choices, showShot: (scene, from, repeat) => film(scene, showTitle, { from, repeat }) }));
+    import('./dev/panel.js').then(({ createPanel }) => createPanel({ renderer, preview, readLines, choices, showShot: (scene, from, repeat) => film(scene, showTitle, { from, repeat, title: false }) }));
   }
 }
 

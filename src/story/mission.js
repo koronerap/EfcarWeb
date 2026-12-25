@@ -2,6 +2,9 @@
 // phone rings until somebody answers it, or messages arrive one after another.
 export const chapterOfScene = (chapters, scene) => Object.keys(chapters).find((name) => [chapters[name].scene, chapters[name].meeting, chapters[name].ending].includes(scene));
 
+// What a saved game remembers once the first scene or call of a chapter is over.
+export const openingOf = (chapters, name) => chapters[name].scene ?? name;
+
 // Who calls and writes in a chapter, by the text of the name.
 export const callerIn = (chapter) => chapter?.caller ?? 'callerDad';
 
@@ -21,7 +24,7 @@ export function plan(save, { chapters }) {
   const names = Object.keys(chapters);
   const next = names.find((name) => !save.done.includes(name));
   const chapter = chapters[next];
-  const answered = Boolean(chapter?.goal && save.seen.includes(chapter.scene));
+  const answered = Boolean(chapter?.goal && save.seen.includes(openingOf(chapters, next)));
   const met = Boolean(answered && chapter.meeting && save.seen.includes(chapter.meeting));
   const won = met && (!chapter.event || save.events?.[chapter.event]?.reached > 0);
   const onTheWay = answered && !met;
@@ -33,6 +36,7 @@ export function plan(save, { chapters }) {
     event: chapter?.goal && (!met || won) ? undefined : chapter?.event,
     ending: won ? chapter.ending : undefined,
     caller: callerIn(chapter),
+    talk: chapter?.talk,
     messages: texts.filter((text) => !save.read.includes(text)),
     pace: onTheWay ? chapter.pace : undefined,
   };
@@ -42,18 +46,52 @@ export function plan(save, { chapters }) {
 export const hiddenEvents = (save, { chapters }) =>
   Object.values(chapters).filter(({ meeting, event }) => meeting && event && !save.seen.includes(meeting)).map(({ event }) => event);
 
-export function createMission({ call, messages: texts, pace }, { call: phone, messages: usual }) {
+// `talk` are the lines of the call. "wait 2" is a silence of two seconds.
+// `secondsOf` tells how long one of them takes.
+export function createMission({ call, talk = [], messages: texts, pace }, { call: phone, messages: usual }, secondsOf) {
   const messages = pace ?? usual;
   const waiting = [...texts];
   let wait = waiting.length || !call ? messages.firstAfter : phone.firstAfter;
   let ringLeft = 0;
   let toneIn = 0;
+  let talked; // Seconds since the phone was picked up.
+  let line;
+  let nextIn;
   return {
+    answer() {
+      ringLeft = talked = line = 0;
+      nextIn = phone.pickUpSeconds;
+    },
+    get talked() {
+      return talked;
+    },
+    // Nothing else in the town gets the attention of the player now.
+    get busy() {
+      return ringLeft > 0 || talked !== undefined;
+    },
     get ringing() {
       return ringLeft > 0;
     },
-    // One step of driving. Tells when a tone starts and which message arrived.
+    // One step of driving. Tells when a tone starts, which message arrived, which
+    // line of the call begins and when it is over.
     update(dt) {
+      if (talked !== undefined) {
+        talked += dt;
+        nextIn -= dt;
+        if (nextIn > 0) return {};
+        if (line === talk.length) {
+          talked = undefined;
+          return { ended: true };
+        }
+        const next = talk[line++];
+        const [who, seconds] = next.split(' ');
+        if (who === 'wait') {
+          nextIn = Number(seconds);
+          return {};
+        }
+        nextIn = secondsOf(next) + phone.lineGap;
+        return { line: next };
+      }
       if (ringLeft > 0) {
         ringLeft -= dt;
         toneIn -= dt;

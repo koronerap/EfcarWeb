@@ -5,6 +5,7 @@
   --text: #f0f2f5;
   --muted: #b6bfcc;
   --accent: #ffb454;
+  --gauge: clamp(110px, 22vmin, 190px);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -170,9 +171,6 @@ th { color: var(--muted); }
 
 #cutscene { position: fixed; inset: 0; }
 #fade { position: absolute; inset: 0; background: #000; }
-#chapterCard { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 4px; animation: appear 600ms ease-out; }
-#chapterCard span { color: var(--accent); font-size: 18px; }
-#chapterCard b { font-size: clamp(32px, 6vmin, 60px); line-height: 1.15; }
 #loading { position: fixed; inset: 0; z-index: 10; display: grid; align-content: center; justify-items: center; gap: 36px; background: #0b0d13; }
 #loading h1 { font-size: clamp(48px, 11vh, 96px); }
 #loading .bar { width: 220px; height: 3px; overflow: hidden; border-radius: 2px; background: var(--control); }
@@ -182,8 +180,6 @@ th { color: var(--muted); }
 #loadingWheel .mark { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
 #loadingWheel .rim { fill: none; stroke: var(--muted); stroke-width: 3; }
 #loading:not([data-when='start']) :is(h1, .bar) { display: none; }
-#loading[data-when='title'] { place-content: end; padding: clamp(20px, 5vmin, 56px); background: none; }
-#loading[data-when='title'] #loadingWheel { width: 48px; }
 @keyframes turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #loadingWheel { animation: glow 1.6s ease-in-out infinite alternate; } }
 @keyframes glow { from { filter: brightness(0.5); } }
@@ -205,7 +201,7 @@ th { color: var(--muted); }
 #subtitle b, #talk b { margin-right: 0.6em; color: var(--accent); font-weight: 600; }
 #skipScene { position: absolute; top: 16px; right: 16px; padding: 10px; line-height: 0; background: var(--panel); }
 
-#hud { --gauge: clamp(110px, 22vmin, 190px); position: fixed; inset: 0; pointer-events: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
 #scoreboard { position: absolute; top: 20px; left: 50%; width: 200px; transform: translateX(-50%); display: grid; gap: 6px; text-align: center; }
 #points { font-size: 36px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 #chainText { min-height: 1.5em; font-weight: 600; color: var(--accent); }
@@ -350,6 +346,32 @@ kbd { min-width: 32px; padding: 7px 9px; border: 1px solid var(--muted); border-
 #pins .stars svg { width: 11px; height: 11px; color: var(--accent); fill: var(--accent); }
 @media (max-width: 760px), (max-height: 480px) { #menu #pins button { width: 28px; height: 28px; } #pins svg { width: 15px; height: 15px; } }
 
+/* The name of a mission as it begins, above the speedometer. */
+#missionTitle {
+  position: fixed;
+  right: 36px;
+  bottom: calc(var(--gauge) + 58px);
+  max-width: calc(100% - 72px);
+  margin: 0;
+  color: var(--accent);
+  font: 400 clamp(52px, 12vmin, 116px)/1.1 Yesteryear, "Segoe Script", cursive;
+  text-align: right;
+  -webkit-text-stroke: 0.12em #17110a;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.55));
+  rotate: -5deg;
+  transform-origin: right bottom;
+  pointer-events: none;
+  animation: missionTitle 4s both;
+}
+@keyframes missionTitle {
+  0% { opacity: 0; transform: translateX(30%) scale(1.25); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); }
+  12% { opacity: 1; transform: none; }
+  85% { opacity: 1; transform: translateX(-1.5%); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(-6%); }
+}
+@media (prefers-reduced-motion: reduce) { #missionTitle { animation-name: missionTitleStill; } }
+@keyframes missionTitleStill { 0%, 100% { opacity: 0; } 12%, 85% { opacity: 1; } }
 /* A phone that slides up when somebody calls or writes. */
 #phone { position: absolute; right: 24px; bottom: calc(var(--gauge) + 64px); width: 224px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: 18px 16px 20px; border: 3px solid #2c333f; border-radius: 26px; background: linear-gradient(180deg, #1d2a3a, #10151d); box-shadow: 0 10px 30px rgb(0 0 0 / 0.5); animation: phone 320ms ease-out; }
 #phone::before { content: ''; position: absolute; top: 7px; left: 50%; width: 46px; height: 4px; border-radius: 2px; background: #2c333f; transform: translateX(-50%); }
@@ -365,6 +387,9 @@ kbd { min-width: 32px; padding: 7px 9px; border: 1px solid var(--muted); border-
 #phone[data-kind='call'] #phoneName { font-size: 24px; line-height: 1.2; margin-top: 8px; }
 #phone[data-kind='call'] #phoneTexts { display: none; }
 #phoneState { color: var(--muted); }
+#phone[data-kind='talk'] #phonePicture { grid-row: span 2; }
+#phone[data-kind='talk'] #phoneState { color: #6fdc8c; font-variant-numeric: tabular-nums; line-height: 1.2; }
+#phone[data-kind='talk'] #phoneTexts { display: none; }
 #phoneAnswer { align-self: end; display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 6px 16px 6px 8px; border-radius: 24px; color: #0d2114; background: #6fdc8c; font-weight: 600; }
 #phoneAnswer kbd { color: var(--text); }
 @keyframes phone { from { transform: translateY(110%); } }

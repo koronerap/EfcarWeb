@@ -46,10 +46,6 @@ export function createLoadingScreen({ loading, loadingWheel, loadingBar }) {
       await show(loading, 0, 1, seconds);
       await painted();
     },
-    // Leaves only the wheel, in a corner over the title of a chapter.
-    besideTitle() {
-      loading.dataset.when = 'title';
-    },
     // Opens as soon as the new scene runs smoothly.
     reveal() {
       if (!covers) return;

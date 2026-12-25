@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { callerIn, chapterOfScene, conversation, createMission, hiddenEvents, plan } from '../src/story/mission.js';
+import { callerIn, chapterOfScene, conversation, createMission, hiddenEvents, openingOf, plan } from '../src/story/mission.js';
 import { findCrossings, findStops } from '../src/town/crossings.js';
 import { createTown } from '../src/town/roads.js';
 import { planStops, stopOf } from '../src/town/signals.js';
@@ -9,7 +9,7 @@ import en from '../src/locales/en.js';
 import tr from '../src/locales/tr.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL(`../src/data/${file}.json`, import.meta.url), 'utf8'));
-const [missions, story, events, map] = await Promise.all(['missions', 'story', 'events', 'map'].map(read));
+const [missions, story, events, map, sounds] = await Promise.all(['missions', 'story', 'events', 'map', 'sounds'].map(read));
 const { call, messages, chapters } = missions;
 const save = (part) => ({ done: [], seen: [], read: [], ...part });
 
@@ -35,7 +35,8 @@ test('the story goes from the event to the call, the way and the gift', () => {
 });
 
 test('the third chapter meets at the light, needs one star and then ends', () => {
-  const { scene, goal, meeting, event, ending, messages: texts } = chapters.third;
+  const { goal, meeting, event, ending, messages: texts } = chapters.third;
+  const scene = openingOf(chapters, 'third');
   const before = { done: ['first', 'second'], read: ['messageGift'] };
   assert.equal(plan(save(before), missions).call, true);
   const onTheWay = plan(save({ ...before, seen: [scene] }), missions);
@@ -52,7 +53,8 @@ test('the third chapter meets at the light, needs one star and then ends', () =>
 });
 
 test('the fourth chapter goes from the shop to its event and then to the hospital', () => {
-  const { scene, meeting, event, ending } = chapters.fourth;
+  const { meeting, event, ending } = chapters.fourth;
+  const scene = openingOf(chapters, 'fourth');
   const met = { done: ['first', 'second', 'third'], seen: [scene, meeting] };
   assert.deepEqual([plan(save(met), missions).event, plan(save(met), missions).ending], [event, undefined]);
   assert.equal(plan(save({ ...met, events: { [event]: { best: 9, reached: 1 } } }), missions).ending, ending);
@@ -94,6 +96,27 @@ test('the phone rings again until somebody answers', () => {
   assert.ok(Math.min(...pauses) > call.ringEvery - 0.3 && Math.max(...pauses) > call.again - 0.3);
 });
 
+test('an answered call says every line in turn and then ends', () => {
+  const talk = [...chapters.fourth.talk, 'wait 3', 'efe storyDad'];
+  const mission = createMission({ call: true, talk, messages: [] }, missions, () => 2);
+  for (let time = 0; !mission.ringing; time += 0.1) assert.ok(time < call.firstAfter + 1 && mission.update(0.1));
+  assert.ok(mission.busy);
+  mission.answer();
+  assert.equal(mission.ringing, false);
+  const said = [];
+  for (let time = 0; mission.busy; time += 0.1) {
+    assert.ok(time < 30);
+    const { line, ended, tone } = mission.update(0.1);
+    assert.ok(!tone);
+    if (line) said.push({ time, line });
+    if (ended) said.push({ time, line: 'ended' });
+  }
+  assert.deepEqual(said.map(({ line }) => line), [...chapters.fourth.talk, 'efe storyDad', 'ended']);
+  assert.ok(said.at(-2).time - said.at(-3).time > 5, 'the silence');
+  assert.ok(said.slice(1).every(({ time }, i) => time - said[i].time > 2));
+  assert.equal(mission.talked, undefined);
+});
+
 test('a chapter can send its messages faster', () => {
   const { messages: texts, pace } = chapters.third;
   const came = wait(createMission({ call: false, messages: texts, pace }, missions), pace.firstAfter + pace.every * texts.length);
@@ -111,7 +134,11 @@ test('every message comes once, with time in between', () => {
 
 test('every chapter refers to things that exist', () => {
   for (const [name, chapter] of Object.entries(chapters)) {
-    assert.ok(story.scenes[chapter.scene], name);
+    assert.ok(story.scenes[chapter.scene] || (chapter.talk?.length && chapter.goal), name);
+    for (const line of chapter.talk ?? []) {
+      const [who, text, title = `name${who[0].toUpperCase()}${who.slice(1)}`] = line.split(' ');
+      assert.ok(who === 'wait' ? Number(text) > 0 : sounds.voice[who] && en[title] && tr[title] && en[text] && tr[text], line);
+    }
     assert.ok(chapter.event ? events.list[chapter.event] : missions.goals[chapter.goal] && story.scenes[chapter.ending], name);
     if (chapter.meeting) assert.ok(story.scenes[chapter.meeting] && missions.goals[chapter.goal], name);
     if (chapter.exit) assert.ok(missions.goals[chapter.exit].exit, name);

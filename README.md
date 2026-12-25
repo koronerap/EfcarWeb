@@ -154,14 +154,14 @@ A saved game drives the car from `src/data/car.json` until the player enters a s
 
 ## Missions
 
-`src/data/missions.json`, the Missions tab of the F2 panel, holds the chapters in their order. A chapter shows its `scene` and is done with
+`src/data/missions.json`, the Missions tab of the F2 panel, holds the chapters in their order. A chapter shows its `scene`, or begins with a call that is only heard while the player drives on. `talk` holds the lines of such a call, each as who speaks and the text, like `nazim storyFetch`. A third word is another name to show for the speaker, and `wait 2` is a silence of two seconds. No event or shop opens during a call. As a chapter begins, its name is written in the corner for as long as `title` says. A chapter is done with
 
 - the drift event named in `event`, or
-- the arrival at a place in `goals`, named in `goal`. The scene then begins with a call that the player answers while driving. Until the arrival it rains by `mood` and the `messages` come in one by one. There is no time limit. `ending` is the last scene, `gift` the money it brings and `after` the messages that follow it.
+- the arrival at a place in `goals`, named in `goal`. It then begins with a call that the player answers while driving. Until the arrival it rains by `mood` and the `messages` come in one by one. There is no time limit. `ending` is the last scene, `gift` the money it brings and `after` the messages that follow it.
 
 A chapter may also have a `meeting`, a scene shown at its goal, followed by its `event`. One star there leads to the `ending`. Until the meeting that event is not in the town. Without an `event` the ending follows the meeting at once. `caller` is the locale name of whoever calls and writes, Efe's father if it is left out. `exit` names the goal where the car stands after the chapter. A goal with `stopSpeed` waits until the car stands still, and its traffic light stays red for a car within `redWithin` metres. `pace` gives the messages of one chapter their own times. A chapter with `part` has a parcel on the bonnet in its event, and the `part` of the whole file says when it flies off.
 
-`call` and `messages` hold the times. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
+`call` and `messages` hold the times. The font of the mission names is Yesteryear (SIL Open Font License), from the package `@fontsource/yesteryear`. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
 
 ## Story scenes
 
@@ -173,4 +173,4 @@ The drive behind the main menu and its camera shots are in `src/data/showcase.js
 
 Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. A scene with a `goal` plays where that goal of `missions.json` is: x is to the left of the waiting car and z ahead of it. `signal` sets its traffic light, `headlights` dims the car for people in front of it, and `props` says who holds what. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
 
-`places` lists the models of every place a shot can use as its `location`. The place `road` follows the player's own car along the `drive` of the scene, a route like those of the drift events. A place with a `spot` is a corner of the town itself, given as x, z and the direction it faces. `light` in a scene picks another light than that of its place. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.
+`places` lists the models of every place a shot can use as its `location`. A place with a `spot` is a corner of the town itself, given as x, z and the direction it faces. `light` in a scene picks another light than that of its place. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.

@@ -2,7 +2,7 @@
   "chapters": {
     "first": { "scene": "first", "event": "seafront" },
     "second": {
-      "scene": "second",
+      "talk": ["efe storyDad", "tolga storyNews nameHospital", "tolga storyAsks nameHospital", "nazim storyOil", "wait 2", "nazim storyOilAgain"],
       "goal": "hospital",
       "mood": 0.4,
       "messages": ["messageOil", "messageCheap", "messageAnswer"],
@@ -11,7 +11,7 @@
       "after": ["messageGift"]
     },
     "third": {
-      "scene": "third",
+      "talk": ["nazim storyFetch", "efe storyWhichTolga", "nazim storyHowMany"],
       "goal": "redLight",
       "mood": 0.1,
       "messages": ["messageRed", "messageYellow", "messagePart"],
@@ -22,8 +22,8 @@
       "ending": "thirdEnd"
     },
     "fourth": {
-      "scene": "fourth",
       "caller": "callerFerdi",
+      "talk": ["ferdi storyWhere", "efe storyQueue", "ferdi storyNoQueue"],
       "goal": "kebabShop",
       "mood": 0.1,
       "messages": ["messageSpicy", "messageOrdered", "messageTense"],
@@ -35,7 +35,8 @@
     }
   },
   "coming": "fifth",
-  "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "driveOnSpeed": 12 },
+  "title": { "after": 0.7, "seconds": 4.2 },
+  "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "pickUpSeconds": 0.9, "lineGap": 0.25 },
   "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },
   "part": { "slideSeconds": 0.7, "hitSpeed": 4, "up": 3.2, "outward": 2.5 },
   "goals": {
