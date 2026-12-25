@@ -399,6 +399,9 @@ kbd { min-width: 32px; padding: 7px 9px; border: 1px solid var(--muted); border-
 /* Beside the speedometer, where there is no room above it. */
 @media (max-height: 600px) { #phone { right: calc(var(--gauge) + 48px); bottom: 24px; } }
 @media (max-height: 480px) { #placeName { font-size: 20px; } #phone { zoom: 0.78; right: calc((var(--gauge) + 48px) / 0.78); bottom: calc(24px / 0.78); } }
+/* A call is short enough to stay above the speedometer, away from the spoken words. */
+@media (max-height: 600px) { #phone[data-kind='talk'] { right: 24px; bottom: calc(var(--gauge) + 48px); } }
+@media (max-height: 480px) { #phone[data-kind='talk'] { bottom: calc((var(--gauge) + 48px) / 0.78); } }
 .eyebrow { color: var(--accent); font-size: 18px; font-weight: 600; }
 .slider { display: flex; align-items: center; gap: 16px; }
 .slider input { flex: 1; min-width: 0; accent-color: var(--accent); }
