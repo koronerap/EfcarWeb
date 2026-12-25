@@ -18,6 +18,7 @@ import { createCarState, driftAngle, updateCar } from './game/driving.js';
 import { currentPad, listenForInput, readInput, releaseKeys } from './game/input.js';
 import { createRain } from './game/rain.js';
 import { mix } from './game/math.js';
+import { createLightning } from './game/lightning.js';
 import { createRun, isPerfect, updateRun } from './game/run.js';
 import { createShowcaseCamera } from './game/showcase.js';
 import { createSpeedBlur } from './game/speed-blur.js';
@@ -97,6 +98,8 @@ async function start() {
   const minimap = createMinimap(ui.map);
   const rain = createRain();
   const weather = createWeather();
+  const lightning = createLightning();
+  const dark = { flash: 0 };
   const preview = { mood: null }; // The developer panel can hold the weather here.
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
@@ -904,6 +907,7 @@ async function start() {
     music.setRadio(listening ? cutscene.music : undefined);
     sounds.setActive(listening);
     sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
+    world.strike(dark, camera);
     world.update(car, camera, weather, dt);
     rain.update(camera, weather.rain, dt, cutscene.rainGap);
     model.wet(weather, dt);
@@ -982,6 +986,10 @@ async function start() {
     const { camera } = { title: showcase, garage: garageCamera }[mode] ?? chase;
     if (mode === 'garage') Object.assign(weather, { storm: data.garage.storm, rain: 0, wet: data.garage.wet });
     else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
+    // Only on the road. Players who ask for less motion just hear it.
+    const strike = driving ? lightning.update(weather.storm, data.sky.lightning, dt) : dark;
+    if (driving && strike.thunder) sounds.cue('thunder', data.sky.lightning.thunder);
+    world.strike(calm ? dark : strike, camera);
     world.update(car, camera, weather, dt);
     rain.update(camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
     model.wet(weather, dt);
@@ -1007,6 +1015,7 @@ async function start() {
     window.efcar = {
       car,
       preview,
+      lightning,
       renderer,
       scene: world.scene,
       camera: chase.camera,

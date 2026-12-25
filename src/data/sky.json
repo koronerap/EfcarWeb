@@ -1,0 +1,38 @@
+{
+  "moon": {
+    "height": 24,
+    "size": 2.6,
+    "color": "#fff3d6",
+    "brightness": 0.95,
+    "halo": 0.5
+  },
+  "stars": {
+    "brightness": 1.1,
+    "share": 0.16,
+    "size": 0.13,
+    "twinkle": 0.45
+  },
+  "clouds": {
+    "cover": 0.42,
+    "stormCover": 1.05,
+    "softness": 0.3,
+    "scale": 1.1,
+    "wind": 0.012,
+    "stormWind": 0.03,
+    "moonlight": 0.38,
+    "shade": 0.75
+  },
+  "lightning": {
+    "startsAt": 0.55,
+    "leastSeconds": 7,
+    "mostSeconds": 16,
+    "seconds": 0.55,
+    "color": "#b9ccff",
+    "sky": 0.55,
+    "land": 1.1,
+    "bolt": 20,
+    "aside": 45,
+    "thunderAfter": 1.4,
+    "thunder": 0.55
+  }
+}

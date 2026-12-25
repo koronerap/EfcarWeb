@@ -1,0 +1,25 @@
+{
+  "asphalt": {
+    "cracks": 0.6,
+    "patchShare": 0.3,
+    "patchTone": 0.72,
+    "coverShare": 0.35,
+    "coverRadius": 0.36,
+    "coverColor": "#4b4e54"
+  },
+  "walls": {
+    "brickShare": 0.25,
+    "bricks": 0.45,
+    "peeling": 0.4,
+    "stains": 0.4,
+    "relief": 0.012,
+    "range": 45
+  },
+  "windows": {
+    "depth": 2.8,
+    "light": 1.25,
+    "curtains": 0.5,
+    "drawn": 0.2,
+    "range": 60
+  }
+}

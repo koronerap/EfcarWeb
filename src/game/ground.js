@@ -3,6 +3,7 @@
 // town the painted lines are a second surface.
 import * as THREE from 'three';
 import { lightUniforms, readLight } from '../town/light-map.js';
+import { SQUARE, roadMarks } from '../town/road-marks.js';
 
 const DETAIL_TILES = 8; // Asphalt texture repeats per ground tile.
 const GROUND_TILES = 14;
@@ -53,6 +54,38 @@ float smoothNoise(vec2 at) {
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(cell), hash(cell + vec2(1, 0)), f.x), mix(hash(cell + vec2(0, 1)), hash(cell + 1.0), f.x), f.y);
 }
+#ifdef TOWN
+uniform sampler2D marks;
+uniform vec4 marksArea;
+uniform float cracks, patchTone, coverRadius;
+uniform vec3 coverColor;
+
+// How open the asphalt is, from 0 to 1: long wandering cracks, and nets of short ones
+// where it is worn out.
+float cracksAt(vec2 at, float blur) {
+  float worn = smoothNoise(at * 0.09 + 31.0);
+  vec2 bent = at + (vec2(smoothNoise(at * 1.7), smoothNoise(at * 1.7 + 9.0)) - 0.5) * 0.7;
+  float level = smoothNoise(bent * 0.16 + 3.0) * 0.8 + smoothNoise(bent * 0.55) * 0.2;
+  float slope = max(length(vec2(dFdx(level), dFdy(level))) / max(blur, 0.0001), 0.02);
+  float line = abs(level - 0.5) / slope;
+  float width = 0.009 + 0.012 * smoothNoise(at * 3.0);
+  float open = (1.0 - smoothstep(width, width + blur, line)) * min(1.0, width * 2.0 / blur) * smoothstep(0.35, 0.6, smoothNoise(at * 0.21 + 50.0));
+  float tired = smoothstep(1.0 - cracks * 0.45, 1.1 - cracks * 0.35, worn);
+  if (tired > 0.0) {
+    vec2 cell = floor(at / 0.3), inside = fract(at / 0.3);
+    float first = 8.0, second = 8.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec2 next = vec2(x, y);
+      vec2 away = next + vec2(hash(cell + next), hash(cell + next + 57.0)) - inside;
+      float metres = dot(away, away);
+      if (metres < first) { second = first; first = metres; } else second = min(second, metres);
+    }
+    float gap = (sqrt(second) - sqrt(first)) * 0.15;
+    open = max(open, (1.0 - smoothstep(0.002, 0.008 + blur, gap)) * tired * 0.75 * min(1.0, 0.02 / blur));
+  }
+  return open;
+}
+#endif
 // Expanding ring from one drop per cell.
 vec2 ripple(vec2 at, float offset) {
   vec2 cell = floor(at);
@@ -88,6 +121,63 @@ diffuseColor.rgb = mix(diffuseColor.rgb, paintColor, paint * worn);
 #ifdef PAINT
 // Worn spots let the asphalt through.
 diffuseColor.a = worn;
+#endif
+
+float iron = 0.0;
+#ifdef TOWN
+{
+  float seen = length(cameraPosition - vWorld);
+  float blur = max(length(vec2(length(dFdx(vWorld.xz)), length(dFdy(vWorld.xz)))) * 0.7, 0.002);
+  float near = smoothstep(42.0, 22.0, seen);
+  float whole = 1.0; // Neither mended nor covered.
+  #ifndef PAINT
+  vec2 square = (vWorld.xz - marksArea.xy) / SQUARE;
+  if (seen < 90.0 && all(greaterThanEqual(square, vec2(0.0))) && all(lessThan(square, marksArea.zw))) {
+    vec2 inside = fract(square) * SQUARE;
+    ivec2 at = ivec2(square);
+    vec4 cover = texelFetch(marks, at, 0);
+    vec4 mended = texelFetch(marks, at + ivec2(0, int(marksArea.w)), 0);
+    if (mended.w > 0.0) {
+      float turn = floor(mended.z / 10.0) / 50.0;
+      vec2 away = inside - mended.xy;
+      vec2 place = vec2(away.x * sin(turn) + away.y * cos(turn), away.x * cos(turn) - away.y * sin(turn));
+      place += (vec2(smoothNoise(vWorld.xz * 5.0), smoothNoise(vWorld.xz * 5.0 + 40.0)) - 0.5) * 0.05;
+      vec2 edge = abs(place) - vec2(mod(mended.z, 10.0), mended.w);
+      float outside = max(edge.x, edge.y);
+      float patched = smoothstep(blur, -blur, outside);
+      // Sealed with a line of tar.
+      float seam = (1.0 - smoothstep(0.02, 0.03 + blur, abs(outside))) * min(1.0, 0.05 / blur);
+      diffuseColor.rgb *= mix(1.0, patchTone, patched) * (1.0 - 0.45 * seam);
+      whole -= patched;
+    }
+    if (cover.w > 0.0) {
+      vec2 away = inside - cover.xy;
+      float middle = length(away);
+      if (middle < coverRadius * 1.4) {
+        vec2 place = vec2(away.x * cos(cover.z) - away.y * sin(cover.z), away.x * sin(cover.z) + away.y * cos(cover.z));
+        iron = smoothstep(blur, -blur, middle - coverRadius * 1.16);
+        float rib = 0.10 * coverRadius / 0.36;
+        vec2 cell = abs(fract(place / rib) - 0.5);
+        float raised = smoothstep(0.36, 0.3, max(cell.x, cell.y)) * smoothstep(coverRadius * 0.86, coverRadius * 0.82, middle);
+        float gap = 1.0 - smoothstep(0.008, 0.012 + blur, abs(middle - coverRadius));
+        float rim = 1.0 - smoothstep(0.012, 0.02 + blur, abs(middle - coverRadius * 1.16));
+        float detail = smoothstep(0.06, 0.02, blur);
+        vec3 metal = coverColor * mix(0.85, 0.62 + 0.5 * raised + 0.25 * step(coverRadius, middle), detail) * (1.0 - 0.75 * gap * detail);
+        diffuseColor.rgb = mix(diffuseColor.rgb, metal, iron) * (1.0 - 0.5 * rim);
+        whole = min(whole, 1.0 - iron);
+      }
+    }
+  }
+  #endif
+  if (near > 0.0 && cracks > 0.0) {
+    float open = cracksAt(vWorld.xz, blur) * near * max(whole, 0.0);
+    #ifdef PAINT
+    diffuseColor.a *= 1.0 - open * 0.85;
+    #else
+    diffuseColor.rgb *= 1.0 - open * 0.62;
+    #endif
+  }
+}
 #endif
 
 // Puddles start in the lowest spots and spread as the ground gets wetter.
@@ -145,11 +235,16 @@ export function createAsphalt(anisotropy, reflection) {
     ripples: value(0),
     reflectionMap: value(reflection.texture),
     reflectionMatrix: value(reflection.matrix),
+    cracks: value(0),
+    patchTone: value(1),
+    coverRadius: value(0.36),
+    coverColor: value(new THREE.Color()),
+    ...roadMarks,
   };
 
   function createMaterial(kind, defines = {}, options = {}) {
     const material = new THREE.MeshStandardMaterial({ map, ...options });
-    material.defines = { ...material.defines, ...defines };
+    material.defines = { ...material.defines, SQUARE: SQUARE.toFixed(1), ...defines };
     material.customProgramCacheKey = () => kind;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms, lightUniforms);
@@ -163,7 +258,7 @@ export function createAsphalt(anisotropy, reflection) {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${declarations}`)
         .replace('#include <map_fragment>', surface)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, wetRoughness, max(wet * 0.7, puddle));')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.5, iron), wetRoughness, max(wet * 0.7, puddle));')
         .replace('#include <opaque_fragment>', reflections);
     };
     return material;
@@ -186,6 +281,10 @@ export function createAsphalt(anisotropy, reflection) {
       uniforms.paintColor.value.set(ground.paint);
       uniforms.paintWear.value = ground.paintWear;
       uniforms.tileSize.value = ground.tileSize;
+    },
+    applySurfaces({ asphalt }) {
+      for (const name of ['cracks', 'patchTone', 'coverRadius']) uniforms[name].value = asphalt[name];
+      uniforms.coverColor.value.set(asphalt.coverColor);
     },
     applyAtmosphere({ wet }) {
       uniforms.darkening.value = wet.darkening;

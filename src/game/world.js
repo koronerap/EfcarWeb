@@ -12,29 +12,11 @@ import { standOn } from './footing.js';
 import { createAsphalt, createLot } from './ground.js';
 import { mix } from './math.js';
 import { createReflection } from './reflection.js';
+import { createRoadMarks } from '../town/road-marks.js';
+import { createSky } from './sky.js';
 import { createSkyline } from './skyline.js';
 import { createSurroundings } from './surroundings.js';
 import { createTownStage } from '../town/stage.js';
-
-function createSky() {
-  const uniforms = { zenith: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, hazeFalloff: { value: 1 } };
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    vertexShader: `varying vec3 vDirection;
-      void main() { vDirection = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec3 vDirection; uniform vec3 zenith; uniform vec3 horizon; uniform float hazeFalloff;
-      void main() {
-        float height = max(normalize(vDirection).y, 0.0);
-        gl_FragColor = vec4(mix(horizon, zenith, 1.0 - exp(-height * hazeFalloff)), 1.0);
-      }`,
-  });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), material);
-  mesh.renderOrder = -1;
-  mesh.frustumCulled = false;
-  return { mesh, uniforms };
-}
 
 function createMarkers() {
   const material = new THREE.MeshBasicMaterial();
@@ -78,6 +60,7 @@ export function createWorld(renderer) {
   let stage;
   let town = {};
   let studio;
+  let flash = 0; // Of lightning, from 0 to 1.
   lotGroup.add(lot.mesh, markers.group);
   scene.add(lotGroup, sky.mesh, skyline.mesh, ambient, moon, lampLight);
 
@@ -87,12 +70,14 @@ export function createWorld(renderer) {
 
   // Clear and storm colours are kept ready so frames only blend them.
   const clear = { zenith: new THREE.Color(), horizon: new THREE.Color() };
+  const bright = new THREE.Color();
   const storm = { zenith: new THREE.Color(), horizon: new THREE.Color() };
 
   function applyData() {
     const { world, atmosphere } = data;
     asphalt.applyWorld(world);
     asphalt.applyAtmosphere(atmosphere);
+    asphalt.applySurfaces(data.surfaces);
     lot.apply(world);
     skyline.apply(world);
     markers.apply(world);
@@ -109,13 +94,17 @@ export function createWorld(renderer) {
     sky.uniforms.hazeFalloff.value = world.sky.hazeFalloff;
     const skyOnly = new THREE.Scene().add(sky.mesh);
     environment?.dispose();
-    environment = reflections.fromScene(skyOnly, 0, 0.1, 1000);
+    environment = sky.plain(() => reflections.fromScene(skyOnly, 0, 0.1, 1000));
     scene.environment = environment.texture;
     scene.add(sky.mesh);
   }
   applyData();
   onDataChange('world', applyData);
   onDataChange('atmosphere', applyData);
+  onDataChange('surfaces', () => {
+    asphalt.applySurfaces(data.surfaces);
+    if (town.track) createRoadMarks(town.track, data.surfaces.asphalt);
+  });
 
   function applyEffects() {
     const { range, softness, bias } = data.effects.shadow;
@@ -174,8 +163,16 @@ export function createWorld(renderer) {
       scene.fog.density = mix(world.fog.density, atmosphere.storm.fogDensity, level) * settings.graphics.fog;
       ambient.intensity = mix(world.light.ambient, atmosphere.storm.ambient, level);
       moon.intensity = mix(world.light.moonStrength, atmosphere.storm.moonStrength, level);
+      sky.update(moon, level, dt);
+      moon.color.set(world.light.moon);
+      if (flash) {
+        const { color, land } = data.sky.lightning;
+        moon.color.lerp(bright.set(color), flash);
+        moon.intensity += land * flash;
+        ambient.intensity += land * flash * 0.3;
+      }
       causticUniforms.moonOnWater.value.copy(moon.color).multiplyScalar(moon.intensity / Math.PI);
-      setRimSky(ambient.intensity / world.light.ambient);
+      setRimSky(Math.min(1, ambient.intensity / world.light.ambient));
       skyline.update(camera, world.skyline.brightness * mix(1, atmosphere.storm.skyline, level));
       asphalt.update(weather, dt);
 
@@ -199,6 +196,11 @@ export function createWorld(renderer) {
     },
     // Leaves out one place of the town, while a story scene shows its own.
     hidePlace: (name) => town.stage?.hide(name),
+    // Lights up the sky and the town for a moment.
+    strike(strike, camera) {
+      flash = strike.flash;
+      sky.strike(strike, camera);
+    },
     // A lamp beside the parked car, while the garage menus are open.
     setStudio(light) {
       studio = light;

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { addRim } from '../picture/rim.js';
 import { causticUniforms, caustics } from './caustics.js';
+import { facadeBend, facadeCode, facadePaint, facadeUniforms, facadeVertex } from './facades.js';
 import { SHORE_RANGE, lightUniforms, readLight } from './light-map.js';
 
 export const hash = `
@@ -30,7 +31,7 @@ float slabs(vec2 at, vec2 size, float shift) {
 }`;
 
 // Adds the lamp light, and lets a material change its own colour in `paint`.
-function lit(material, wetness, { key, vertex = '', assign = '', declare = '', paint = '', bend = '', uniforms = {}, glow = '' }) {
+function lit(material, wetness, { key, vertex = '', assign = '', declare = '', paint = '', bend = '', uniforms = {}, glow = '', rough = '' }) {
   material.customProgramCacheKey = () => `town ${key}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, lightUniforms, uniforms, { wet: wetness });
@@ -52,7 +53,7 @@ function lit(material, wetness, { key, vertex = '', assign = '', declare = '', p
       .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nvarying float vAbove; // Metres above the ground.\nuniform float wet;\n${readLight}\n${noise}\n${declare}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 spot = townSpot(vTown.xz);\n${paint}\ndiffuseColor.rgb *= 1.0 - wet * 0.3;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${bend}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - wet * 0.45;')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - wet * 0.45;\n${rough}`)
       .replace(
         '#include <opaque_fragment>',
         `vec3 facing = inverseTransformDirection(normal, viewMatrix);
@@ -106,20 +107,21 @@ export function createTownMaterials(wetness, map) {
     }),
     shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', declare: caustics, uniforms: causticUniforms, glow: 'outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
     barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),
-    // `part`: how strongly it glows, a number for windows that are lit by
-    // chance, and how much of the building's own colour it takes.
+    // `part`: how strongly it glows, a number for windows that are lit by chance or one
+    // below 0 for walls, and how much of the building's own colour it takes.
     kit: addRim(lit(standard({ vertexColors: true }), wetness, {
       key: 'kit',
-      vertex: 'attribute vec3 part;\nattribute vec4 own;\nvarying vec3 vPart;\nvarying vec4 vOwn;',
-      assign: 'vPart = part;\nvOwn = own;',
-      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;' + caustics,
-      uniforms: { litWindows: { value: map.litWindows ?? 0.4 }, ...causticUniforms },
-      paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);',
+      vertex: 'attribute vec3 part;\nattribute vec4 own;\nvarying vec3 vPart;\nvarying vec4 vOwn;\n' + facadeVertex.declare,
+      assign: 'vPart = part;\nvOwn = own;\n' + facadeVertex.assign,
+      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;' + facadeCode + caustics,
+      uniforms: { litWindows: { value: map.litWindows ?? 0.4 }, ...causticUniforms, ...facadeUniforms },
+      paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);' + facadePaint,
+      bend: facadeBend,
+      rough: 'roughnessFactor = mix(roughnessFactor, 0.12, glass);',
       glow: `
         float chance = hash(vec2(floor(vPart.y + 0.5), floor(vOwn.a * 997.0)));
         float on = vPart.y < 0.5 ? 1.0 : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
-        outgoingLight = mix(outgoingLight, vPart.y < 0.5 ? outgoingLight : outgoingLight * 0.35, 1.0 - on);
-        outgoingLight += diffuseColor.rgb * vPart.x * on;
+        outgoingLight += mix(diffuseColor.rgb, room, glass) * vPart.x * on;
         if (spot.a * ${SHORE_RANGE.toFixed(1)} < 8.0) outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));`,
     }), 'town'),
   };

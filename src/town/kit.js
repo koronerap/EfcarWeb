@@ -6,12 +6,36 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { data } from '../data/index.js';
 import { loadFile } from '../models.js';
 import { settings } from '../settings.js';
+import { WALLS } from './facades.js';
 
 const LOW = 2.2; // Metres. Lower things lean with the ground.
 const BASE = 7; // Metres a house reaches into the ground.
 const WALL = 0.6; // The base is as wide as the house is below this height.
 const SHADOW_LENGTH = 30; // Metres a shadow may reach into the picture from outside.
 const REFRESH = 10; // Metres driven before the list of near things is made again.
+
+// Where a corner lies on its window: metres to the right of the middle and above it, and
+// the size of the pane. The height of shop windows is negative.
+function paneOf({ position, normal }, ids, isShop) {
+  const { count } = position;
+  const pane = new Float32Array(count * 4);
+  const panes = new Map();
+  for (let i = 0; i < count; i++) {
+    const [nx, nz] = [normal.getX(i), normal.getZ(i)];
+    if (Math.hypot(nx, nz) < 0.5) continue;
+    const key = [ids(i), Math.round(nx * 4), Math.round(nz * 4)].join();
+    const along = position.getX(i) * nz - position.getZ(i) * nx;
+    const up = position.getY(i);
+    const box = panes.get(key) ?? { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity, corners: [] };
+    Object.assign(box, { left: Math.min(box.left, along), right: Math.max(box.right, along), bottom: Math.min(box.bottom, up), top: Math.max(box.top, up) });
+    box.corners.push([i, along, up]);
+    panes.set(key, box);
+  }
+  for (const { left, right, bottom, top, corners } of panes.values()) {
+    for (const [i, along, up] of corners) pane.set([along - (left + right) / 2, up - (bottom + top) / 2, right - left, (top - bottom) * (isShop ? -1 : 1)], i * 4);
+  }
+  return pane;
+}
 
 // Joins the parts of a model. Their colours move into the corners.
 export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
@@ -31,11 +55,13 @@ export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
     for (let i = 0; i < count; i++) {
       color.toArray(tint, i * 3);
       part[i * 3] = glow[name] ?? 0;
-      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : 0;
+      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : (WALLS[name] ?? 0);
       part[i * 3 + 2] = tinted.includes(name) ? 1 : 0;
     }
     piece.setAttribute('color', new THREE.BufferAttribute(tint, 3));
     piece.setAttribute('part', new THREE.BufferAttribute(part, 3));
+    const pane = isWindow && uv ? paneOf(piece.attributes, (i) => uv.getX(i), name === 'shopWindow') : new Float32Array(count * 4);
+    piece.setAttribute('pane', new THREE.BufferAttribute(pane, 4));
     return piece;
   });
   return mergeGeometries(pieces);

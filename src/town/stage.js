@@ -7,6 +7,7 @@ import { glowMaterial, instances } from './glow.js';
 import { createKit } from './kit.js';
 import { createLightMap, lightUniforms } from './light-map.js';
 import { createTownMaterials } from './materials.js';
+import { createRoadMarks } from './road-marks.js';
 import { createSea } from './sea.js';
 import { createSurfaces } from './surfaces.js';
 
@@ -14,6 +15,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   const { map } = data;
   const group = new THREE.Group();
   const materials = createTownMaterials(asphalt.uniforms.wet, map);
+  createRoadMarks(town, data.surfaces.asphalt);
   const surfaces = createSurfaces(town, map);
   const sea = createSea(map, town.shore);
   const kit = createKit(kinds, map, materials.kit, town.terrain);

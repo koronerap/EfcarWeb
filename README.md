@@ -31,6 +31,12 @@ The default keys are in `src/data/controls.json`. What a player changes in the s
 - `surroundings` is what paint, glass and metal mirror: a cube of six pictures around the car, redrawn one side per frame with everything within `range` metres.
 - `beads` are the rain drops standing on the car. The water its tyres throw up is `spray` in `src/data/atmosphere.json`.
 
+`src/data/surfaces.json` holds what the roads, walls and windows show up close: cracks, mended spots and covers in the asphalt, bricks, falling plaster and the marks of rain, and the rooms behind the windows. All of it is drawn by the materials in `src/game/ground.js` and `src/town/facades.js` without a single triangle, and fades out beyond `range` metres.
+
+In `src/data/driving.json` a slide starts above `drift.minSpeed` and lives on down to `drift.endSpeed`, so a car that slows down in a bend keeps sliding through it. Only the part above `minSpeed` earns points. Nitro in a slide pushes the car into the bend: `nitro.driftTurn` says how much, and `nitro.driftPush` how much of its push still makes the car faster.
+
+`src/data/sky.json` holds the moon, the stars, the clouds and the lightning. It strikes only while driving, once the storm passes `startsAt`, and `leastSeconds` keeps the strikes apart. Players who ask their system for less motion hear the thunder without the flash.
+
 The cockpit of the vehicle is also what one sees through its windows, with Efe at the wheel. `windows.opacity` in `src/data/car.json` says how dark the glass is. The painted shell goes on under the windows, so `src/game/open-cabin.js` takes that lid off when a vehicle is loaded.
 
 `src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, `surroundings` sides of the cube per frame and `headlightShadows` the size of their pictures. 0 turns each of them off. Without `townShadows` only the car and people throw shadows.
