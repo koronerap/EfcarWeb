@@ -1,0 +1,783 @@
+{
+  "maxCars": 16,
+  "storm": 0,
+  "wet": 0.8,
+  "camera": {
+    "fov": 34,
+    "follow": 5,
+    "spin": 5,
+    "dragRate": 0.006,
+    "stickRate": 2.2,
+    "carUp": 0.24,
+    "narrow": 1.5
+  },
+  "light": {
+    "color": "#ffe9cf",
+    "strength": 34,
+    "aside": 3.5,
+    "height": 4.5,
+    "ahead": 3
+  },
+  "photo": {
+    "width": 256,
+    "height": 208,
+    "background": "#2b3341",
+    "paint": "#c9d2de",
+    "skyLight": 2.2,
+    "lampLight": 3,
+    "fill": 1.25,
+    "carbon": "#565f6d"
+  },
+  "finishes": {
+    "gloss": {
+      "roughness": 0.08,
+      "metalness": 0.1
+    },
+    "metallic": {
+      "roughness": 0.3,
+      "metalness": 0.7
+    },
+    "candy": {
+      "roughness": 0.05,
+      "metalness": 0.45,
+      "edge": {
+        "hue": 0.06,
+        "light": 0
+      }
+    },
+    "pearl": {
+      "roughness": 0.16,
+      "metalness": 0.35,
+      "edge": {
+        "hue": 0,
+        "light": 0.55
+      }
+    },
+    "satin": {
+      "roughness": 0.42,
+      "metalness": 0.15
+    },
+    "matte": {
+      "roughness": 0.8,
+      "metalness": 0
+    },
+    "chrome": {
+      "roughness": 0.06,
+      "metalness": 0.94,
+      "edge": {
+        "hue": 0,
+        "light": 0.3
+      }
+    },
+    "shift": {
+      "roughness": 0.2,
+      "metalness": 0.6,
+      "edge": {
+        "hue": 0.3,
+        "light": 0
+      }
+    },
+    "twilight": {
+      "roughness": 0.2,
+      "metalness": 0.6,
+      "edge": {
+        "hue": 0.62,
+        "light": 0
+      }
+    }
+  },
+  "patterns": {
+    "none": {},
+    "twin": {
+      "way": [
+        1,
+        0,
+        0
+      ],
+      "mirror": true,
+      "band": [
+        0.07,
+        0.25
+      ]
+    },
+    "single": {
+      "way": [
+        1,
+        0,
+        0
+      ],
+      "band": [
+        0.2,
+        0.44
+      ],
+      "second": [
+        0.475,
+        0.5
+      ]
+    },
+    "halves": {
+      "way": [
+        1,
+        0,
+        0
+      ],
+      "band": [
+        0,
+        9
+      ]
+    },
+    "chevron": {
+      "way": [
+        0.75,
+        0,
+        1
+      ],
+      "mirror": true,
+      "band": [
+        0.62,
+        0.86
+      ],
+      "second": [
+        0.98,
+        1.1
+      ]
+    },
+    "arrows": {
+      "way": [
+        0.75,
+        0,
+        1
+      ],
+      "mirror": true,
+      "repeat": 0.5,
+      "band": [
+        0.1,
+        0.27
+      ]
+    },
+    "belt": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        0.4,
+        0.5
+      ],
+      "second": [
+        0.52,
+        0.535
+      ]
+    },
+    "taxi": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        0.46,
+        0.58
+      ],
+      "squares": 0.06
+    },
+    "pinstripes": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "repeat": 0.055,
+      "band": [
+        0.02,
+        0.029
+      ]
+    },
+    "wave": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "wave": [
+        0.07,
+        1.5
+      ],
+      "band": [
+        0.42,
+        0.6
+      ],
+      "second": [
+        0.64,
+        0.67
+      ]
+    },
+    "twoTone": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        -1,
+        0.52
+      ]
+    },
+    "sunset": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "soft": 0.28,
+      "band": [
+        -9,
+        0.5
+      ]
+    },
+    "fade": {
+      "way": [
+        0,
+        0,
+        1
+      ],
+      "soft": 1.1,
+      "band": [
+        -9,
+        -0.2
+      ]
+    },
+    "tips": {
+      "way": [
+        0,
+        0,
+        1
+      ],
+      "band": [
+        -9,
+        -1.35
+      ],
+      "second": [
+        1.35,
+        9
+      ]
+    },
+    "slash": {
+      "way": [
+        0,
+        -0.55,
+        1
+      ],
+      "band": [
+        -0.75,
+        -0.3
+      ],
+      "second": [
+        -0.22,
+        -0.14
+      ]
+    },
+    "zebra": {
+      "way": [
+        0.35,
+        0.5,
+        1
+      ],
+      "wave": [
+        0.05,
+        0.9
+      ],
+      "repeat": 0.26,
+      "band": [
+        0.03,
+        0.13
+      ]
+    },
+    "camo": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        -9,
+        9
+      ],
+      "spots": 0.3
+    },
+    "splashes": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        -9,
+        0.62
+      ],
+      "soft": 0.02,
+      "spots": 0.13
+    },
+    "checker": {
+      "way": [
+        0,
+        1,
+        0
+      ],
+      "band": [
+        -9,
+        9
+      ],
+      "squares": 0.16
+    }
+  },
+  "stance": {
+    "height": {
+      "min": -0.05,
+      "max": 0.06,
+      "step": 0.005
+    },
+    "frontCamber": {
+      "min": 0,
+      "max": 8,
+      "step": 0.5
+    },
+    "rearCamber": {
+      "min": 0,
+      "max": 8,
+      "step": 0.5
+    },
+    "track": {
+      "min": 0,
+      "max": 0.045,
+      "step": 0.005
+    }
+  },
+  "colors": {
+    "paint": [
+      "#ffffff",
+      "#f3ead7",
+      "#b9c0c9",
+      "#8f979f",
+      "#6b737e",
+      "#3f464f",
+      "#23272e",
+      "#060708",
+      "#4a0a10",
+      "#7a0f16",
+      "#d3202a",
+      "#e85a5a",
+      "#5c3a21",
+      "#8a5a34",
+      "#b5651d",
+      "#f0591e",
+      "#ff8a5c",
+      "#f5a312",
+      "#f7d417",
+      "#d9c7a0",
+      "#fff07a",
+      "#8ec63a",
+      "#c6e24a",
+      "#b7d9a5",
+      "#2f4a2a",
+      "#1f7a3e",
+      "#0b4d3c",
+      "#0f8f8c",
+      "#7fd6c2",
+      "#3aa7e0",
+      "#a9d8f5",
+      "#141f5c",
+      "#0c2a66",
+      "#1c4fc4",
+      "#6f7fe0",
+      "#5b2a9c",
+      "#a58be0",
+      "#3a1650",
+      "#d23c8f",
+      "#f59ac4"
+    ],
+    "rim": [
+      "#ffffff",
+      "#f3ead7",
+      "#b9c0c9",
+      "#8f979f",
+      "#6b737e",
+      "#3f464f",
+      "#23272e",
+      "#060708",
+      "#7a0f16",
+      "#d3202a",
+      "#8a5a34",
+      "#f0591e",
+      "#b8894a",
+      "#ee9f17",
+      "#f7d417",
+      "#d9c7a0",
+      "#8ec63a",
+      "#1f7a3e",
+      "#0f8f8c",
+      "#3aa7e0",
+      "#141f5c",
+      "#1c4fc4",
+      "#5b2a9c",
+      "#d23c8f"
+    ],
+    "glass": [
+      "#6b737e",
+      "#3b4654",
+      "#0d1117",
+      "#5b1a1f",
+      "#b8782a",
+      "#6a4a12",
+      "#2f6b2f",
+      "#0f5a4c",
+      "#0f6f9c",
+      "#1c4b92",
+      "#3d2470",
+      "#7a2f5c"
+    ],
+    "caliper": [
+      "#ffffff",
+      "#b9c0c9",
+      "#23272e",
+      "#060708",
+      "#7a0f16",
+      "#d3202a",
+      "#f0591e",
+      "#f7d417",
+      "#d8a03a",
+      "#8ec63a",
+      "#1f7a3e",
+      "#0f8f8c",
+      "#3aa7e0",
+      "#1c4fc4",
+      "#5b2a9c",
+      "#d23c8f"
+    ],
+    "pattern": [
+      "#ffffff",
+      "#f3ead7",
+      "#b9c0c9",
+      "#8f979f",
+      "#6b737e",
+      "#3f464f",
+      "#23272e",
+      "#060708",
+      "#4a0a10",
+      "#7a0f16",
+      "#d3202a",
+      "#e85a5a",
+      "#5c3a21",
+      "#8a5a34",
+      "#b5651d",
+      "#f0591e",
+      "#ff8a5c",
+      "#f5a312",
+      "#f7d417",
+      "#d9c7a0",
+      "#fff07a",
+      "#8ec63a",
+      "#c6e24a",
+      "#b7d9a5",
+      "#2f4a2a",
+      "#1f7a3e",
+      "#0b4d3c",
+      "#0f8f8c",
+      "#7fd6c2",
+      "#3aa7e0",
+      "#a9d8f5",
+      "#141f5c",
+      "#0c2a66",
+      "#1c4fc4",
+      "#6f7fe0",
+      "#5b2a9c",
+      "#a58be0",
+      "#3a1650",
+      "#d23c8f",
+      "#f59ac4"
+    ],
+    "neon": [
+      "none",
+      "#ffffff",
+      "#ff2a2a",
+      "#ff7a1a",
+      "#ffb066",
+      "#ffd21f",
+      "#9dff1f",
+      "#1dff8a",
+      "#1affd0",
+      "#19d3ff",
+      "#7fe8ff",
+      "#2f6bff",
+      "#a23cff",
+      "#5a3cff",
+      "#ff2fae",
+      "#ff7ad0"
+    ],
+    "headlight": [
+      "#ffffff",
+      "#ff8f8f",
+      "#ffb02e",
+      "#ffd24a",
+      "#ffe6bd",
+      "#d8ff8a",
+      "#8dffb0",
+      "#7fb8ff",
+      "#9cf2ff",
+      "#bfe0ff",
+      "#b58cff",
+      "#ff9adf"
+    ],
+    "flame": [
+      "#ffffff",
+      "#ff2a2a",
+      "#ff8a8a",
+      "#ff7a1a",
+      "#ffd21f",
+      "#b7ff2a",
+      "#4dff4d",
+      "#19ffd9",
+      "#7fb8ff",
+      "#2f6bff",
+      "#a23cff",
+      "#ff2fae"
+    ],
+    "smoke": [
+      "#ffffff",
+      "#aeb6c6",
+      "#5b616b",
+      "#2f333a",
+      "#d95555",
+      "#e0904a",
+      "#e0cf5a",
+      "#5fc97e",
+      "#4fc3d9",
+      "#5f8fe0",
+      "#9a6fdc",
+      "#dd6fb0"
+    ]
+  },
+  "views": {
+    "overview": {
+      "angle": 38,
+      "pitch": 9,
+      "distance": 7.4,
+      "target": [
+        0,
+        0.6,
+        0
+      ],
+      "photoTarget": [
+        0,
+        0.62,
+        0
+      ],
+      "photoRadius": 2.3
+    },
+    "paint": {
+      "angle": 50,
+      "pitch": 12,
+      "distance": 7.2,
+      "target": [
+        0,
+        0.6,
+        0
+      ]
+    },
+    "frontBumper": {
+      "angle": 24,
+      "pitch": 7,
+      "distance": 5,
+      "target": [
+        0,
+        0.5,
+        1.3
+      ]
+    },
+    "hood": {
+      "angle": 28,
+      "pitch": 27,
+      "distance": 5.8,
+      "target": [
+        0,
+        0.75,
+        1
+      ]
+    },
+    "skirts": {
+      "angle": 68,
+      "pitch": 5,
+      "distance": 5.4,
+      "target": [
+        0.4,
+        0.45,
+        0
+      ]
+    },
+    "rearBumper": {
+      "angle": 154,
+      "pitch": 8,
+      "distance": 5,
+      "target": [
+        0,
+        0.55,
+        -1.4
+      ]
+    },
+    "spoiler": {
+      "angle": 138,
+      "pitch": 17,
+      "distance": 5,
+      "target": [
+        0,
+        0.9,
+        -1.4
+      ]
+    },
+    "wheels": {
+      "angle": 72,
+      "pitch": 5,
+      "distance": 3.4,
+      "target": [
+        0.8,
+        0.4,
+        1.1
+      ]
+    },
+    "exhaust": {
+      "angle": 162,
+      "photoAngle": 116,
+      "pitch": 6,
+      "distance": 3.6,
+      "target": [
+        0,
+        0.4,
+        -1.8
+      ]
+    },
+    "glass": {
+      "angle": 48,
+      "pitch": 22,
+      "distance": 5,
+      "target": [
+        0,
+        0.95,
+        0
+      ]
+    },
+    "caliper": {
+      "angle": 78,
+      "pitch": 4,
+      "distance": 2.4,
+      "target": [
+        0.8,
+        0.35,
+        1.3
+      ]
+    },
+    "fenders": {
+      "angle": 62,
+      "pitch": 9,
+      "distance": 6,
+      "target": [
+        0.4,
+        0.5,
+        0
+      ],
+      "photoCorner": true
+    },
+    "roof": {
+      "angle": 52,
+      "pitch": 20,
+      "distance": 6.4,
+      "target": [
+        0,
+        0.9,
+        -0.1
+      ]
+    },
+    "mirrors": {
+      "angle": 36,
+      "pitch": 10,
+      "distance": 4.4,
+      "target": [
+        0.7,
+        0.85,
+        0.5
+      ],
+      "photoAngle": 30,
+      "photoCorner": true
+    },
+    "patternShape": {
+      "angle": 46,
+      "pitch": 20,
+      "distance": 7,
+      "target": [
+        0,
+        0.6,
+        0
+      ]
+    },
+    "pattern": {
+      "angle": 46,
+      "pitch": 20,
+      "distance": 7,
+      "target": [
+        0,
+        0.6,
+        0
+      ]
+    },
+    "neon": {
+      "angle": 58,
+      "pitch": 14,
+      "distance": 7.4,
+      "target": [
+        0,
+        0.4,
+        0
+      ]
+    },
+    "headlight": {
+      "angle": 22,
+      "pitch": 7,
+      "distance": 5,
+      "target": [
+        0,
+        0.55,
+        1.4
+      ]
+    },
+    "flame": {
+      "angle": 148,
+      "pitch": 9,
+      "distance": 5,
+      "target": [
+        0,
+        0.45,
+        -1.9
+      ]
+    },
+    "stance": {
+      "angle": 84,
+      "pitch": 4,
+      "distance": 6.4,
+      "target": [
+        0,
+        0.5,
+        0
+      ]
+    },
+    "plate": {
+      "angle": 172,
+      "pitch": 8,
+      "distance": 3.6,
+      "target": [
+        0,
+        0.5,
+        -2
+      ]
+    }
+  }
+}

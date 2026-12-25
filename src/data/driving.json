@@ -1,0 +1,69 @@
+{
+  "engine": {
+    "maxSpeed": 42,
+    "acceleration": 13,
+    "braking": 24,
+    "coasting": 2.5,
+    "reverseSpeed": 9,
+    "handbrakeBraking": 5,
+    "shiftSpeeds": [
+      10,
+      17,
+      25,
+      33
+    ],
+    "shiftSeconds": 0.16
+  },
+  "nitro": {
+    "acceleration": 15,
+    "maxSpeed": 56,
+    "burnSeconds": 2.5,
+    "driftFillSeconds": 6,
+    "refillSeconds": 40,
+    "startAmount": 0.5
+  },
+  "grip": {
+    "turnRadius": 7,
+    "corneringForce": 17,
+    "alignRate": 5,
+    "yawResponse": 16
+  },
+  "drift": {
+    "minSpeed": 8,
+    "looseningRate": 6,
+    "recoveryRate": 1.7,
+    "exitAngle": 7,
+    "maxAngle": 62,
+    "steerRate": 125,
+    "alignWithThrottle": 0.35,
+    "alignWithoutThrottle": 2.2,
+    "corneringForce": 25,
+    "speedLoss": 7,
+    "yawResponse": 9
+  },
+  "steering": {
+    "pressRate": 5,
+    "releaseRate": 8
+  },
+  "slowMotion": {
+    "drifting": 0.5
+  },
+  "wall": {
+    "railOffset": 0.5,
+    "bounce": 0.15,
+    "friction": 5,
+    "straightenInEvents": true,
+    "straightenInTown": false,
+    "endsDriftFrom": 3
+  },
+  "score": {
+    "minAngle": 10,
+    "fullAngle": 32,
+    "fullSpeed": 18
+  },
+  "intensity": {
+    "buildUpSeconds": 5,
+    "recoverSeconds": 12,
+    "holdSeconds": 1.5
+  }
+}

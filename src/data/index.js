@@ -1,0 +1,41 @@
+// All tunable values. The developer panel edits these objects in place, so read
+// them when needed instead of copying them.
+import atmosphere from './atmosphere.json';
+import audio from './audio.json';
+import camera from './camera.json';
+import car from './car.json';
+import characters from './characters.json';
+import cockpit from './cockpit.json';
+import controls from './controls.json';
+import driving from './driving.json';
+import events from './events.json';
+import garage from './garage.json';
+import graphics from './graphics.json';
+import hud from './hud.json';
+import interiors from './interiors.json';
+import levels from './levels.json';
+import map from './map.json';
+import minimap from './minimap.json';
+import missions from './missions.json';
+import roadside from './roadside.json';
+import scoring from './scoring.json';
+import shops from './shops.json';
+import showcase from './showcase.json';
+import sounds from './sounds.json';
+import story from './story.json';
+import tutorial from './tutorial.json';
+import vehicles from './vehicles.json';
+import world from './world.json';
+
+export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, atmosphere, levels, map, events, shops, roadside, scoring, sounds, hud, minimap, controls, characters, story, missions, showcase, garage, tutorial, graphics };
+
+const listeners = [];
+
+// For values that are baked into textures, materials or buffers.
+export function onDataChange(file, listener) {
+  listeners.push({ file, listener });
+}
+
+export function notifyDataChange(file) {
+  for (const entry of listeners) if (entry.file === file) entry.listener();
+}

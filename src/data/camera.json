@@ -1,0 +1,78 @@
+{
+  "views": {
+    "near": {
+      "distance": 5.6,
+      "height": 1.75,
+      "lookHeight": 1.05,
+      "lookAhead": 3.5,
+      "fov": 60,
+      "widening": 1,
+      "shaking": 1
+    },
+    "far": {
+      "distance": 8.4,
+      "height": 2.7,
+      "lookHeight": 1.15,
+      "lookAhead": 4.5,
+      "fov": 58,
+      "widening": 0.8,
+      "shaking": 0.8
+    },
+    "hood": {
+      "fromEyes": false,
+      "aside": 0,
+      "above": 0.34,
+      "ahead": 0.05,
+      "lookDown": 6,
+      "fov": 62,
+      "lookIntoDrift": 0.35,
+      "lean": 0.5,
+      "sway": 0,
+      "nod": 0,
+      "widening": 0.8,
+      "shaking": 0.7
+    },
+    "driver": {
+      "fromEyes": true,
+      "aside": 0,
+      "above": 0,
+      "ahead": 0,
+      "lookDown": 7,
+      "fov": 62,
+      "lookIntoDrift": 0.45,
+      "lean": 0.35,
+      "sway": 0.05,
+      "nod": 0.05,
+      "widening": 0.35,
+      "shaking": 0.45
+    }
+  },
+  "followRate": 8,
+  "followDamping": 0.75,
+  "travelBias": 0.6,
+  "accelerationPull": 0.55,
+  "nitroPull": 1.1,
+  "pullRate": 5,
+  "sway": 0.55,
+  "swayRate": 5,
+  "roll": 3,
+  "speedFov": 18,
+  "driftFov": 4,
+  "nitroFov": 14,
+  "fovRate": 5,
+  "shake": {
+    "speed": 0.08,
+    "drift": 0.1,
+    "nitro": 0.15,
+    "impact": 1.8,
+    "impactSpeed": 12,
+    "impactSeconds": 0.6,
+    "frequency": 38
+  },
+  "blur": {
+    "startsAt": 0.55,
+    "speed": 0.07,
+    "nitro": 0.09,
+    "clearRadius": 0.28
+  }
+}

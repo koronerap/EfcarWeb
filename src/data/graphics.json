@@ -1,0 +1,26 @@
+{
+  "high": {
+    "resolution": 1,
+    "reflections": 1,
+    "fog": 1,
+    "rain": 1,
+    "shadows": true,
+    "speedBlur": true
+  },
+  "medium": {
+    "resolution": 0.8,
+    "reflections": 0.7,
+    "fog": 1,
+    "rain": 0.7,
+    "shadows": true,
+    "speedBlur": true
+  },
+  "low": {
+    "resolution": 0.6,
+    "reflections": 0.5,
+    "fog": 1.5,
+    "rain": 0.5,
+    "shadows": false,
+    "speedBlur": false
+  }
+}

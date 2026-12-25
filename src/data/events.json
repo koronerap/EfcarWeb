@@ -1,0 +1,19 @@
+{
+  "list": {
+    "seafront": { "type": "points", "route": "ring 425 1272", "goals": [2000, 4500, 8000], "money": [150, 250, 400], "mood": 0.28 },
+    "northRoad": { "type": "chain", "route": "ring 1040 1880", "goals": [7, 13, 20], "money": [150, 250, 400], "mood": 0.1 },
+    "westShore": { "type": "nearWall", "route": "ring 330 -524", "goals": [4, 8, 14], "money": [150, 250, 400], "mood": 0.1 },
+    "harbour": { "type": "chain", "route": "ring 880 96", "goals": [6, 11, 17], "money": [150, 250, 400], "mood": 0.35 },
+    "coastTour": { "type": "points", "route": "ring 1290 -496", "goals": [4000, 8000, 14000], "money": [300, 500, 800], "mood": 0.2 }
+  },
+  "repeatShare": 0.4,
+  "freeDrift": { "moneyPerThousand": 4, "smallest": 5 },
+  "chainStartsBy": 160,
+  "startNear": 9,
+  "road": { "before": 14, "after": 70 },
+  "barrier": { "pitch": 2.1, "depth": 0.5 },
+  "gate": { "beside": 0.95, "span": 16 },
+  "sign": { "height": 3.1, "size": 1.3, "bob": 0.12, "turnsPerSecond": 0.16, "beam": 0.09, "beamRadius": 2.4, "beamHeight": 5 },
+  "colors": { "points": "#ffb454", "chain": "#5cc8ff", "nearWall": "#ff5a48" },
+  "glow": { "bulb": 0.9, "lampGlass": 2, "neonA": 0.35, "neonB": 0.35, "signalRed": 0.35 }
+}

@@ -1,0 +1,197 @@
+// The buildings, trees and street furniture of the town. Every region is placed in
+// its own file, such as art/coast.blend, which also holds the models they share.
+// Every model is drawn once for all its places.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { data } from '../data/index.js';
+import { loadFile } from '../models.js';
+
+const REFRESH = 10; // Metres driven before the list of near things is made again.
+
+// Joins the parts of a model. Their colours move into the corners.
+export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
+  const color = new THREE.Color();
+  const pieces = parts.map(({ geometry, name, matrix, color: own }) => {
+    if (!own && !colors[name]) console.error(`There is no color for "${name}"`);
+    const piece = new THREE.BufferGeometry();
+    piece.setIndex(geometry.index);
+    for (const key of ['position', 'normal']) piece.setAttribute(key, matrix ? geometry.attributes[key].clone() : geometry.attributes[key]);
+    if (matrix) piece.applyMatrix4(matrix);
+    const { count } = geometry.attributes.position;
+    color.set(own ?? colors[name] ?? '#ff00ff');
+    const tint = new Float32Array(count * 3);
+    const part = new Float32Array(count * 3);
+    const isWindow = windows.includes(name);
+    const { uv } = geometry.attributes;
+    for (let i = 0; i < count; i++) {
+      color.toArray(tint, i * 3);
+      part[i * 3] = glow[name] ?? 0;
+      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : 0;
+      part[i * 3 + 2] = tinted.includes(name) ? 1 : 0;
+    }
+    piece.setAttribute('color', new THREE.BufferAttribute(tint, 3));
+    piece.setAttribute('part', new THREE.BufferAttribute(part, 3));
+    return piece;
+  });
+  return mergeGeometries(pieces);
+}
+
+function placeAt(text) {
+  const [x, y, z, degrees] = text.split(' ').map(Number);
+  return new THREE.Matrix4().makeRotationY((degrees * Math.PI) / 180).setPosition(x, y, z);
+}
+
+// All meshes below an object, as one model.
+function partsOf(object) {
+  const parts = [];
+  object.updateMatrixWorld(true);
+  object.traverse((mesh) => {
+    if (mesh.isMesh) parts.push({ geometry: mesh.geometry, name: mesh.material.name, matrix: mesh.matrixWorld });
+  });
+  return parts;
+}
+
+// Buildings of the story stand in the town as well.
+async function loadLandmark({ model, at, without }) {
+  const { scene } = await loadFile(model);
+  for (const name of without) scene.getObjectByName(name)?.removeFromParent();
+  return { places: [placeAt(at)], parts: partsOf(scene), colors: 'story' };
+}
+
+// A car for the dealer's window, wearing the parts of the story's car.
+async function loadCarOnShow(name, paint, at, view) {
+  const { car, vehicles } = data;
+  const { model, body } = vehicles[name];
+  const [{ scene }, { scene: shared }] = await Promise.all([loadFile(model), loadFile('car')]);
+  const chosen = new THREE.Group();
+  // Slots without a choice have one stock part.
+  const fixed = scene.children.map((part) => part.name.split('_')).filter(([slot, variant]) => variant === 'stock' && !car.parts[slot]);
+  for (const [slot, variant] of [...Object.entries(car.parts), ...fixed]) {
+    const source = ['wheels', 'brakes', 'exhaust'].includes(slot) ? shared : scene;
+    const part = source.getObjectByName(`${slot}_${variant}`);
+    if (!part) continue; // Some slots may stay empty.
+    if (slot === 'brakes') continue; // Too small to see from the road.
+    if (slot !== 'wheels') {
+      if (slot === 'exhaust') part.position.add({ x: 0, y: body.lift, z: -body.exhaustBack });
+      chosen.add(part);
+      continue;
+    }
+    for (const [x, z] of [[body.frontWheelX, body.frontAxle], [body.rearWheelX, body.rearAxle]]) {
+      for (const side of [1, -1]) {
+        const wheel = part.clone();
+        wheel.position.set(x * side, body.wheelRadius, z);
+        wheel.scale.setScalar(body.wheelRadius / 0.32);
+        if (side < 0) wheel.rotation.y = Math.PI;
+        chosen.add(wheel);
+      }
+    }
+  }
+  const parts = partsOf(chosen);
+  for (const part of parts) if (part.name === 'paint') part.color = paint;
+  return { places: [placeAt(at)], parts, colors: 'car', view };
+}
+
+const chance = (x, z) => {
+  const value = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+// The models of a file by the name of their mesh, and where they were placed.
+async function readKinds(file) {
+  const { parser, scene } = await loadFile(file);
+  scene.updateMatrixWorld(true);
+  const kinds = {};
+  const { nodes, meshes, materials } = parser.json;
+  // Meshes with several materials arrive as a group with one child for each.
+  scene.traverse((object) => {
+    const id = parser.associations.get(object);
+    if (id?.nodes === undefined || nodes[id.nodes].mesh === undefined) return;
+    const { mesh } = nodes[id.nodes];
+    const kind = (kinds[meshes[mesh].name] ??= { places: [], parts: [] });
+    if (!kind.parts.length) (object.isMesh ? [object] : object.children).forEach((part, i) => kind.parts.push({ geometry: part.geometry, name: materials[meshes[mesh].primitives[i].material].name }));
+    kind.places.push(object.matrixWorld.clone());
+  });
+  return kinds;
+}
+
+// The other regions only bring places for the models of the coast, and their own.
+async function readRegions([coast, ...others]) {
+  const [kinds, ...more] = await Promise.all([coast, ...others].map(readKinds));
+  for (const [name, kind] of more.flatMap((region) => Object.entries(region))) {
+    if (kinds[name]) kinds[name].places.push(...kind.places);
+    else kinds[name] = kind;
+  }
+  return kinds;
+}
+
+// `kinds` is what stands in the town and `events` the parts of the drift events.
+export async function loadKit() {
+  const [kinds, events] = await Promise.all([readRegions(Object.keys(data.map.regions)), readKinds('events')]);
+  const { landmarks, carsOnShow } = data.map;
+  await Promise.all([
+    ...Object.entries(landmarks).map(async ([name, landmark]) => (kinds[name] = await loadLandmark(landmark))),
+    ...carsOnShow.vehicles.map(async (name, i) => (kinds[`${name}OnShow`] = await loadCarOnShow(name, carsOnShow.paint[i], carsOnShow.at[i], carsOnShow.view))),
+  ]);
+  return { kinds, events: Object.fromEntries(Object.entries(events).map(([name, { parts }]) => [name, parts])) };
+}
+
+export function createKit(kinds, map, material) {
+  const group = new THREE.Group();
+  const facades = map.facades.map((value) => new THREE.Color(value));
+  const place = new THREE.Vector3();
+  const { story, car } = data;
+  const paints = { story: { colors: { ...story.colors, paint: car.colors.paint }, glow: story.glow }, car: { colors: car.colors, glow: { headlight: 0.4, taillight: 0.3 } } };
+  const drawn = Object.entries(kinds).map(([name, { places, parts, colors, view = Infinity }]) => {
+    const geometry = bake(parts, paints[colors] ?? map);
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.InstancedMesh(geometry, material, places.length);
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    const own = new THREE.InstancedBufferAttribute(new Float32Array(places.length * 4), 4);
+    geometry.setAttribute('own', own);
+    group.add(mesh);
+    const spots = places.map((matrix) => {
+      place.setFromMatrixPosition(matrix);
+      const seed = chance(place.x, place.z);
+      return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() };
+    });
+    return { mesh, own, spots, view };
+  });
+
+  let from;
+  let hidden;
+  return {
+    group,
+    places: (name) => drawn.find(({ mesh }) => mesh.name === name)?.spots ?? [],
+    // A story scene brings its own model of the place it plays at.
+    hide(name) {
+      hidden = name;
+      from = undefined;
+    },
+    // Only what the fog lets through is drawn.
+    update(x, z, range) {
+      if (from && Math.hypot(x - from.x, z - from.z) < REFRESH && Math.abs(range - from.range) < 5) return;
+      from = { x, z, range };
+      for (const { mesh, own, spots, view } of drawn) {
+        let count = 0;
+        for (const spot of spots) {
+          if (Math.hypot(spot.x - x, spot.z - z) > Math.min(range, view) + REFRESH + spot.size) continue;
+          mesh.setMatrixAt(count, spot.matrix);
+          spot.color.toArray(own.array, count * 4);
+          own.array[count * 4 + 3] = spot.seed;
+          count++;
+        }
+        mesh.count = count;
+        mesh.visible = count > 0 && mesh.name !== hidden;
+        mesh.instanceMatrix.needsUpdate = own.needsUpdate = true;
+      }
+    },
+    dispose() {
+      for (const { mesh } of drawn) {
+        mesh.geometry.dispose();
+        mesh.dispose();
+      }
+    },
+  };
+}

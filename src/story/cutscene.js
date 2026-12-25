@@ -1,0 +1,454 @@
+// Plays the story scenes described in story.json inside the game's own world.
+import * as THREE from 'three';
+import { data, onDataChange } from '../data/index.js';
+import { clamp, ease, mix, radians } from '../game/math.js';
+import { pointAt } from '../game/track.js';
+import { t } from '../i18n.js';
+import { createRoute } from '../town/events.js';
+import { createWipers } from '../cabin/wipers.js';
+import { createChart } from './chart.js';
+import { createCharacter } from './character.js';
+import { createLights } from './lights.js';
+import { createSignText } from '../sign-text.js';
+import { createPhoneProp } from './phone-prop.js';
+import { loadPlace, setCarPaint } from './place.js';
+
+const HIDDEN_LAYER = 1;
+const READING_SPEED = 15; // Letters spoken in a second.
+const smooth = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
+const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
+const nameKey = (who) => `name${who[0].toUpperCase()}${who.slice(1)}`;
+// Somebody in other clothes keeps the name and the voice.
+const personOf = (who) => data.characters.cast[who].as ?? who;
+const FOLLOWS_CAR = ['interior', 'road']; // Places that move with the car.
+
+export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, getTown, getPaint }) {
+  const camera = new THREE.PerspectiveCamera(40, 1, data.story.camera.near, 1200);
+  const root = new THREE.Group();
+  const locations = Object.fromEntries(Object.keys(data.story.places).map((name) => [name, new THREE.Group()]));
+  root.add(...Object.values(locations));
+  const weatherOut = { mood: 0 };
+  let sunk = 0; // How far the flowers hang down, from 0 to 1.
+  const loading = {}; // Models and people by name, kept for the next scene.
+  const parts = { cast: {} };
+  let playing; // The running scene.
+
+  // Loads a place with everything in it. The way to a place without models is short.
+  async function build(name) {
+    const { models, at, town } = data.story.places[name];
+    const group = locations[name];
+    const loaded = await Promise.all(models.map(loadPlace));
+    if (loaded.length) group.add(...loaded);
+    if (at) group.position.set(...at);
+    if (town) {
+      // The sea and the quay are those of the town around it.
+      const landmark = data.map.landmarks[town];
+      for (const part of landmark.without) group.getObjectByName(part)?.removeFromParent();
+      group.position.y = Number(landmark.at.split(' ')[1]);
+    }
+    if (name === 'cafe') parts.chart = createChart(group.getObjectByName('pages'));
+    if (name === 'interior') {
+      const size = () => loaded[0].scale.setScalar(data.story.interior.scale);
+      size();
+      onDataChange('story', size);
+      parts.wipers = createWipers(group);
+    }
+    if (name === 'hospital') {
+      // Whoever lies on the stretcher or pushes it goes with it.
+      parts.stretcher = new THREE.Group();
+      parts.stretcher.add(loaded[1]);
+      group.add(parts.stretcher);
+      const sign = group.getObjectByName('sign');
+      sign.add(createSignText('signEmergency', new THREE.Box3().setFromBufferAttribute(sign.geometry.attributes.position)));
+      parts.doors = ['doorLeft', 'doorRight'].map((part) => group.getObjectByName(part));
+    }
+  }
+
+  // Only the places and people of one scene. The rest arrives with its own scene.
+  function load(name) {
+    const shots = Object.values(data.story.scenes[name].shots);
+    const once = (key, start) => (loading[key] ??= start().catch((error) => {
+      delete loading[key]; // The next try loads it again.
+      throw error;
+    }));
+    if (!parts.lights) {
+      parts.lights = createLights(scene);
+      parts.lights.remove();
+    }
+    return Promise.all([
+      ...new Set(shots.map((shot) => shot.location).filter(Boolean)),
+    ].map((place) => once(place, () => build(place))).concat(
+      [...new Set(shots.flatMap((shot) => Object.keys(shot.actors ?? {})))].map((who) => once(who, async () => (parts.cast[who] = await createCharacter(who)))),
+      once('bouquet', async () => (parts.flowers = await loadPlace('bouquet'))),
+      once('phone', async () => (parts.phone = createPhoneProp(await loadPlace('phone')))),
+    ));
+  }
+
+  // Only the shapes disappear. The lamps stay on, since a changed number of
+  // lights makes the graphics card prepare every material again.
+  function showCar(shown) {
+    carModel.traverse((object) => object.isMesh && object.layers.set(shown ? 0 : HIDDEN_LAYER));
+  }
+
+  const point = new THREE.Vector3();
+  const gripPoint = new THREE.Vector3();
+  const carState = { ...car };
+
+  // The deck is one step above the pavement, and the road one step below it.
+  const floorAt = (z) => (locations.cafe.visible ? 0.15 * THREE.MathUtils.smoothstep(3.45 - z, 0, 0.5) - locations.cafe.position.y * THREE.MathUtils.smoothstep(z, 4.2, 4.5) : 0);
+
+  function pointFor(name, own) {
+    const { points, held } = data.story;
+    const character = parts.cast[name];
+    if (character) return character.headPosition(point);
+    if (name === 'camera') return point.copy(camera.position);
+    if (name === 'page') return parts.chart.grip(point);
+    if (own && name === 'ear') return own.root.localToWorld(own.headPoint(point, held.ear));
+    if (own && held[name]) return own.root.localToWorld(point.set(...held[name]));
+    if (name === 'flowers') return parts.flowers.getWorldPosition(point);
+    if (name === 'phone') return parts.phone.model.getWorldPosition(point);
+    const at = points[playing.location]?.[name];
+    if (at) return locations[playing.location].localToWorld(point.set(...at));
+    return locations[playing.location].getObjectByName(name)?.getWorldPosition(point);
+  }
+
+  // Everything a shot does not mention stays as the shots before it left it.
+  function enter(index) {
+    const { state, shots } = playing;
+    const shot = shots[index];
+    const { camera: before, music: heard } = state;
+    playing.index = index;
+    playing.time = 0;
+    playing.said = playing.cued = false;
+    Object.assign(state, { ...shot, actors: { ...state.actors, ...shot.actors } });
+    if (shot.location) playing.arrivedAt = index;
+    playing.location = state.location;
+    for (const name of Object.keys(shot.actors ?? {})) playing.movedAt[name] = index;
+    if (shot.car) playing.carShot = index;
+    if (shot.stretcher) playing.stretcherShot = index;
+    if (shot.answered) playing.answeredAt ??= playing.total;
+    ui.subtitle.hidden = true;
+    for (const character of Object.values(parts.cast)) character.setTalking(false);
+    // On a cut everybody is already in the new pose. When the camera moves on
+    // from where it was, or the shot asks for it, they change in front of it.
+    const goesOn = before && shot.camera.from.every((value, i) => value === before.to[i]);
+    playing.settle = !goesOn && !shot.easeIn;
+    // The song kept arriving while it was silent. Continue with what plays now.
+    if (heard?.volume === 0 && state.music.volume > 0) music.catchUp();
+  }
+
+  function placeCar(shotTime, dt) {
+    if (playing.route) {
+      // On the road through the town, as fast as the shot says.
+      playing.speed = ease(playing.speed, playing.state.speed, data.story.drive.speedRate, dt);
+      playing.along += playing.speed * dt;
+      const { x, z, heading } = pointAt(playing.route, playing.along);
+      const before = carState.speed;
+      Object.assign(carState, { x, z, speed: playing.speed, heading, travel: heading, acceleration: dt ? clamp((playing.speed - before) / dt, -6, 6) : 0, looseness: 0, turnRate: 0, steer: 0, boosting: false, impact: 0, shiftLeft: 0, gear: 2 });
+      return followCar();
+    }
+    // A scene in a room leaves the car where it is.
+    if (!playing.scene.parked) return Object.assign(carState, { ...car, speed: 0 });
+    const [x, z, heading] = playing.scene.parked;
+    const angle = radians(heading);
+    let at = { x, z, speed: 0 };
+    if (playing.carShot === playing.index && playing.state.car) {
+      const { from, to, seconds } = playing.state.car;
+      const progress = clamp(shotTime / seconds, 0, 1);
+      // Rolls in at an even speed, then brakes softly.
+      const eased = 1 - (1 - progress) ** 2;
+      at = { x: mix(from[0], to[0], eased), z: mix(from[1], to[1], eased), speed: ((2 * (1 - progress)) / seconds) * Math.hypot(to[0] - from[0], to[1] - from[1]) };
+    }
+    Object.assign(carState, { x: at.x, z: at.z, speed: at.speed, heading: angle, travel: angle, acceleration: at.speed > 0.1 ? -4 : 0, looseness: 0, turnRate: 0, steer: 0, boosting: false, impact: 0, shiftLeft: 0, gear: 0 });
+    followCar();
+  }
+
+  function followCar() {
+    for (const name of FOLLOWS_CAR) {
+      locations[name].position.set(carState.x, 0, carState.z);
+      locations[name].rotation.y = carState.heading;
+    }
+  }
+
+  // The stretcher rolls through the corridor and the doors swing open for it.
+  function placeStretcher(time) {
+    const { stretcher: move, doors } = playing.state;
+    if (playing.location !== 'hospital') return 0;
+    const progress = playing.stretcherShot === playing.index ? clamp(time / playing.shots[playing.index].seconds, 0, 1) : 1;
+    parts.stretcher.position.set(mix(move.from[0], move.to[0], progress), 0, mix(move.from[1], move.to[1], progress));
+    parts.stretcher.rotation.y = radians(move.heading);
+    const open = smooth(clamp((progress - doors[0]) / (doors[1] - doors[0]), 0, 1)) * radians(data.story.doorDegrees);
+    parts.doors.forEach((door, i) => (door.rotation.y = i ? open : -open));
+    return progress < 1 ? Math.hypot(move.to[0] - move.from[0], move.to[1] - move.from[1]) / playing.shots[playing.index].seconds : 0;
+  }
+
+  // Back and forth over the glass, with a sound at each end. They are heard best
+  // when nothing else is.
+  function moveWipers(dt) {
+    if (!playing.state.wipers || playing.location === 'road') return;
+    const { seconds } = data.story.wipers;
+    const before = Math.floor((playing.wiped / seconds) * 2);
+    playing.wiped += dt;
+    parts.wipers.show(playing.wiped);
+    if (playing.location === 'interior' && Math.floor((playing.wiped / seconds) * 2) > before) sounds.cue('wiper', 1 - playing.state.music.volume * 0.7);
+  }
+
+  function placeActors(dt, rolling) {
+    const { state, time, index, shots } = playing;
+    for (const [name, character] of Object.entries(parts.cast)) {
+      const actor = state.actors[name];
+      // Whoever is not named after the story moves to a new place stays behind.
+      character.root.visible = Boolean(actor) && playing.movedAt[name] >= playing.arrivedAt;
+      if (!character.root.visible) continue;
+      const parent = actor.rides ? parts.stretcher : locations[playing.location];
+      if (character.root.parent !== parent) parent.add(character.root);
+      const [x, z, heading] = actor.at;
+      const [toX, toZ] = actor.to;
+      const { seconds } = shots[playing.movedAt[name]];
+      const progress = playing.movedAt[name] === index ? clamp(time / seconds, 0, 1) : 1;
+      const far = Math.hypot(toX - x, toZ - z);
+      // Short walks end before the shot does.
+      const pace = far > 0 && far < 1.2 ? clamp(progress * 1.6, 0, 1) : progress;
+      const eased = far < 1.2 ? 1 - (1 - pace) ** 2 : pace;
+      const speed = far > 0 && pace < 1 ? (far / seconds) * (far < 1.2 ? 3.2 * (1 - pace) : 1) : 0;
+      const at = [mix(x, toX, eased), mix(z, toZ, eased)];
+      character.root.position.set(at[0], actor.lift + (playing.location === 'cafe' ? floorAt(at[1]) : 0), at[1]);
+      character.root.rotation.y = radians(heading);
+      character.root.updateWorldMatrix(true, false);
+      character.setWalking(actor.rides === 'pushing' ? rolling : speed);
+      character.setPose(actor.pose);
+      character.setExpression(actor.expression);
+    }
+    // Looks and hands need everybody in place.
+    for (const [name, character] of Object.entries(parts.cast)) {
+      if (!character.root.visible) continue;
+      const actor = state.actors[name];
+      character.lookAt(actor.look ? pointFor(actor.look)?.clone() : null);
+      for (const side of ['left', 'right']) character.reach(side, actor[`${side}Hand`] ? pointFor(actor[`${side}Hand`], character) : null);
+      if (playing.settle) character.settle();
+      character.update(dt);
+    }
+    placeFlowers(playing.settle ? Infinity : dt);
+    placePhone();
+    playing.settle = false;
+  }
+
+  function placeFlowers(dt) {
+    const { flowers, cast } = parts;
+    const holder = cast[playing.state.flowers];
+    flowers.visible = Boolean(holder?.root.visible || playing.location === 'interior');
+    if (!flowers.visible) return;
+    if (!holder) {
+      parts.seat ??= locations.interior.getObjectByName('seatedFlowers');
+      if (flowers.parent !== parts.seat) parts.seat.add(flowers);
+      flowers.position.set(0, 0, 0);
+      flowers.rotation.set(radians(-14), 0.5, 0);
+      flowers.scale.setScalar(1 / 1.05);
+      return;
+    }
+    if (flowers.parent !== holder.root.parent) holder.root.parent.add(flowers);
+    const hand = holder.hand('right');
+    hand.updateWorldMatrix(true, false);
+    // The middle of the closed hand, a little beyond the wrist.
+    flowers.parent.worldToLocal(hand.localToWorld(gripPoint.set(0, 0.062, 0)));
+    flowers.position.copy(gripPoint);
+    const [nod, turn, tilt] = data.story.held.tilt.map(radians);
+    const { hangs, hangDegrees } = data.story.held;
+    sunk = ease(sunk, playing.state.actors[playing.state.flowers].pose === hangs ? 1 : 0, data.characters.motion.poseRate, dt);
+    flowers.rotation.set(nod + sunk * radians(hangDegrees), holder.root.rotation.y + turn, tilt, 'YXZ');
+    flowers.scale.setScalar(1);
+  }
+
+  // In its holder on the dashboard, or in the hand of whoever is talking.
+  function placePhone() {
+    const { model } = parts.phone;
+    const { phone, phoneHand } = playing.state;
+    const holder = parts.cast[phone];
+    model.visible = Boolean(phone) && (holder ? holder.root.visible : playing.location === 'interior');
+    if (!model.visible) return;
+    const ringing = playing.answeredAt === undefined;
+    parts.phone.show(ringing, playing.total - (playing.answeredAt ?? 0));
+    if (!holder) {
+      const seat = locations.interior.getObjectByName(phone);
+      if (model.parent !== seat) seat.add(model);
+      // It shakes in its holder with every tone.
+      const shake = ringing && !calm && playing.total % data.missions.call.ringEvery < 2 ? Math.sin(playing.total * 90) * 0.012 : 0;
+      model.position.set(0, 0, 0);
+      model.rotation.set(0, 0, shake);
+      return;
+    }
+    if (model.parent !== holder.root.parent) holder.root.parent.add(model);
+    const hand = holder.hand(phoneHand);
+    hand.updateWorldMatrix(true, false);
+    const side = phoneHand === 'left' ? 1 : -1;
+    const [inward, up, ahead] = data.story.held.phoneShift;
+    const [nod, turn, tilt] = data.story.held.phoneTurn.map(radians);
+    model.position.copy(model.parent.worldToLocal(hand.localToWorld(gripPoint.set(0, 0.062, 0))));
+    model.position.add(gripPoint.set(-side * inward, up, ahead).applyQuaternion(holder.root.quaternion));
+    model.rotation.set(nod, holder.root.rotation.y + side * turn, side * tilt, 'YXZ');
+  }
+
+  function placeCamera(time) {
+    const { state, shots, index } = playing;
+    const { camera: move } = state;
+    const start = shots.slice(0, index + 1).findLastIndex((shot) => shot.camera);
+    const passed = shots.slice(start, index).reduce((sum, shot) => sum + shot.seconds, 0) + time;
+    const amount = smooth(clamp(passed / shots[start].seconds, 0, 1));
+    const location = locations[playing.location];
+    const between = (from, to) => point.set(...from.map((value, i) => mix(value, to[i], amount)));
+    location.updateWorldMatrix(true, false);
+    camera.position.copy(location.localToWorld(between(move.from, move.to)));
+    const { sway, swaySeconds } = data.story.camera;
+    const beat = (playing.total / swaySeconds) * Math.PI * 2;
+    if (!calm) camera.position.add(gripPoint.set(Math.sin(beat), Math.sin(beat * 1.37 + 1), Math.sin(beat * 0.71 + 2)).multiplyScalar(sway));
+    camera.lookAt(location.localToWorld(between(move.lookFrom, move.lookTo)));
+    // Tall windows keep the framing by widening the view.
+    const base = mix(move.fov, move.fovTo, amount);
+    const narrow = Math.max(1, 1.5 / camera.aspect);
+    camera.fov = (Math.atan(Math.tan(radians(base) / 2) * narrow) * 360) / Math.PI;
+    camera.updateProjectionMatrix();
+  }
+
+  function speak(time) {
+    const { line, cue } = playing.shots[playing.index];
+    if (cue && !playing.cued && time >= cue.after) {
+      playing.cued = true;
+      sounds.cue(cue.name);
+    }
+    if (!line) return;
+    if (!playing.said && time >= line.after) {
+      playing.said = true;
+      const [carShare, music, derya] = playing.scene.chart ?? [];
+      const text = t(line.text, { car: carShare, music, derya });
+      const thin = line.phone ? 1 : 0; // The voice comes out of a phone.
+      playing.talkUntil = line.after + text.length / READING_SPEED;
+      ui.speaker.textContent = t(line.name ?? nameKey(personOf(line.who)));
+      ui.words.textContent = text;
+      ui.subtitle.hidden = false;
+      const heard = (strength) => sounds.speak(personOf(line.who), strength, thin);
+      if (thin) playing.voice = { heard, next: 0 };
+      else parts.cast[line.who].setTalking(true, heard);
+    } else if (playing.said && time > playing.talkUntil) {
+      playing.voice = undefined;
+      parts.cast[line.who].setTalking(false);
+    }
+    // Nobody moves the lips to a voice on the phone.
+    if (playing.voice && time >= playing.voice.next) {
+      playing.voice.heard(0.35 + Math.random() * 0.65);
+      playing.voice.next = time + data.characters.motion.syllableSeconds * (0.7 + Math.random() * 0.7);
+    }
+  }
+
+  function finish() {
+    const { onEnd } = playing;
+    playing = undefined;
+    ui.cutscene.hidden = true;
+    ui.subtitle.hidden = true;
+    parts.lights.remove();
+    scene.remove(root);
+    showCar(true);
+    onEnd();
+  }
+
+  return {
+    camera,
+    // The place of the town that a scene shows with its own model.
+    placeOf: (name) => Object.values(data.story.scenes[name].shots).map(({ location }) => data.story.places[location]?.town).find(Boolean) ?? 'none',
+    car: carState,
+    input: idle,
+    weather: weatherOut,
+    get playing() {
+      return Boolean(playing);
+    },
+    // A car without a roof needs somebody at the wheel.
+    get driverSeen() {
+      return playing.location === 'road';
+    },
+    get shot() {
+      return playing?.names[playing.index];
+    },
+    get music() {
+      return playing.music;
+    },
+    get engineOn() {
+      return playing.state.engine;
+    },
+    get rainGap() {
+      return data.story.places[playing.location].dry ?? 0;
+    },
+    load,
+    // Draws both places once, so that no shot waits for the graphics card.
+    // The caller renders once before start().
+    async prepare(renderer) {
+      setCarPaint(getPaint());
+      scene.add(root);
+      parts.lights.add();
+      for (const location of Object.values(locations)) location.visible = true;
+      root.add(...Object.values(parts.cast).map((character) => character.root), parts.phone.model, parts.flowers);
+      await renderer.compileAsync(scene, camera);
+    },
+    // `from` starts at a later shot, `repeat` stays on it.
+    start(name, { from, repeat = false, onEnd }) {
+      const story = data.story.scenes[name];
+      const names = Object.keys(story.shots);
+      playing = { scene: story, names, shots: Object.values(story.shots), state: { actors: {} }, movedAt: {}, repeat, total: 0, wiped: 0, music: { radio: 1, slow: 0, volume: 0 }, onEnd };
+      if (story.drive) {
+        playing.route = createRoute(getTown(), { route: story.drive.route }, { before: 0, after: 0 });
+        playing.along = 0;
+        playing.speed = playing.shots[0].speed;
+      }
+      const first = Math.max(0, names.indexOf(from));
+      for (let i = 0; i < first; i++) enter(i);
+      // The page of the shot before, so that this shot can still turn it.
+      const page = playing.state.page ?? 0;
+      enter(first);
+      playing.settle = true;
+      weatherOut.mood = playing.state.mood;
+      playing.music.slow = playing.state.music.slow;
+      if (story.chart) {
+        parts.chart.draw(story.chart);
+        parts.chart.show(page);
+      }
+      ui.cutscene.hidden = false;
+    },
+    // Fades out from here and ends.
+    skip() {
+      if (playing) playing.endAt ??= playing.total + data.story.camera.fadeSeconds;
+    },
+    resize: (aspect) => (camera.aspect = aspect),
+    update(dt) {
+      playing.time += dt;
+      playing.total += dt;
+      if (playing.time >= playing.shots[playing.index].seconds) {
+        if (playing.repeat) enter(playing.index);
+        else if (playing.index + 1 < playing.shots.length) enter(playing.index + 1);
+      }
+      const { state, time, index, shots } = playing;
+      const { fadeSeconds } = data.story.camera;
+      const inside = playing.location === 'interior';
+      for (const [name, location] of Object.entries(locations)) location.visible = name === playing.location;
+      showCar(!inside);
+
+      placeCar(time, dt);
+      parts.lights.use(locations[playing.location], playing.location);
+      if (playing.scene.chart) parts.chart.show(state.page, time < 0.25 ? 0 : dt);
+      const rolling = placeStretcher(time);
+      moveWipers(dt);
+      locations[playing.location].updateWorldMatrix(true, true);
+      placeActors(dt, rolling);
+      placeCamera(time);
+      speak(time);
+
+      weatherOut.mood = ease(weatherOut.mood, state.mood, 0.9, dt);
+      playing.music.radio = state.music.radio;
+      playing.music.volume = state.music.volume;
+      playing.music.slow = ease(playing.music.slow, state.music.slow, 1.6, dt);
+
+      const left = index === shots.length - 1 && !playing.repeat ? shots[index].seconds - time : Infinity;
+      if (left <= fadeSeconds) playing.endAt ??= playing.total + Math.max(0, left);
+      const toEnd = playing.endAt === undefined ? Infinity : playing.endAt - playing.total;
+      ui.fade.style.opacity = Math.max(1 - playing.total / fadeSeconds, 1 - toEnd / fadeSeconds, 0).toFixed(3);
+      if (toEnd <= 0) finish();
+    },
+  };
+}

@@ -1,0 +1,583 @@
+{
+  "coupe": {
+    "model": "car",
+    "driving": {
+      "topSpeed": 1,
+      "acceleration": 1,
+      "nitro": 1,
+      "braking": 1,
+      "grip": 1,
+      "turningCircle": 1,
+      "agility": 1,
+      "driftAngle": 1,
+      "driftSpeedLoss": 1
+    },
+    "sound": {
+      "cylinders": 6,
+      "revs": 1,
+      "tone": 1,
+      "volume": 1
+    },
+    "body": {
+      "frontAxle": 1.3,
+      "rearAxle": -1.25,
+      "frontWheelX": 0.75,
+      "rearWheelX": 0.75,
+      "wheelRadius": 0.32,
+      "halfLength": 2.1,
+      "halfWidth": 0.88,
+      "exhaustBack": 0,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.845,
+        "height": 0.885
+      }
+    }
+  },
+  "sedan": {
+    "model": "sedan",
+    "colors": {
+      "paint": "#141f5c"
+    },
+    "driving": {
+      "topSpeed": 1.02,
+      "acceleration": 0.95,
+      "nitro": 1,
+      "braking": 1,
+      "grip": 1.05,
+      "turningCircle": 1.05,
+      "agility": 0.9,
+      "driftAngle": 0.94,
+      "driftSpeedLoss": 0.9
+    },
+    "sound": {
+      "cylinders": 6,
+      "revs": 0.93,
+      "tone": 0.8,
+      "volume": 0.9
+    },
+    "body": {
+      "frontAxle": 1.32,
+      "rearAxle": -1.28,
+      "frontWheelX": 0.702,
+      "rearWheelX": 0.708,
+      "wheelRadius": 0.32,
+      "halfLength": 2.18,
+      "halfWidth": 0.85,
+      "exhaustBack": 0.075,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.73,
+        "height": 0.918
+      }
+    }
+  },
+  "hatch": {
+    "model": "hatch",
+    "colors": {
+      "paint": "#d3202a"
+    },
+    "driving": {
+      "topSpeed": 0.93,
+      "acceleration": 1.02,
+      "nitro": 0.9,
+      "braking": 1.1,
+      "grip": 1.08,
+      "turningCircle": 0.85,
+      "agility": 1.22,
+      "driftAngle": 0.92,
+      "driftSpeedLoss": 1.1
+    },
+    "sound": {
+      "cylinders": 4,
+      "revs": 1.12,
+      "tone": 1.2,
+      "volume": 0.95
+    },
+    "body": {
+      "frontAxle": 1.17,
+      "rearAxle": -1.13,
+      "frontWheelX": 0.691,
+      "rearWheelX": 0.7,
+      "wheelRadius": 0.3,
+      "halfLength": 1.88,
+      "halfWidth": 0.835,
+      "exhaustBack": -0.23,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.735,
+        "height": 0.92
+      }
+    }
+  },
+  "muscle": {
+    "model": "muscle",
+    "colors": {
+      "paint": "#f0591e"
+    },
+    "driving": {
+      "topSpeed": 1.08,
+      "acceleration": 1.2,
+      "nitro": 1.1,
+      "braking": 0.85,
+      "grip": 0.9,
+      "turningCircle": 1.2,
+      "agility": 0.8,
+      "driftAngle": 1.08,
+      "driftSpeedLoss": 0.85
+    },
+    "sound": {
+      "cylinders": 8,
+      "revs": 0.78,
+      "tone": 0.72,
+      "volume": 1.2
+    },
+    "body": {
+      "frontAxle": 1.45,
+      "rearAxle": -1.4,
+      "frontWheelX": 0.806,
+      "rearWheelX": 0.811,
+      "wheelRadius": 0.34,
+      "halfLength": 2.44,
+      "halfWidth": 0.94,
+      "exhaustBack": 0.33,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.36,
+        "height": 0.945
+      }
+    }
+  },
+  "wagon": {
+    "model": "wagon",
+    "colors": {
+      "paint": "#1f7a3e",
+      "rim": "#b9c0c9",
+      "glass": "#3b4654"
+    },
+    "driving": {
+      "topSpeed": 1.0,
+      "acceleration": 0.94,
+      "nitro": 1,
+      "braking": 1,
+      "grip": 1.04,
+      "turningCircle": 1.08,
+      "agility": 0.88,
+      "driftAngle": 1.0,
+      "driftSpeedLoss": 0.9
+    },
+    "sound": {
+      "cylinders": 5,
+      "revs": 0.98,
+      "tone": 0.92,
+      "volume": 0.9
+    },
+    "body": {
+      "frontAxle": 1.36,
+      "rearAxle": -1.3,
+      "frontWheelX": 0.705,
+      "rearWheelX": 0.718,
+      "wheelRadius": 0.32,
+      "halfLength": 2.28,
+      "halfWidth": 0.855,
+      "exhaustBack": 0.165,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.81,
+        "height": 0.92
+      }
+    }
+  },
+  "pickup": {
+    "model": "pickup",
+    "colors": {
+      "paint": "#7a0f16",
+      "rim": "#ffffff",
+      "glass": "#0d1117"
+    },
+    "parts": {
+      "wheels": "steel"
+    },
+    "driving": {
+      "topSpeed": 0.93,
+      "acceleration": 0.99,
+      "nitro": 1,
+      "braking": 0.86,
+      "grip": 0.9,
+      "turningCircle": 1.22,
+      "agility": 0.78,
+      "driftAngle": 1.05,
+      "driftSpeedLoss": 0.95
+    },
+    "sound": {
+      "cylinders": 8,
+      "revs": 0.72,
+      "tone": 0.68,
+      "volume": 1.1
+    },
+    "body": {
+      "frontAxle": 1.58,
+      "rearAxle": -1.5,
+      "frontWheelX": 0.767,
+      "rearWheelX": 0.767,
+      "wheelRadius": 0.36,
+      "halfLength": 2.54,
+      "halfWidth": 0.905,
+      "exhaustBack": 0.44,
+      "lift": 0.1,
+      "windscreen": {
+        "front": 0.8,
+        "height": 1.055
+      }
+    }
+  },
+  "offroad": {
+    "model": "offroad",
+    "colors": {
+      "paint": "#d9c7a0",
+      "rim": "#23272e",
+      "glass": "#3b4654"
+    },
+    "parts": {
+      "wheels": "offroad",
+      "fenders": "offroad"
+    },
+    "driving": {
+      "topSpeed": 0.88,
+      "acceleration": 0.96,
+      "nitro": 0.95,
+      "braking": 0.9,
+      "grip": 0.95,
+      "turningCircle": 1.12,
+      "agility": 0.85,
+      "driftAngle": 0.96,
+      "driftSpeedLoss": 1.08
+    },
+    "sound": {
+      "cylinders": 6,
+      "revs": 0.85,
+      "tone": 0.76,
+      "volume": 1.0
+    },
+    "body": {
+      "frontAxle": 1.24,
+      "rearAxle": -1.18,
+      "frontWheelX": 0.712,
+      "rearWheelX": 0.713,
+      "wheelRadius": 0.39,
+      "halfLength": 1.96,
+      "halfWidth": 0.865,
+      "exhaustBack": -0.135,
+      "lift": 0.17,
+      "windscreen": {
+        "front": 0.667,
+        "height": 1.148
+      }
+    }
+  },
+  "minibus": {
+    "model": "minibus",
+    "colors": {
+      "paint": "#3aa7e0",
+      "rim": "#b9c0c9",
+      "glass": "#6b737e"
+    },
+    "driving": {
+      "topSpeed": 0.84,
+      "acceleration": 0.84,
+      "nitro": 1.15,
+      "braking": 0.86,
+      "grip": 0.94,
+      "turningCircle": 1.2,
+      "agility": 0.76,
+      "driftAngle": 0.95,
+      "driftSpeedLoss": 1.08
+    },
+    "sound": {
+      "cylinders": 4,
+      "revs": 0.8,
+      "tone": 0.7,
+      "volume": 0.95
+    },
+    "body": {
+      "frontAxle": 1.5,
+      "rearAxle": -1.36,
+      "frontWheelX": 0.765,
+      "rearWheelX": 0.778,
+      "wheelRadius": 0.33,
+      "halfLength": 2.44,
+      "halfWidth": 0.925,
+      "exhaustBack": 0.33,
+      "lift": 0.04,
+      "windscreen": {
+        "front": 1.8,
+        "height": 1.03
+      }
+    }
+  },
+  "roadster": {
+    "model": "roadster",
+    "colors": {
+      "paint": "#f7d417",
+      "rim": "#b9c0c9",
+      "glass": "#0f6f9c"
+    },
+    "driving": {
+      "topSpeed": 0.98,
+      "acceleration": 1.06,
+      "nitro": 0.95,
+      "braking": 1.08,
+      "grip": 1.02,
+      "turningCircle": 0.88,
+      "agility": 1.2,
+      "driftAngle": 1.04,
+      "driftSpeedLoss": 1.0
+    },
+    "sound": {
+      "cylinders": 4,
+      "revs": 1.08,
+      "tone": 1.08,
+      "volume": 1.0
+    },
+    "body": {
+      "frontAxle": 1.22,
+      "rearAxle": -1.14,
+      "frontWheelX": 0.697,
+      "rearWheelX": 0.708,
+      "wheelRadius": 0.305,
+      "halfLength": 1.95,
+      "halfWidth": 0.835,
+      "exhaustBack": -0.178,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.575,
+        "height": 0.86
+      }
+    },
+    "driver": {
+      "openRoofs": [
+        "none",
+        "hoops"
+      ],
+      "seat": [
+        0.27,
+        -0.15,
+        -0.27
+      ],
+      "scale": 0.85,
+      "wheel": [
+        0.27,
+        0.8,
+        0.045
+      ],
+      "reach": 0.155,
+      "tilt": 26
+    }
+  },
+  "super": {
+    "model": "super",
+    "colors": {
+      "paint": "#f5a312",
+      "rim": "#23272e",
+      "glass": "#0d1117"
+    },
+    "parts": {
+      "wheels": "star"
+    },
+    "driving": {
+      "topSpeed": 1.16,
+      "acceleration": 1.3,
+      "nitro": 1.05,
+      "braking": 1.25,
+      "grip": 1.13,
+      "turningCircle": 1.02,
+      "agility": 1.12,
+      "driftAngle": 0.94,
+      "driftSpeedLoss": 0.95
+    },
+    "sound": {
+      "cylinders": 10,
+      "revs": 1.3,
+      "tone": 1.3,
+      "volume": 1.1
+    },
+    "body": {
+      "frontAxle": 1.33,
+      "rearAxle": -1.28,
+      "frontWheelX": 0.806,
+      "rearWheelX": 0.84,
+      "wheelRadius": 0.33,
+      "halfLength": 2.22,
+      "halfWidth": 0.965,
+      "exhaustBack": 0.1,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.95,
+        "height": 0.832
+      }
+    }
+  },
+  "classic": {
+    "model": "classic",
+    "colors": {
+      "paint": "#8ec63a",
+      "rim": "#f3ead7",
+      "glass": "#0f5a4c"
+    },
+    "parts": {
+      "wheels": "classic"
+    },
+    "driving": {
+      "topSpeed": 0.95,
+      "acceleration": 0.98,
+      "nitro": 1,
+      "braking": 0.88,
+      "grip": 0.9,
+      "turningCircle": 1.0,
+      "agility": 1.0,
+      "driftAngle": 1.1,
+      "driftSpeedLoss": 0.9
+    },
+    "sound": {
+      "cylinders": 6,
+      "revs": 0.88,
+      "tone": 0.88,
+      "volume": 1.05
+    },
+    "body": {
+      "frontAxle": 1.22,
+      "rearAxle": -1.2,
+      "frontWheelX": 0.625,
+      "rearWheelX": 0.632,
+      "wheelRadius": 0.295,
+      "halfLength": 2.02,
+      "halfWidth": 0.78,
+      "exhaustBack": -0.07,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.695,
+        "height": 0.907
+      }
+    }
+  },
+  "micro": {
+    "model": "micro",
+    "colors": {
+      "paint": "#0f8f8c",
+      "rim": "#ffffff",
+      "glass": "#3b4654"
+    },
+    "driving": {
+      "topSpeed": 0.82,
+      "acceleration": 0.9,
+      "nitro": 0.9,
+      "braking": 1.05,
+      "grip": 1.0,
+      "turningCircle": 0.74,
+      "agility": 1.28,
+      "driftAngle": 0.93,
+      "driftSpeedLoss": 1.15
+    },
+    "sound": {
+      "cylinders": 3,
+      "revs": 1.1,
+      "tone": 1.1,
+      "volume": 0.85
+    },
+    "body": {
+      "frontAxle": 1.09,
+      "rearAxle": -1.06,
+      "frontWheelX": 0.627,
+      "rearWheelX": 0.64,
+      "wheelRadius": 0.28,
+      "halfLength": 1.62,
+      "halfWidth": 0.78,
+      "exhaustBack": -0.5,
+      "lift": 0,
+      "windscreen": {
+        "front": 1.0,
+        "height": 0.9
+      }
+    }
+  },
+  "gt": {
+    "model": "gt",
+    "colors": {
+      "paint": "#b9c0c9",
+      "rim": "#6b737e",
+      "glass": "#0d1117"
+    },
+    "driving": {
+      "topSpeed": 1.12,
+      "acceleration": 1.18,
+      "nitro": 1.05,
+      "braking": 1.1,
+      "grip": 1.02,
+      "turningCircle": 1.1,
+      "agility": 0.94,
+      "driftAngle": 1.02,
+      "driftSpeedLoss": 0.88
+    },
+    "sound": {
+      "cylinders": 12,
+      "revs": 1.15,
+      "tone": 1.05,
+      "volume": 1.05
+    },
+    "body": {
+      "frontAxle": 1.46,
+      "rearAxle": -1.27,
+      "frontWheelX": 0.785,
+      "rearWheelX": 0.804,
+      "wheelRadius": 0.335,
+      "halfLength": 2.34,
+      "halfWidth": 0.92,
+      "exhaustBack": 0.21,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.255,
+        "height": 0.89
+      }
+    }
+  },
+  "liftback": {
+    "model": "liftback",
+    "colors": {
+      "paint": "#ffffff",
+      "rim": "#d3202a",
+      "glass": "#5b1a1f"
+    },
+    "driving": {
+      "topSpeed": 0.99,
+      "acceleration": 1.02,
+      "nitro": 1,
+      "braking": 1,
+      "grip": 0.98,
+      "turningCircle": 0.96,
+      "agility": 1.06,
+      "driftAngle": 1.06,
+      "driftSpeedLoss": 0.94
+    },
+    "sound": {
+      "cylinders": 4,
+      "revs": 1.05,
+      "tone": 1.0,
+      "volume": 1.0
+    },
+    "body": {
+      "frontAxle": 1.28,
+      "rearAxle": -1.2,
+      "frontWheelX": 0.692,
+      "rearWheelX": 0.702,
+      "wheelRadius": 0.315,
+      "halfLength": 2.15,
+      "halfWidth": 0.845,
+      "exhaustBack": 0.05,
+      "lift": 0,
+      "windscreen": {
+        "front": 0.55,
+        "height": 0.9
+      }
+    }
+  }
+}

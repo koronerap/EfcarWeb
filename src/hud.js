@@ -1,0 +1,77 @@
+// In-game gauges.
+import moneyIcon from 'lucide-static/icons/coins.svg?raw';
+import { data } from './data/index.js';
+import { drawStars, formatGoal } from './event-card.js';
+import { formatNumber, formatSeconds, t } from './i18n.js';
+import { createNitroGauge } from './nitro-gauge.js';
+import { createSpeedometer } from './speedometer.js';
+
+const PRAISES = 6; // Texts available in the locale files.
+const LOST_MESSAGE_SECONDS = 1.5;
+
+export function createHud(ui) {
+  const nitroGauge = createNitroGauge(ui);
+  const speedometer = createSpeedometer(ui);
+  ui.moneyIcon.innerHTML = moneyIcon;
+  let breaks = 0;
+  let lostLeft = 0;
+  let praised = 0;
+  let moneyLeft = 0;
+  let stars = '';
+  const setText = (element, text) => element.textContent !== text && (element.textContent = text);
+
+  function replay(element) {
+    // Restarts the animation even if the last one is still running.
+    element.getAnimations().forEach((animation) => animation.cancel());
+    element.classList.remove('shown');
+    void element.offsetWidth;
+    element.classList.add('shown');
+  }
+
+  // The goals of the running event: { type, goals, value, reached }.
+  function showGoals(goal) {
+    ui.goalLine.hidden = !goal;
+    if (!goal) return;
+    const { type, goals, reached } = goal;
+    const state = `${goals.length} ${reached}`;
+    if (state !== stars) drawStars(ui.goalStars, reached, goals.length);
+    stars = state;
+    setText(ui.nextGoal, reached < goals.length ? formatGoal(type, goals[reached]) : '');
+  }
+
+  return {
+    // Money just came in, so it shows up for a moment.
+    earn(amount, total) {
+      ui.earned.textContent = `+${formatNumber(amount)}`;
+      ui.moneyAmount.textContent = formatNumber(total);
+      moneyLeft = data.hud.moneySeconds;
+      ui.money.classList.add('shown');
+    },
+    // Without a goal the score of the running chain shows up while there is one.
+    // `realDt` runs on in slow motion.
+    update(car, run, { goal, throttle }, dt, realDt) {
+      nitroGauge.update(car);
+      speedometer.update(car, throttle, dt);
+      moneyLeft = goal ? 0 : Math.max(0, moneyLeft - realDt);
+      ui.money.classList.toggle('shown', moneyLeft > 0);
+      ui.nearWall.dataset.level = run.nearness;
+      if (run.praise > praised) {
+        ui.praise.textContent = t(`praise${Math.min(run.praise, PRAISES)}`);
+        replay(ui.praise);
+      } else if (run.praise < praised) ui.praise.classList.remove('shown');
+      praised = run.praise;
+      // Only an event or a crash costs something, so a drift that just ends is no loss.
+      if (run.breaks > breaks && (goal || run.lastChain.crashed)) lostLeft = LOST_MESSAGE_SECONDS;
+      breaks = run.breaks;
+      lostLeft = run.chained ? 0 : Math.max(0, lostLeft - dt);
+      ui.scoreboard.hidden = !goal && !run.chained && lostLeft <= 0;
+      showGoals(goal);
+      const amount = goal ? goal.value : run.chainScore;
+      setText(ui.points, goal ? formatGoal(goal.type, amount) : formatNumber(Math.floor(amount)));
+      ui.chainBar.style.transform = `scaleX(${run.chainLeft.toFixed(3)})`;
+      ui.chainText.classList.toggle('lost', lostLeft > 0);
+      const chain = goal?.type === 'chain' ? formatSeconds(run.chainTime) : `x${run.multiplier}`;
+      setText(ui.chainText, lostLeft > 0 ? t('chainLost') : run.chained ? chain : '');
+    },
+  };
+}

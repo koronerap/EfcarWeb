@@ -1,0 +1,23 @@
+{
+  "chapter": "first",
+  "pauseSeconds": 0.7,
+  "praiseSeconds": 1,
+  "throttle": {
+    "speed": 9
+  },
+  "drift": {
+    "bendAhead": 85,
+    "seconds": 0.5
+  },
+  "chain": {
+    "seconds": 5
+  },
+  "nearWall": {
+    "level": 2,
+    "seconds": 0.5
+  },
+  "nitro": {
+    "amount": 0.3,
+    "seconds": 0.4
+  }
+}

@@ -1,0 +1,78 @@
+// The phone people hold in the scenes. Its screen is drawn here so that it can be
+// translated.
+import * as THREE from 'three';
+import { t } from '../i18n.js';
+
+const [WIDTH, HEIGHT] = [345, 745];
+const font = (size, weight = 400) => `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
+
+export function createPhoneProp(model) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
+  const c = canvas.getContext('2d');
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  map.flipY = false; // As the model was unwrapped.
+  const screen = model.getObjectByName('phoneScreen');
+  screen.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+  let shown;
+
+  return {
+    model,
+    // Shows an incoming call, or a call that lasts for some seconds already.
+    show(ringing, seconds) {
+      const clock = `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
+      const line = ringing ? t('isCalling') : clock;
+      const state = `${t('callerDad')} ${line}`;
+      if (state === shown) return;
+      shown = state;
+      const back = c.createLinearGradient(0, 0, 0, HEIGHT);
+      back.addColorStop(0, '#24405e');
+      back.addColorStop(1, '#0c141f');
+      c.fillStyle = back;
+      c.fillRect(0, 0, WIDTH, HEIGHT);
+      c.fillStyle = '#9fb4cc';
+      c.beginPath();
+      c.arc(WIDTH / 2, 215, 78, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#17273a';
+      c.beginPath();
+      c.arc(WIDTH / 2, 192, 28, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.arc(WIDTH / 2, 276, 48, Math.PI, 0);
+      c.fill();
+      c.textAlign = 'center';
+      c.fillStyle = '#ffffff';
+      c.font = font(62, 700);
+      c.fillText(t('callerDad'), WIDTH / 2, 392, WIDTH - 40);
+      c.fillStyle = '#b8c8da';
+      c.font = font(38);
+      c.fillText(line, WIDTH / 2, 448, WIDTH - 40);
+      for (const [x, color, turn] of ringing ? [[95, '#e2483d', 2.36], [250, '#3fbf62', 0]] : [[WIDTH / 2, '#e2483d', 2.36]]) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x, 625, 48, 0, Math.PI * 2);
+        c.fill();
+        // A handset: a thick arc with two ends.
+        c.save();
+        c.translate(x, 625);
+        c.rotate(turn);
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 9;
+        c.beginPath();
+        c.arc(14, -14, 30, Math.PI * 0.55, Math.PI * 0.95);
+        c.stroke();
+        c.lineCap = 'round';
+        c.lineWidth = 16;
+        for (const angle of [0.55, 0.95]) {
+          c.beginPath();
+          c.arc(14, -14, 27, Math.PI * angle - 0.12, Math.PI * angle + 0.12);
+          c.stroke();
+        }
+        c.restore();
+      }
+      map.needsUpdate = true;
+    },
+  };
+}

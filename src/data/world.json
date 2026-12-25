@@ -1,0 +1,58 @@
+{
+  "sky": {
+    "zenith": "#0b1424",
+    "horizon": "#4b4a63",
+    "hazeFalloff": 6
+  },
+  "skyline": {
+    "height": 62,
+    "brightness": 0.85,
+    "color": "#1b1f30",
+    "windows": [
+      "#ffd9a0",
+      "#ffb870",
+      "#cfe0ff",
+      "#ff9a6b"
+    ]
+  },
+  "fog": {
+    "density": 0.0065
+  },
+  "light": {
+    "sky": "#8da6d6",
+    "ground": "#2a2830",
+    "ambient": 1.3,
+    "moon": "#b9cdf5",
+    "moonStrength": 1.6,
+    "exposure": 1.15
+  },
+  "ground": {
+    "asphalt": "#34373d",
+    "paint": "#c9c5b6",
+    "paintWear": 0.35,
+    "tileSize": 48,
+    "roughness": 0.82
+  },
+  "markers": {
+    "color": "#ffb454",
+    "spacing": 12,
+    "radius": 0.07,
+    "range": 14
+  },
+  "skid": {
+    "color": "#08090b",
+    "opacity": 0.55,
+    "width": 0.2,
+    "segments": 1400
+  },
+  "smoke": {
+    "color": "#aeb6c6",
+    "opacity": 0.3,
+    "perSecond": 70,
+    "lifeSeconds": 1.5,
+    "startSize": 0.5,
+    "endSize": 3.2,
+    "maxPuffs": 260
+  },
+  "maxPixelRatio": 2
+}

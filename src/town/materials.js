@@ -1,0 +1,104 @@
+// The materials of everything in the town except its asphalt.
+import * as THREE from 'three';
+import { SHORE_RANGE, lightUniforms, readLight } from './light-map.js';
+
+const noise = `
+float hash(vec2 cell) {
+  vec3 p = fract(vec3(cell.xyx) * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+float smoothNoise(vec2 at) {
+  vec2 cell = floor(at), f = fract(at);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(cell), hash(cell + vec2(1, 0)), f.x), mix(hash(cell + vec2(0, 1)), hash(cell + 1.0), f.x), f.y);
+}
+// Slabs with joints. The joints fade out before they become too thin to draw.
+float slabs(vec2 at, vec2 size, float shift) {
+  vec2 place = at / size;
+  place.x += floor(place.y) * shift;
+  vec2 joint = (0.5 - abs(fract(place) - 0.5)) * size;
+  float blur = max(fwidth(at.x) + fwidth(at.y), 0.004);
+  float line = 1.0 - smoothstep(0.012, 0.012 + blur, min(joint.x, joint.y));
+  float tone = hash(floor(place)) - 0.5;
+  float far = smoothstep(0.6, 0.15, blur);
+  return (1.0 - line * 0.4 * far) * (1.0 + tone * 0.16 * far);
+}`;
+
+// Adds the lamp light, and lets a material change its own colour in `paint`.
+function lit(material, wetness, { key, vertex = '', assign = '', declare = '', paint = '', uniforms = {}, glow = '' }) {
+  material.customProgramCacheKey = () => `town ${key}`;
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, lightUniforms, uniforms, { wet: wetness });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\n${vertex}`)
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+        vTown = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+        #else
+        vTown = (modelMatrix * vec4(position, 1.0)).xyz;
+        #endif
+        ${assign}`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nuniform float wet;\n${readLight}\n${noise}\n${declare}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 spot = townSpot(vTown.xz);\n${paint}\ndiffuseColor.rgb *= 1.0 - wet * 0.3;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - wet * 0.45;')
+      .replace(
+        '#include <opaque_fragment>',
+        `vec3 facing = inverseTransformDirection(normal, viewMatrix);
+        // Lamps hang about seven metres high and shine down.
+        outgoingLight += diffuseColor.rgb * lampsAt(spot) * (0.6 + 0.4 * facing.y) * smoothstep(9.0, 2.5, vTown.y);
+        ${glow}
+        #include <opaque_fragment>`,
+      );
+  };
+  return material;
+}
+
+const standard = (options) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...options });
+
+export function createTownMaterials(wetness, map) {
+  const color = (name) => ({ value: new THREE.Color(map.ground[name]) });
+  return {
+    pavement: lit(standard(), wetness, {
+      key: 'pavement',
+      declare: 'uniform vec3 slab;',
+      uniforms: { slab: color('slab') },
+      paint: 'diffuseColor.rgb = slab * slabs(vTown.xz, vec2(0.8, 0.8), 0.5);',
+    }),
+    // Grass, and a paved promenade along the sea.
+    land: lit(standard(), wetness, {
+      key: 'land',
+      declare: 'uniform vec3 grass, promenade, stone;\nuniform float walk;',
+      uniforms: { grass: color('grass'), promenade: color('promenade'), stone: color('stone'), walk: { value: map.promenade } },
+      paint: `
+        float sea = spot.a * ${SHORE_RANGE.toFixed(1)};
+        float blur = max(fwidth(sea), 0.02);
+        vec3 lawn = grass * (0.72 + 0.4 * smoothNoise(vTown.xz * 0.35) + 0.22 * smoothNoise(vTown.xz * 2.6));
+        vec3 paved = promenade * slabs(vTown.xz, vec2(1.2, 0.4), 0.5);
+        float rim = 1.0 - smoothstep(0.35, 0.35 + blur, abs(sea - walk));
+        paved = mix(paved, stone * 1.15, max(rim, 1.0 - smoothstep(0.9, 0.9 + blur, sea)));
+        diffuseColor.rgb = mix(paved, lawn, smoothstep(walk + 0.35, walk + 0.35 + blur, sea));`,
+    }),
+    shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
+    barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),
+    // `part`: how strongly it glows, a number for windows that are lit by
+    // chance, and how much of the building's own colour it takes.
+    kit: lit(standard({ vertexColors: true }), wetness, {
+      key: 'kit',
+      vertex: 'attribute vec3 part;\nattribute vec4 own;\nvarying vec3 vPart;\nvarying vec4 vOwn;',
+      assign: 'vPart = part;\nvOwn = own;',
+      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;',
+      uniforms: { litWindows: { value: map.litWindows ?? 0.4 } },
+      paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);',
+      glow: `
+        float chance = hash(vec2(floor(vPart.y + 0.5), floor(vOwn.a * 997.0)));
+        float on = vPart.y < 0.5 ? 1.0 : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
+        outgoingLight = mix(outgoingLight, vPart.y < 0.5 ? outgoingLight : outgoingLight * 0.35, 1.0 - on);
+        outgoingLight += diffuseColor.rgb * vPart.x * on;`,
+    }),
+  };
+}

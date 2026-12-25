@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/styles.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="curtain"></div>
+
+  <div id="hud" hidden>
+    <div id="scoreboard">
+      <div id="nearWall"><i></i><i></i><i></i><i></i><i></i></div>
+      <output id="points"></output>
+      <div class="bar"><div id="chainBar"></div></div>
+      <span id="chainText"></span>
+      <p id="goalLine" hidden><span id="goalStars" class="stars"></span><span id="nextGoal"></span></p>
+    </div>
+    <p id="money"><span id="moneyIcon"></span><output id="moneyAmount"></output><span id="earned"></span></p>
+    <section id="eventCard" hidden>
+      <h2 id="eventName"></h2>
+      <p id="eventTask"></p>
+      <ul id="eventGoals"></ul>
+      <p id="eventBest"></p>
+      <p id="eventStart"></p>
+    </section>
+    <p id="hintBox" role="status" hidden><span id="hintKeys"></span><span id="hintText"></span></p>
+    <p id="praise"></p>
+    <div id="mapBox">
+      <canvas id="map"></canvas>
+    </div>
+    <div id="speedBox">
+      <svg id="speedometer" viewBox="-50 -50 100 100" aria-hidden="true">
+        <circle r="50"/>
+        <g id="revFace"></g>
+        <path id="revNeedle"/>
+        <text id="gear" y="-3"></text>
+        <text id="speed" y="22"></text>
+        <text id="speedUnit" y="33">km/h</text>
+      </svg>
+      <svg id="nitroGauge" aria-hidden="true">
+        <path id="nitroTank"/>
+        <path id="nitroLeft" pathLength="1" stroke-dasharray="1 1"/>
+        <g id="nitroIcon"></g>
+      </svg>
+    </div>
+    <section id="phone" role="status" hidden>
+      <span id="phonePicture"></span>
+      <b id="phoneName"></b>
+      <span id="phoneState"></span>
+      <ol id="phoneTexts"></ol>
+      <p id="phoneAnswer"></p>
+    </section>
+  </div>
+
+  <div id="cutscene" hidden>
+    <div id="fade"></div>
+    <p id="chapterCard"><span id="chapterNumber"></span><b id="chapterName"></b></p>
+    <p id="subtitle" hidden><b id="speaker"></b><span id="words"></span></p>
+    <button id="skipScene" type="button" data-i18n-label="skipScene"></button>
+  </div>
+
+  <main id="menu" hidden>
+    <button id="back" class="icon" type="button" data-i18n-label="back" hidden></button>
+    <p id="balance" hidden></p>
+
+    <section class="hub" data-screen="title">
+      <header>
+        <h1 data-i18n="title"></h1>
+        <p id="graphicsError" role="alert"></p>
+      </header>
+      <nav class="items">
+        <button id="continueStory" type="button" data-icon="play"><span data-i18n="continueStory"></span></button>
+        <button id="newGame" type="button" data-icon="flag"><span data-i18n="newGame"></span></button>
+        <button id="openSaves" type="button" data-icon="save"><span data-i18n="savedGames"></span></button>
+        <button id="openGarage" type="button" data-icon="garage"><span data-i18n="garage"></span></button>
+        <button id="free" type="button" data-icon="car"><span data-i18n="free"></span></button>
+        <button type="button" data-open="music" data-icon="music"><span data-i18n="connectMusic"></span></button>
+        <button type="button" data-open="settings" data-icon="settings"><span data-i18n="settings"></span></button>
+      </nav>
+    </section>
+
+    <section class="hub" data-screen="pause" hidden>
+      <header>
+        <h2 data-i18n="paused"></h2>
+      </header>
+      <nav class="items">
+        <button id="resume" type="button" data-icon="play"><span data-i18n="resume"></span></button>
+        <button id="restart" type="button" data-icon="restart"><span data-i18n="restart"></span></button>
+        <button id="leaveEvent" type="button" data-icon="leave"><span data-i18n="leaveEvent"></span></button>
+        <button id="openMap" type="button" data-icon="map"><span data-i18n="map"></span></button>
+        <button type="button" data-open="music" data-icon="music"><span data-i18n="connectMusic"></span></button>
+        <button type="button" data-open="settings" data-icon="settings"><span data-i18n="settings"></span></button>
+        <button type="button" data-to-title data-icon="house"><span data-i18n="mainMenu"></span></button>
+      </nav>
+    </section>
+
+    <section data-screen="map" hidden>
+      <div id="placeCard">
+        <h2 id="placeName"></h2>
+        <p id="placeTask"></p>
+        <p id="placeResult"><span id="placeStars" class="stars"></span><span id="placeBest"></span></p>
+      </div>
+      <div id="mapFrame"><canvas id="townMap"></canvas><div id="pins"></div></div>
+    </section>
+
+    <section class="hub" data-screen="result" hidden>
+      <header>
+        <h2 id="resultTitle"></h2>
+        <p id="resultStars" class="stars"></p>
+        <dl>
+          <div><dt id="resultLabel"></dt><dd id="resultScore"></dd></div>
+          <div><dt data-i18n="bestScore"></dt><dd id="resultBest"></dd></div>
+          <div id="resultPay"><dt data-i18n="earned"></dt><dd id="resultMoney" class="amount"></dd></div>
+        </dl>
+      </header>
+      <nav class="items">
+        <button id="goOn" type="button" data-icon="skip"><span data-i18n="goOn"></span></button>
+        <button id="again" type="button" data-icon="restart"><span data-i18n="again"></span></button>
+        <button type="button" data-to-title data-icon="house"><span data-i18n="mainMenu"></span></button>
+      </nav>
+    </section>
+
+    <section class="hub" data-screen="ending" hidden>
+      <header>
+        <p id="endingChapter" class="eyebrow"></p>
+        <h2 id="endingTitle"></h2>
+        <dl>
+          <div><dt data-i18n="endingGift"></dt><dd id="endingMoney" class="amount"></dd></div>
+          <div><dt data-i18n="endingStars"></dt><dd id="endingStars" class="amount"></dd></div>
+          <div><dt data-i18n="endingCars"></dt><dd id="endingCars"></dd></div>
+        </dl>
+        <p id="endingNext" class="greeting"></p>
+      </header>
+      <nav class="items">
+        <button id="driveOn" type="button" data-icon="car"><span data-i18n="driveOn"></span></button>
+        <button type="button" data-to-title data-icon="house"><span data-i18n="mainMenu"></span></button>
+      </nav>
+    </section>
+
+    <section class="hub" data-screen="garage" hidden>
+      <header>
+        <h2 id="garageTitle"></h2>
+        <p id="garageLine" class="greeting"></p>
+      </header>
+      <nav id="carStrip" class="items"></nav>
+    </section>
+
+    <section class="hub" data-screen="car" hidden>
+      <header>
+        <input id="carName" type="text" autocomplete="off" spellcheck="false" data-i18n-label="carName">
+        <p id="carLine" class="greeting"></p>
+        <div id="carTools" class="row">
+          <button id="copyCar" class="icon" type="button" data-i18n-label="copy"></button>
+          <button id="deleteCar" class="icon" type="button" data-i18n-label="delete"></button>
+        </div>
+        <div id="carAsk" hidden>
+          <p data-i18n="askDeleteCar"></p>
+          <div class="row">
+            <button id="dropCar" type="button" data-i18n="delete"></button>
+            <button id="keepCar" type="button" data-i18n="cancel"></button>
+          </div>
+        </div>
+      </header>
+      <nav class="items">
+        <button id="driveCar" type="button" data-icon="play"><span data-i18n="driveCar"></span></button>
+        <button id="openParts" type="button" data-icon="parts"><span data-i18n="parts"></span></button>
+        <button id="openPaint" type="button" data-icon="paint"><span data-i18n="paintAndColors"></span></button>
+        <button id="openLights" type="button" data-icon="lights"><span data-i18n="lights"></span></button>
+        <button id="openStance" type="button" data-icon="stance"><span data-i18n="stance"></span></button>
+        <button id="openPlate" type="button" data-icon="plate"><span data-i18n="plate"></span></button>
+      </nav>
+    </section>
+
+    <section class="hub" data-screen="parts" hidden>
+      <header>
+        <h2 data-i18n="parts"></h2>
+      </header>
+      <nav id="partStrip" class="items"></nav>
+    </section>
+
+    <section class="hub" data-screen="paints" hidden>
+      <header>
+        <h2 id="paintsTitle"></h2>
+      </header>
+      <nav id="paintStrip" class="items"></nav>
+    </section>
+
+    <section class="hub" data-screen="options" hidden>
+      <header>
+        <h2 id="optionsTitle"></h2>
+        <p id="optionsLine" class="greeting"></p>
+        <div id="buyAsk" hidden>
+          <p id="askText"></p>
+          <div class="row">
+            <button id="agree" type="button"></button>
+            <button id="keepMoney" type="button" data-i18n="cancel"></button>
+          </div>
+        </div>
+      </header>
+      <nav id="optionStrip" class="items"></nav>
+    </section>
+
+    <section class="hub" data-screen="swatches" hidden>
+      <header>
+        <h2 id="swatchTitle"></h2>
+        <p id="swatchPrice"></p>
+      </header>
+      <div id="swatches"></div>
+    </section>
+
+    <section class="hub" data-screen="stance" hidden>
+      <header>
+        <h2 data-i18n="stance"></h2>
+      </header>
+      <div class="tray">
+        <label><span data-i18n="stanceHeight"></span><input id="stanceHeight" type="range"></label>
+        <label><span data-i18n="stanceFrontCamber"></span><input id="stanceFrontCamber" type="range"></label>
+        <label><span data-i18n="stanceRearCamber"></span><input id="stanceRearCamber" type="range"></label>
+        <label><span data-i18n="stanceTrack"></span><input id="stanceTrack" type="range"></label>
+      </div>
+    </section>
+
+    <section class="hub" data-screen="plate" hidden>
+      <header>
+        <h2 data-i18n="plate"></h2>
+      </header>
+      <div class="tray">
+        <input id="plateText" type="text" autocomplete="off" spellcheck="false" placeholder="EFCAR" data-i18n-label="plate">
+      </div>
+    </section>
+
+    <section data-screen="saves" hidden>
+      <h2 id="savesTitle"></h2>
+      <p id="savesHint" data-i18n="slotsFull" hidden></p>
+      <ul id="saveList"></ul>
+    </section>
+
+    <section data-screen="scenes" hidden>
+      <h2 data-i18n="scenes"></h2>
+      <div id="sceneList"></div>
+    </section>
+
+    <section data-screen="music" hidden>
+      <h2 data-i18n="optional"></h2>
+      <p class="muted" data-i18n="connectHint"></p>
+      <div class="row">
+        <a id="youtube" target="_blank" rel="noopener" data-i18n="openYoutube"></a>
+        <a id="spotify" target="_blank" rel="noopener" data-i18n="openSpotify"></a>
+      </div>
+      <div class="row">
+        <button id="connect" type="button" data-i18n="connect"></button>
+        <button id="chooseFile" type="button" data-i18n="chooseFile"></button>
+        <input id="file" type="file" accept="audio/*" hidden>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="connected" hidden>
+        <dl>
+          <div><dt data-i18n="signal"></dt><dd><meter id="signal" min="0" max="1"></meter></dd></div>
+          <div><dt data-i18n="delay"></dt><dd id="delay"></dd></div>
+        </dl>
+        <div class="row">
+          <button id="skipDelay" type="button" data-i18n="skipDelay"></button>
+          <button id="disconnect" type="button" data-i18n="disconnect"></button>
+        </div>
+      </div>
+      <button id="musicGo" class="primary" type="button" hidden></button>
+    </section>
+
+    <section class="hub" data-screen="settings" hidden>
+      <header>
+        <h2 data-i18n="settings"></h2>
+      </header>
+      <nav class="items">
+        <button type="button" data-open="controls" data-icon="controls"><span data-i18n="controls"></span></button>
+        <button type="button" data-open="display" data-icon="display"><span data-i18n="display"></span></button>
+        <button type="button" data-open="sound" data-icon="sound"><span data-i18n="sound"></span></button>
+      </nav>
+    </section>
+
+    <section data-screen="sound" hidden>
+      <h2 data-i18n="sound"></h2>
+      <label class="slider"><span data-i18n="musicVolume"></span><input id="musicVolume" type="range" min="0" max="1" step="0.01"></label>
+      <label class="slider"><span data-i18n="effects"></span><input id="effects" type="range" min="0" max="1" step="0.01"></label>
+    </section>
+
+    <section data-screen="display" hidden>
+      <h2 data-i18n="display"></h2>
+      <h3 data-i18n="quality"></h3>
+      <div id="qualities" class="row choice"></div>
+      <label class="slider"><span data-i18n="cameraShake"></span><input id="shake" type="range" min="0" max="1" step="0.01"></label>
+      <h3 data-i18n="language"></h3>
+      <div id="languages" class="row choice"></div>
+    </section>
+
+    <section data-screen="controls" hidden>
+      <h2 data-i18n="controls"></h2>
+      <table>
+        <thead><tr><td></td><th data-i18n="keyboard"></th><th data-i18n="gamepad"></th></tr></thead>
+        <tbody id="keyRows"></tbody>
+      </table>
+      <button id="resetKeys" type="button" data-i18n="resetKeys"></button>
+    </section>
+
+  </main>
+</body>
+</html>

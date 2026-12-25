@@ -1,0 +1,146 @@
+{
+  "driver": {
+    "forward": 0.13,
+    "up": -0.02,
+    "pose": "sit"
+  },
+  "wheel": {
+    "degrees": 90,
+    "wrist": 12
+  },
+  "tools": {
+    "moveSeconds": 0.13,
+    "arc": 0.04,
+    "opening": 0.8
+  },
+  "lever": {
+    "travel": 0.024,
+    "throwSeconds": 0.22,
+    "wrist": {
+      "knob": 20,
+      "grip": 12
+    }
+  },
+  "handbrake": {
+    "travel": 0.055,
+    "holdSeconds": 0.35,
+    "pullRate": 22,
+    "wrist": {
+      "knob": 20,
+      "grip": 12
+    }
+  },
+  "dials": {
+    "from": -135,
+    "to": 135,
+    "needleRate": 14,
+    "speedStep": 20,
+    "redFrom": 0.94,
+    "brightness": 0.75
+  },
+  "light": {
+    "ambient": 3.2,
+    "moon": 1.4,
+    "lamp": 0.5,
+    "dash": "#ffc58a",
+    "dashStrength": 0.16,
+    "roofShadeFrom": 0.55,
+    "roofShadeTo": 0.9
+  },
+  "rain": {
+    "startsAt": 0.08,
+    "wetSeconds": 2,
+    "fillSeconds": 2.6,
+    "opacity": 0.6,
+    "brightness": 3,
+    "running": 0.55,
+    "fallRate": 0.035,
+    "windRate": 7,
+    "windSpeed": 16,
+    "slant": 0.22,
+    "gap": 1.7
+  },
+  "charm": {
+    "frequency": 9,
+    "damping": 0.12,
+    "most": 35
+  },
+  "hands": {
+    "nails": "#e8b596",
+    "finish": {
+      "roughness": 0.72
+    }
+  },
+  "colors": {
+    "carbon": "#1a1d22",
+    "wood": "#6b3f22",
+    "cloth": "#2a2d35",
+    "accent": "#c8242c",
+    "screenOff": "#a8803a",
+    "glassPane": "#8fa9b3",
+    "glassDark": "#1a2028",
+    "mirrorGlass": "#7f848c",
+    "glassPale": "#cfe6ea",
+    "bead": "#1f4fc4",
+    "beadLight": "#7cc4f2",
+    "leaves": "#3f6b45"
+  },
+  "glow": {
+    "screen": 0.9
+  },
+  "finish": {
+    "metal": {
+      "roughness": 0.3,
+      "metalness": 0.85
+    },
+    "paint": {
+      "roughness": 0.35,
+      "metalness": 0.1
+    },
+    "leather": {
+      "roughness": 0.55
+    },
+    "dash": {
+      "roughness": 0.72
+    },
+    "trim": {
+      "roughness": 0.6
+    },
+    "wood": {
+      "roughness": 0.32
+    },
+    "ivory": {
+      "roughness": 0.4
+    },
+    "carbon": {
+      "roughness": 0.3,
+      "metalness": 0.2
+    },
+    "cloth": {
+      "roughness": 0.95
+    },
+    "lining": {
+      "roughness": 1
+    },
+    "glassDark": {
+      "roughness": 0.08,
+      "metalness": 0.6
+    },
+    "mirrorGlass": {
+      "roughness": 0.12,
+      "metalness": 0.35
+    },
+    "glassPale": {
+      "roughness": 0.15
+    },
+    "bead": {
+      "roughness": 0.15
+    },
+    "beadLight": {
+      "roughness": 0.15
+    },
+    "screenOff": {
+      "roughness": 0.35
+    }
+  }
+}

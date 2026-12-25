@@ -1,0 +1,14 @@
+{
+  "vehicles": {
+    "micro": 900, "minibus": 1500, "hatch": 1800, "wagon": 2000, "sedan": 2200, "liftback": 2300, "pickup": 2400,
+    "coupe": 2500, "classic": 2700, "offroad": 2900, "muscle": 3200, "roadster": 3500, "gt": 5500, "super": 8000
+  },
+  "parts": { "frontBumper": 160, "hood": 180, "skirts": 120, "rearBumper": 150, "spoiler": 200, "wheels": 260, "exhaust": 140, "fenders": 240, "roof": 160, "mirrors": 60 },
+  "looks": { "paint": 120, "finish": 90, "patternShape": 110, "pattern": 50, "rim": 60, "glass": 60, "caliper": 40, "neon": 150, "headlight": 60, "flame": 50, "smoke": 70 },
+  "sellShare": 0.5,
+  "places": {
+    "gallery": { "at": "50 48", "facing": 144, "exit": "50 39 180", "color": "#7be08a" },
+    "workshop": { "at": "310 56", "facing": 144, "exit": "310 46 180", "color": "#d98cff" }
+  },
+  "greetings": 3
+}

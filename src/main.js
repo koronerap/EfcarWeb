@@ -1,0 +1,1007 @@
+import * as THREE from 'three';
+import backIcon from 'lucide-static/icons/arrow-left.svg?raw';
+import skipIcon from 'lucide-static/icons/skip-forward.svg?raw';
+import moneyIcon from 'lucide-static/icons/coins.svg?raw';
+import starIcon from 'lucide-static/icons/star.svg?raw';
+import { createCabin } from './cabin/cabin.js';
+import { CLUSTERS } from './cabin/dials.js';
+import { createDriftFollower } from './audio/drift-follower.js';
+import { resumeOnInteraction } from './audio/context.js';
+import { createMusic } from './audio/music.js';
+import { createSounds } from './audio/sounds.js';
+import { data, onDataChange } from './data/index.js';
+import { createWeather, updateWeather } from './game/atmosphere.js';
+import { autopilot } from './game/autopilot.js';
+import { createCarModel } from './game/car-model.js';
+import { createDriveCamera } from './game/drive-camera.js';
+import { createCarState, driftAngle, updateCar } from './game/driving.js';
+import { currentPad, listenForInput, readInput, releaseKeys } from './game/input.js';
+import { createRain } from './game/rain.js';
+import { mix } from './game/math.js';
+import { createRun, isPerfect, updateRun } from './game/run.js';
+import { createShowcaseCamera } from './game/showcase.js';
+import { createSpeedBlur } from './game/speed-blur.js';
+import { createTrack, keepOnRoad, locate, pointAt } from './game/track.js';
+import { createTutorial } from './game/tutorial.js';
+import { createTyreEffects } from './game/tyre-effects.js';
+import { createWorld } from './game/world.js';
+import { cleanPlate } from './game/number-plate.js';
+import { STORY_VEHICLE, vehicle } from './game/vehicles.js';
+import { createGarageCamera } from './garage/camera.js';
+import { createPhotos } from './garage/photos.js';
+import { createGarageScreen } from './garage/screen.js';
+import { createGarage } from './garage/store.js';
+import { createBigMap } from './big-map.js';
+import { createEventCard, drawStars, formatGoal } from './event-card.js';
+import { createHints } from './hints.js';
+import { createHud } from './hud.js';
+import { formatNumber, onLanguageChange, t, translatePage } from './i18n.js';
+import { createMenu, createPadSteps } from './menu.js';
+import { createMinimap } from './minimap.js';
+import { createPhone } from './phone.js';
+import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
+import { settings } from './settings.js';
+import { createSettingsScreen } from './settings-screen.js';
+import { createCutscene } from './story/cutscene.js';
+import { createDriver } from './story/driver.js';
+import { chapterOfScene, createMission, plan } from './story/mission.js';
+import { createSaves, nextChapter } from './story/saves.js';
+import { chainPay, closeRoads, createRoute, eventPay, goalsReached, measures, nearestSpot } from './town/events.js';
+import { createGuide } from './town/guide.js';
+import { loadKit } from './town/kit.js';
+import { createTown, keepInTown } from './town/roads.js';
+
+const MAX_FRAME = 0.1;
+const TOWN = 'town'; // Where the game is played.
+const MENU_ROAD = 'menu'; // The road behind the main menu.
+const REBUILD_DELAY = 200;
+const idleInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
+const parkedInput = { ...idleInput, brake: 0.6 };
+const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map((element) => [element.id, element]));
+
+translatePage();
+ui.back.innerHTML = backIcon;
+ui.skipScene.innerHTML = skipIcon;
+let onMusicSource = () => {};
+const music = createMusic(ui, () => onMusicSource());
+const sounds = createSounds(ui.effects);
+resumeOnInteraction();
+onDataChange('audio', music.refresh);
+onDataChange('sounds', sounds.refresh);
+
+let problem = 'noWebgl';
+async function start() {
+  const renderer = new THREE.WebGLRenderer({ canvas: ui.view, antialias: true });
+  problem = 'loadFailed';
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.localClippingEnabled = true; // The driver's view cuts the car open.
+
+  const car = createCarState();
+  const world = createWorld(renderer);
+  const model = await createCarModel();
+  const driver = createDriver(model);
+  const tyres = createTyreEffects(world.scene);
+  // Players who ask their system for less motion get no shake or blur.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chase = createDriveCamera({ body: model.body, calm });
+  const speedBlur = createSpeedBlur(renderer);
+  const hud = createHud(ui);
+  const hints = createHints(ui);
+  const eventCard = createEventCard(ui);
+  const phone = createPhone(ui);
+  const minimap = createMinimap(ui.map);
+  const rain = createRain();
+  const weather = createWeather();
+  const preview = { mood: null }; // The developer panel can hold the weather here.
+  world.scene.add(model.root, model.neon, rain.mesh);
+  const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
+  const cabin = createCabin({ renderer, model, world, getPaint });
+  const cutscene = createCutscene({ scene: world.scene, ui, sounds, music, carModel: model.root, car, calm, getTown: () => getTown(), getPaint });
+  const showcase = createShowcaseCamera({ calm });
+  const garageCamera = createGarageCamera({ calm });
+  function factoryParts(name) {
+    const own = Object.entries(model.choices(name)).filter(([, variants]) => variants.includes('none') || variants.includes('stock'));
+    return { ...Object.fromEntries(own.map(([slot, variants]) => [slot, variants.includes('none') ? 'none' : 'stock'])), ...data.vehicles[name].parts };
+  }
+  // The cars of the main menu, or with `keep` those of a saved game.
+  const makeGarage = (keep) => createGarage({
+    ...keep,
+    max: data.garage.maxCars,
+    choices: Object.fromEntries(Object.keys(data.vehicles).map((name) => [name, model.choices(name)])),
+    names: { finish: Object.keys(data.garage.finishes), pattern: Object.keys(data.garage.patterns) },
+    ranges: data.garage.stance,
+    mayMiss: Object.keys(data.garage.colors).filter((name) => data.garage.colors[name].includes('none')),
+    cleanPlate,
+    // A new coupe starts as the car of the story looks, the others as they left the factory.
+    standard: (name) => ({
+      parts: { ...data.car.parts, ...(name === STORY_VEHICLE ? {} : factoryParts(name)) },
+      colors: Object.fromEntries(Object.keys(data.garage.colors).map((color) => [color, { flame: data.car.flame.color, smoke: data.world.smoke.color, ...data.vehicles[name].colors }[color] ?? data.car.colors[color]])),
+      finish: Object.keys(data.garage.finishes)[0],
+      pattern: data.car.pattern,
+      stance: { ...data.car.stance },
+      plate: data.car.plate,
+    }),
+  });
+
+  const { saveSlots, scenes } = data.story;
+  const chapters = Object.keys(data.missions.chapters);
+  const saves = createSaves(saveSlots, chapters);
+  let slot = -1; // The saved game being played, or -1 for free driving.
+
+  // title: the car drives itself behind the menu, film: a story scene,
+  // garage: the car stands still behind the garage menus,
+  // drive, pause, and result: the car rolls to a stop behind the score.
+  let mode = 'title';
+  let level; // null is the open lot.
+  let track;
+  let place;
+  let run;
+  let event; // The running drift event with its route and barriers.
+  let starts = []; // Where the events begin.
+  let nearby; // The start the car stands at.
+  let tutorial; // Only until its chapter is done.
+  let chosen; // The place picked on the map.
+  let way; // The line to it, or to the goal of the story.
+  let mission; // What the story wants in the open town: { chapter, goal, phone }.
+
+  function setMode(next) {
+    mode = next;
+    world.setStudio(mode === 'garage' ? data.garage.light : undefined);
+    if (mode === 'garage') ui.menu.dataset.garage = '';
+    else if (mode !== 'film') delete ui.menu.dataset.garage;
+    ui.hud.hidden = mode !== 'drive';
+    if (mode !== 'drive') music.setRadio();
+    if (mode !== 'garage' && mode !== 'film') ui.balance.hidden = true;
+    ui.menu.inert = mode === 'film'; // No second click while the screen goes dark.
+    releaseKeys();
+  }
+
+  const menu = createMenu(ui, { onRootBack: (screen) => (screen === 'pause' || screen === 'map' ? resume() : visited ? leaveShop() : screen === 'garage' && leaveMenu(showTitle)) });
+  const curtain = (from, to, seconds = data.showcase.curtainSeconds) => ui.curtain.animate([{ opacity: from }, { opacity: to }], { duration: seconds * 1000, fill: 'forwards' }).finished;
+
+  // The weather never gets better than this, however the car is driven.
+  function calmestMood() {
+    if (mode === 'title') return data.showcase.mood;
+    if (event) return event.tuning.mood;
+    return mission?.goal ? data.missions.chapters[mission.chapter].mood : 0;
+  }
+
+  // Everything as it is before driving off at a spot.
+  function reset({ x = 0, z = 0, heading = 0, speed = 0 } = {}) {
+    Object.assign(car, createCarState(), { x, z, heading, speed, travel: heading, nitro: data.driving.nitro.startAmount });
+    place = event || level === MENU_ROAD ? locate(event?.route ?? track, x, z) : undefined;
+    run = createRun();
+    tutorial = undefined;
+    nearby = undefined;
+    const save = saves.slots[slot];
+    if (event && save && chapterOf(event.name) === data.tutorial.chapter) tutorial = createTutorial(save.learned, (move) => saves.markLearned(slot, move));
+    Object.assign(weather, createWeather());
+    updateWeather(weather, calmestMood(), data.atmosphere, Infinity);
+    tyres.clear();
+    chase.snap(car);
+    model.update(car, idleInput, 0);
+  }
+
+  // The chapter that is still to be done in an event.
+  const chapterOf = (name) => {
+    const next = slot >= 0 && nextChapter(saves.slots[slot], chapters);
+    return next && data.missions.chapters[next].event === name ? next : undefined;
+  };
+
+  let townKit;
+  let loadingTown;
+  const loadTown = () => (loadingTown ??= loadKit().then((kit) => (townKit = kit), (error) => {
+    loadingTown = undefined; // The next try loads it again.
+    throw error;
+  }));
+
+  let town;
+  let findWay;
+  const getTown = () => (town ??= createTown(data.map));
+
+  function load(name) {
+    level = name;
+    track = name === TOWN ? getTown() : name ? createTrack(data.levels[name]) : undefined;
+    world.setTrack(track, townKit);
+    if (name !== TOWN) return setEvent();
+    minimap.setTown(track);
+    showStarts();
+  }
+
+  // Reads the events again, since the developer panel can change them.
+  function showStarts() {
+    starts = [];
+    // Free driving has the garage of the main menu instead of the shops.
+    for (const [name, { at, color }] of slot < 0 ? [] : Object.entries(data.shops.places)) {
+      const [x, z] = at.split(' ').map(Number);
+      starts.push({ name, type: name, shop: true, color, x, z });
+    }
+    for (const [name, tuning] of Object.entries(data.events.list)) {
+      try {
+        const route = createRoute(getTown(), tuning, data.events.road);
+        starts.push({ name, type: tuning.type, color: data.events.colors[tuning.type], ...pointAt(route, route.start) });
+      } catch (error) {
+        console.error(error); // A half-typed route leaves out one event.
+      }
+    }
+    if (mission?.goal) starts.push({ name: mission.goal, type: 'goal', ...goalPlace(), color: data.missions.goals[mission.goal].color });
+    world.events?.showStarts(starts);
+    minimap.setStarts(starts);
+  }
+
+  function goalPlace(key = 'at') {
+    const [x, z, degrees = 0] = data.missions.goals[mission.goal][key].split(' ').map(Number);
+    return { x, z, heading: (degrees * Math.PI) / 180 };
+  }
+
+  // Works out what the story wants next. What is already running goes on.
+  function continueMission() {
+    const save = saves.slots[slot];
+    const next = save && plan(save, data.missions);
+    const state = next && [slot, next.chapter, next.call].join();
+    if (state !== mission?.state) mission = next && { ...next, state, phone: createMission(next, data.missions) };
+    phone.hide();
+  }
+
+  // The phone and the way to the goal, only while driving freely.
+  function updateMission(dt) {
+    if (!mission || event) return phone.update({ ringing: false, read: [] }, 0);
+    const save = saves.slots[slot];
+    const { tone, message } = mission.phone.update(dt);
+    if (tone) sounds.cue('ring');
+    if (message) {
+      saves.markRead(slot, message);
+      phone.buzz();
+      sounds.cue('message');
+    }
+    const { ringing } = mission.phone;
+    music.setRadio(ringing ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
+    phone.update({ ringing, read: save.read }, dt);
+    if (!mission.goal) return;
+    const { x, z } = goalPlace();
+    if (Math.hypot(x - car.x, z - car.z) < data.missions.goals[mission.goal].near) finishMission();
+  }
+
+  // Leads to the place picked on the map, or to the goal of the story.
+  let guideIn = 0;
+  function updateGuide(dt) {
+    const target = event ? undefined : starts.find(({ name }) => name === chosen) ?? starts.find(({ type }) => type === 'goal');
+    if (target && Math.hypot(target.x - car.x, target.z - car.z) < data.minimap.arrivedAt) {
+      if (target.name === chosen) chosen = undefined;
+      way = undefined;
+      return minimap.setGuide();
+    }
+    guideIn -= dt;
+    if (target && way?.name === target.name && guideIn > 0) return;
+    guideIn = data.minimap.guideEvery;
+    findWay ??= createGuide(getTown());
+    way = target && { name: target.name, color: target.color, points: findWay(car, target) };
+    minimap.setGuide(way);
+  }
+
+  // Tells about these keys once there is a town to drive around in.
+  const FREE_HINTS = ['map', 'view'];
+  function freeHint(save) {
+    if (!save?.done.includes(data.tutorial.chapter) || event || nearby || mission?.phone.ringing) return undefined;
+    return { hint: FREE_HINTS.find((name) => !save.learned.includes(name)), done: false };
+  }
+  const learn = (name) => slot >= 0 && !saves.slots[slot].learned.includes(name) && saves.markLearned(slot, name);
+
+  // The driver's view waits for the cockpit to arrive.
+  const isDriving = () => mode === 'drive' || mode === 'pause' || mode === 'result';
+  const wantedView = () => (settings.view === 'driver' && !cabin.ready ? Object.keys(data.camera.views)[0] : settings.view);
+  const isInside = () => isDriving() && chase.view === 'driver';
+
+  function changeView() {
+    settings.nextView();
+    learn('view');
+  }
+
+  // The map of the town, from the road or from the pause menu.
+  function openMap() {
+    if (mode === 'pause' && ui.menu.dataset.open === 'map') return resume();
+    if ((mode !== 'drive' && mode !== 'pause') || event || level !== TOWN) return;
+    const root = mode === 'drive';
+    if (root) setMode('pause');
+    learn('map');
+    bigMap.open({ town: track, starts, car, chosen: way?.name, way, save: saves.slots[slot] }, { root, closable: root });
+  }
+
+  // Efe picks up. The scene follows, and then he is on the road again.
+  function answerCall() {
+    const { scene } = data.missions.chapters[mission.chapter];
+    const spot = { ...nearestSpot(getTown(), car), speed: data.missions.call.driveOnSpeed };
+    film(scene, () => {
+      saves.markSeen(slot, scene);
+      play(undefined, spot);
+    });
+  }
+
+  // The car reached the goal: the last scene of the chapter, and what it brought.
+  function finishMission() {
+    const name = mission.chapter;
+    const { ending, gift } = data.missions.chapters[name];
+    const spot = goalPlace('exit');
+    film(ending, () => {
+      saves.markSeen(slot, ending);
+      saves.earn(slot, gift);
+      saves.markDone(slot, name);
+      play(undefined, spot);
+      showEnding(name, gift);
+    }, { card: false });
+  }
+
+  function showEnding(name, gift) {
+    const save = saves.slots[slot];
+    const events = Object.entries(data.events.list);
+    const stars = events.reduce((sum, [event]) => sum + (save.events[event]?.reached ?? 0), 0);
+    ui.endingChapter.textContent = t('endingDone', { chapter: chapterNumber(name, chapters) });
+    ui.endingTitle.textContent = chapterTitle(name);
+    ui.endingMoney.innerHTML = `<i>${moneyIcon}</i>`;
+    ui.endingMoney.append(formatNumber(gift));
+    ui.endingStars.innerHTML = `<i>${starIcon}</i>`;
+    ui.endingStars.append(t('share', { part: stars, whole: events.reduce((sum, [, { goals }]) => sum + goals.length, 0) }));
+    ui.endingCars.textContent = t('share', { part: new Set(playerCars().cars.map((own) => own.vehicle)).size || 1, whole: Object.keys(data.vehicles).length });
+    const next = nextChapter(save, chapters);
+    ui.endingNext.textContent = next ? '' : t('endingNext', { title: chapterTitle(data.missions.coming) });
+    setMode('result');
+    menu.open('ending', { root: true });
+  }
+
+  // Closes the roads for an event, or opens them again without a name.
+  function setEvent(name) {
+    event = undefined;
+    const tuning = data.events.list[name];
+    if (tuning) {
+      const route = createRoute(getTown(), tuning, data.events.road);
+      event = { name, tuning, route, ...closeRoads(getTown(), route, data.events.barrier) };
+      world.events.close(event);
+    } else world.events?.open();
+    minimap.setRoute(event?.route);
+  }
+
+  function dressCar(look) {
+    model.showFlames(false);
+    model.dress(look);
+    tyres.dyeSmoke(look?.colors.smoke);
+  }
+
+  // The cars of the running saved game.
+  let owned;
+  function playerCars() {
+    if (owned?.save !== saves.slots[slot]) {
+      const index = slot;
+      const save = saves.slots[index];
+      owned = { save, cars: makeGarage({ read: () => save.garage, save: (value) => saves.keepGarage(index, value) }) };
+    }
+    return owned.cars;
+  }
+
+  // Without a car of their own the player has the one of the story.
+  function dressPlayer() {
+    dressCar((slot < 0 ? garage : playerCars())?.current);
+  }
+
+  // Starts driving from behind a black screen: an event, or freely from a spot.
+  function play(name, spot = getTown().spawn) {
+    setMode('drive');
+    menu.close();
+    dressPlayer();
+    const isNew = level !== TOWN;
+    continueMission();
+    if (isNew) load(TOWN);
+    else showStarts();
+    setEvent(name);
+    reset(event ? pointAt(event.route, event.route.start) : spot);
+    if (isNew) warmUp();
+    sounds.start();
+    curtain(1, 0);
+  }
+
+  // Puts the car on the road behind the menu, already moving.
+  function startShowcase() {
+    const { startAlong, startSpeed, still } = data.showcase;
+    if (level !== MENU_ROAD) load(MENU_ROAD);
+    reset(pointAt(track, calm ? still.along : startAlong));
+    car.speed = calm ? 0 : startSpeed;
+    stuckFor = 0;
+    leaving = false;
+    showcase.restart(car);
+  }
+
+  function showTitle(screen = 'title') {
+    setMode('title');
+    dressCar();
+    slot = -1;
+    startShowcase();
+    ui.continueStory.hidden = saves.last < 0;
+    menu.open(screen, { root: true });
+    curtain(1, 0);
+  }
+
+  // On the open lot, or with a `spot` somewhere in the town.
+  function showGarage({ spot, ...options } = {}) {
+    setMode('garage');
+    const name = spot ? TOWN : null;
+    if (level !== name) load(name);
+    if (spot) world.events?.showStarts([]);
+    reset(spot);
+    garageCamera.restart();
+    garageScreen.open({ cars: garage, ...options });
+    curtain(1, 0);
+  }
+
+  // The cars of the saved game in one of the shops.
+  let visited;
+  function showShop(name) {
+    const index = slot;
+    visited = name;
+    const shop = {
+      name,
+      money: () => saves.slots[index].money,
+      pay(price) {
+        const paid = saves.pay(index, price);
+        if (paid) sounds.cue('money');
+        return paid;
+      },
+      earn(price) {
+        saves.earn(index, price);
+        sounds.cue('money');
+      },
+      onLeave: leaveShop,
+    };
+    // The car stands in front of the shop.
+    const { at, facing } = data.shops.places[name];
+    const [x, z] = at.split(' ').map(Number);
+    showGarage({ cars: playerCars(), shop, spot: { x, z, heading: (facing * Math.PI) / 180 } });
+  }
+  function leaveShop() {
+    const [x, z, degrees] = data.shops.places[visited].exit.split(' ').map(Number);
+    visited = undefined;
+    goTo(undefined, { x, z, heading: (degrees * Math.PI) / 180 });
+  }
+
+  // Shows a story scene and continues with `next`, still in the dark.
+  async function film(name, next, options = {}) {
+    if (mode === 'film') return;
+    setMode('film');
+    sounds.start();
+    const { card = true } = options;
+    ui.chapterNumber.textContent = chapterNumber(chapterOfScene(data.missions.chapters, name), chapters);
+    ui.chapterName.textContent = chapterTitle(name);
+    ui.chapterCard.hidden = true;
+    ui.skipScene.hidden = true;
+    ui.fade.style.opacity = 0;
+    const { seconds, fadeSeconds } = data.story.chapterCard;
+    await curtain(0, 1, fadeSeconds);
+    menu.close();
+    ui.cutscene.hidden = false;
+    ui.chapterCard.hidden = !card;
+    ui.fade.style.opacity = 1;
+    const read = new Promise((resolve) => setTimeout(resolve, card ? seconds * 1000 : 0));
+    const end = () => {
+      ui.cutscene.hidden = true;
+      world.hidePlace();
+      world.setTrack(track, townKit);
+      music.setRadio();
+      next();
+    };
+    try {
+      await Promise.all([cutscene.load(name), prepareTown()]);
+      if (slot >= 0) dressPlayer();
+      world.setTrack(getTown(), townKit);
+      world.hidePlace(cutscene.placeOf(name));
+      tyres.clear();
+      await cutscene.prepare(renderer);
+      drawEverything(cutscene.camera);
+      await read;
+    } catch (error) {
+      // The game goes on without its film.
+      console.error(error);
+      return end();
+    }
+    ui.chapterCard.hidden = true;
+    ui.skipScene.hidden = false;
+    curtain(0, 0, 0);
+    Object.assign(weather, createWeather());
+    cutscene.start(name, {
+      ...options,
+      onEnd() {
+        curtain(1, 1, 0);
+        end();
+      },
+    });
+    ui.skipScene.focus();
+  }
+
+  // The next part of the story: its scene the first time, then the road.
+  function continueStory(index) {
+    slot = index;
+    const save = saves.slots[slot];
+    saves.markPlayed(slot);
+    const { scene, event: first } = data.missions.chapters[nextChapter(save, chapters)] ?? {};
+    // Without an event of its own a chapter begins with a call in the town.
+    if (!first || save.seen.includes(scene)) return goTo(first);
+    film(scene, () => {
+      saves.markSeen(slot, scene);
+      play(first);
+    });
+  }
+
+  // To the town through the dark.
+  const goTo = (name, spot) => leaveMenu(() => prepareTown().then(() => play(name, spot), backToTitle));
+  // The player may own any vehicle, so all of them have to be there.
+  const prepareTown = () => Promise.all([loadTown(), openGarage()]);
+
+  async function leaveMenu(next) {
+    if (mode === 'film') return;
+    setMode('film');
+    await curtain(0, 1, data.story.chapterCard.fadeSeconds);
+    next();
+  }
+
+  function startNew(index) {
+    if (mode === 'film') return; // A double click makes one saved game.
+    saves.create(index);
+    continueStory(index);
+  }
+
+  // The game lives from the player's music, so it asks once before driving.
+  let afterMusic;
+  let playsWithout = false;
+  function askForMusic(next) {
+    if (music.connected || playsWithout) return next();
+    openMusic(next);
+  }
+  function openMusic(next) {
+    afterMusic = next;
+    showMusicButton();
+    menu.open('music');
+  }
+  function showMusicButton() {
+    ui.musicGo.hidden = !afterMusic;
+    ui.musicGo.textContent = t(music.connected ? 'goOn' : 'withoutMusic');
+    ui.musicGo.classList.toggle('primary', music.connected);
+    ui.connect.classList.toggle('primary', !music.connected);
+  }
+  onMusicSource = showMusicButton;
+
+  function finishEvent() {
+    const { name, tuning } = event;
+    const value = measures[tuning.type](run);
+    const reached = goalsReached(tuning, value);
+    const before = saves.slots[slot]?.events[name] ?? { best: 0, reached: 0 };
+    const money = eventPay(tuning, reached, before.reached, data.events.repeatShare);
+    const chapter = chapterOf(name);
+    if (slot >= 0) {
+      saves.earn(slot, money);
+      saves.markEvent(slot, name, value, reached);
+      if (chapter) saves.markDone(slot, chapter);
+    }
+    ui.resultTitle.textContent = t(!reached ? 'goalMissed' : isPerfect(run) ? 'perfect' : 'goalReached');
+    drawStars(ui.resultStars, reached, tuning.goals.length);
+    ui.resultLabel.textContent = t({ points: 'score', chain: 'longestChain', nearWall: 'nearWallTime' }[tuning.type]);
+    ui.resultScore.textContent = formatGoal(tuning.type, value);
+    ui.resultBest.textContent = formatGoal(tuning.type, Math.max(before.best, value));
+    ui.resultPay.hidden = slot < 0;
+    ui.resultMoney.innerHTML = `<i>${moneyIcon}</i>`;
+    ui.resultMoney.append(formatNumber(money));
+    if (slot >= 0 && money) sounds.cue('money');
+    setMode('result');
+    menu.open('result', { root: true });
+  }
+
+  // Money for a chain that ended without a crash.
+  function payChain({ score, crashed }) {
+    const money = slot < 0 || crashed ? 0 : chainPay(score, data.events.freeDrift);
+    if (!money) return;
+    saves.earn(slot, money);
+    hud.earn(money, saves.slots[slot].money);
+    sounds.cue('money');
+  }
+
+  function pause() {
+    setMode('pause');
+    ui.restart.hidden = !event;
+    ui.openMap.hidden = Boolean(event);
+    ui.leaveEvent.hidden = !event || Boolean(chapterOf(event.name)); // The story waits for its event.
+    if (slot >= 0) {
+      ui.balance.innerHTML = moneyIcon;
+      ui.balance.append(formatNumber(saves.slots[slot].money));
+      ui.balance.hidden = false;
+    }
+    menu.open('pause', { root: true });
+  }
+
+  function resume() {
+    menu.close();
+    setMode('drive');
+  }
+
+  function restart() {
+    if (mode !== 'drive' && mode !== 'pause' && mode !== 'result') return;
+    // Without an event it only frees a car that is stuck.
+    if (event) play(event.name);
+    else play(undefined, nearestSpot(track, car));
+  }
+
+  // Back to free driving, right where the car is.
+  const leaveEvent = () => goTo(undefined, { x: car.x, z: car.z, heading: car.heading });
+
+  function interact() {
+    if (mode !== 'drive') return;
+    if (mission?.phone.ringing && !event) return answerCall();
+    if (!nearby) return;
+    const { name, shop } = nearby;
+    if (shop) leaveMenu(() => showShop(name));
+    else goTo(name);
+  }
+
+  function onMenuKey() {
+    if (mode === 'film') cutscene.skip();
+    else if (mode === 'drive') pause();
+    else menu.back();
+  }
+
+  const bigMap = createBigMap(ui, {
+    menu,
+    onPick(name) {
+      chosen = name;
+      way = undefined;
+      resume();
+    },
+  });
+  const savesScreen = createSavesScreen(ui, {
+    saves,
+    chapters,
+    scenes,
+    menu,
+    onPlay: (index) => askForMusic(() => continueStory(index)),
+    onNew: (index) => askForMusic(() => startNew(index)),
+    onWatch: (name) => film(name, showTitle),
+  });
+
+  // The other vehicles arrive while the title is on the screen.
+  const photos = createPhotos({ renderer, model, world: world.scene });
+  let garage;
+  let garageScreen;
+  let opening;
+  function openGarage() {
+    opening ??= model.addVehicles().then(
+      () => {
+        garage = makeGarage();
+        garageScreen = createGarageScreen(ui, { model, photos, camera: garageCamera, menu, onDrive: () => askForMusic(driveFreely) });
+      },
+      (error) => {
+        opening = undefined; // The next try loads what is missing.
+        throw error;
+      },
+    );
+    return opening;
+  }
+  // Around the town with the car of the garage.
+  const driveFreely = () => goTo();
+  // Waits for the garage in the dark.
+  const visitGarage = (options) => leaveMenu(() => openGarage().then(() => showGarage(options), backToTitle));
+  function backToTitle(error) {
+    console.error(error);
+    showTitle();
+  }
+
+  let busy = false; // The settings wait for a new key.
+  const onPress = { restart: () => mode === 'drive' && restart(), interact, map: () => !busy && openMap(), view: () => mode === 'drive' && changeView() };
+  listenForInput({ isDriving: () => mode === 'drive', onMenu: onMenuKey, onPress });
+  const clicks = {
+    continueStory: () => askForMusic(() => continueStory(saves.last)),
+    newGame: () => (saves.firstEmpty < 0 ? savesScreen.open({ replace: true }) : askForMusic(() => startNew(saves.firstEmpty))),
+    openSaves: () => savesScreen.open(),
+    openGarage: () => visitGarage(),
+    // With several cars in the garage the player picks one first.
+    free: () => openGarage().then(() => (garage.cars.length > 1 ? visitGarage({ picking: true }) : askForMusic(driveFreely)), backToTitle),
+    musicGo: () => {
+      playsWithout = !music.connected;
+      afterMusic();
+    },
+    resume,
+    restart,
+    again: restart,
+    goOn: leaveEvent,
+    driveOn: resume,
+    leaveEvent,
+    openMap,
+    skipScene: () => cutscene.skip(),
+  };
+  for (const [name, action] of Object.entries(clicks)) ui[name].addEventListener('click', action);
+  for (const button of ui.menu.querySelectorAll('[data-open]')) button.addEventListener('click', () => (button.dataset.open === 'music' ? openMusic() : menu.open(button.dataset.open)));
+  for (const button of ui.menu.querySelectorAll('[data-to-title]')) button.addEventListener('click', () => leaveMenu(showTitle));
+
+  const settingsScreen = createSettingsScreen(ui);
+  onLanguageChange(showMusicButton);
+
+  // The road is rebuilt shortly after the last change made in the panel.
+  let rebuild;
+  const scheduleRebuild = () => {
+    clearTimeout(rebuild);
+    rebuild = setTimeout(() => {
+      if (!level) return;
+      if (level === TOWN && !townChanged) return;
+      townChanged = false;
+      try {
+        if (mode === 'title') {
+          level = undefined;
+          startShowcase();
+        } else {
+          load(level);
+          setEvent(event?.name);
+          reset(event ? pointAt(event.route, event.route.start) : level === TOWN ? nearestSpot(track, car) : undefined);
+        }
+      } catch (error) {
+        console.error(error); // A half-typed path keeps the current road.
+      }
+    }, REBUILD_DELAY);
+  };
+  let townChanged = false;
+  onDataChange('map', () => {
+    townChanged = true;
+    town = findWay = undefined;
+    scheduleRebuild();
+  });
+  onDataChange('levels', scheduleRebuild);
+  for (const file of ['events', 'shops', 'missions']) onDataChange(file, () => level === TOWN && showStarts());
+  onDataChange('roadside', scheduleRebuild);
+
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    chase.camera.aspect = showcase.camera.aspect = garageCamera.camera.aspect = innerWidth / innerHeight;
+    cutscene.resize(innerWidth / innerHeight);
+  }
+  addEventListener('resize', resize);
+  resize();
+
+  function moveCar(input, dt) {
+    const before = { x: car.x, z: car.z };
+    updateCar(car, input, vehicle.driving, dt);
+    car.impact = 0;
+    if (level === TOWN) {
+      const { wall } = data.driving;
+      const { impact, gap } = keepInTown(car, before, event?.town ?? track, wall, vehicle.body, event ? wall.straightenInEvents : wall.straightenInTown);
+      car.impact = impact;
+      place = { ...(event && locate(event.route, car.x, car.z, place)), gap };
+    } else if (track) {
+      place = locate(track, car.x, car.z, place);
+      car.impact = keepOnRoad(car, track, place, data.driving.wall, vehicle.body, dt);
+    }
+    tyres.update(car, input, dt);
+    model.update(car, input, dt);
+    driver.update(car, input, isDriving() && !isInside(), dt);
+  }
+
+  function drive(input, dt, pace) {
+    moveCar(input, dt);
+    if (!run.finished) {
+      const { lastChain } = run;
+      const limits = event ? { chainStartsBy: event.route.start + data.events.chainStartsBy, finish: event.route.finish } : {};
+      updateRun(run, { scoreRate: car.scoreRate, along: place.along, impact: car.impact, gap: place.gap }, limits, data.scoring, dt);
+      if (run.finished) finishEvent();
+      else if (!event && run.lastChain !== lastChain) payChain(run.lastChain);
+    }
+    tutorial?.update({ car, track: event.route, place, run }, data.tutorial, dt);
+    // The key picks up the phone first.
+    nearby = event || mission?.phone.ringing ? undefined : starts.find((start) => start.type !== 'goal' && Math.hypot(start.x - car.x, start.z - car.z) < data.events.startNear);
+    const save = saves.slots[slot];
+    hints.update(tutorial ?? freeHint(save));
+    eventCard.update(nearby, save?.events[nearby?.name], Boolean(save));
+    hud.update(car, run, { goal: event && describeGoal(), throttle: input.throttle }, dt, dt / pace);
+    minimap.update(car, place);
+    if (mode === 'drive') {
+      updateMission(dt / pace);
+      updateGuide(dt / pace);
+    }
+    sounds.update({ car, input, weather, dt, pace, scraping: place?.gap === 0 });
+  }
+
+  function describeGoal() {
+    const { type, goals } = event.tuning;
+    const value = measures[type](run);
+    return { type, goals, value, reached: goalsReached(event.tuning, value) };
+  }
+
+  // The car behind the menu starts over in the dark at the end of the road.
+  let stuckFor = 0;
+  let leaving = false;
+  function driveShowcase(dt) {
+    if (!calm) moveCar(autopilot(car, track, place, data.driving, data.showcase.driver), dt);
+    stuckFor = car.speed < 4 ? stuckFor + dt : 0;
+    if (!calm && !leaving && (place.along >= track.finish || stuckFor > data.showcase.stuckSeconds)) {
+      leaving = true;
+      curtain(0, 1).then(() => {
+        if (mode !== 'title') return;
+        startShowcase();
+        curtain(1, 0);
+      });
+    }
+    showcase.update(car, track, place, dt);
+  }
+
+  // Draws everything once, hidden parts included. Otherwise the first rain, nitro
+  // or reflection stalls the game while the graphics card prepares it.
+  function drawEverything(camera) {
+    const hidden = [];
+    const culled = []; // Parts behind the camera are drawn as well.
+    world.scene.traverse((object) => {
+      if (object.frustumCulled) culled.push(object);
+      object.frustumCulled = false;
+      if (!object.visible) hidden.push(object);
+      object.visible = true;
+    });
+    world.renderReflection(camera, { wet: 1 }, [tyres.groundMarks, model.neon, rain.mesh]);
+    renderer.render(world.scene, camera);
+    hidden.forEach((object) => (object.visible = false));
+    culled.forEach((object) => (object.frustumCulled = true));
+  }
+
+  function warmUp() {
+    chase.update(car, 0);
+    drawEverything(chase.camera);
+    speedBlur.draw();
+  }
+
+  // One frame of a story scene, drawn by the game's own world.
+  function showFilm(dt) {
+    cutscene.update(dt);
+    if (!cutscene.playing) return;
+    const { camera, car, input } = cutscene;
+    const listening = !document.hidden;
+    model.update(car, input, dt);
+    driver.update(car, input, cutscene.driverSeen, dt);
+    updateWeather(weather, cutscene.weather.mood, data.atmosphere, dt);
+    music.setDrift(listening ? cutscene.music.slow : 0);
+    music.setRadio(listening ? cutscene.music : undefined);
+    sounds.setActive(listening);
+    sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
+    world.update(car, undefined, camera, weather, dt);
+    rain.update(car, camera, weather.rain, dt, cutscene.rainGap);
+    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh]);
+    renderer.render(world.scene, camera);
+  }
+
+  let held = false; // A shot frozen from the browser console.
+  let fixedView; // A view held from there.
+  const followDrift = createDriftFollower();
+  const padSteps = createPadSteps();
+  let previous = performance.now();
+  load(MENU_ROAD);
+  reset();
+  warmUp();
+  showTitle();
+  openGarage().then(loadTown).then(cabin.load).catch(console.error);
+  renderer.setAnimationLoop((now) => {
+    const realDt = Math.min(MAX_FRAME, Math.max(0, now - previous) / 1000);
+    previous = now;
+    const pad = currentPad();
+    const steps = padSteps(pad, realDt);
+    busy = settingsScreen.listen(pad);
+    if (!busy) menu.steer(steps);
+    const driverInput = readInput({ onMenu: () => !busy && onMenuKey(), onPress }, realDt);
+    if (mode === 'film') {
+      model.cutAway(false);
+      if (steps.accept) cutscene.skip();
+      if (cutscene.playing) showFilm(held ? 0 : realDt);
+      return;
+    }
+    // A late frame in a hidden tab must not switch the sound back on.
+    const driving = (mode === 'drive' || mode === 'result') && !document.hidden;
+    const sliding = driving || mode === 'title';
+    // One level slows the song and the game, so they always move together.
+    const drift = followDrift(sliding ? car.scoreRate : 0, data.audio.response, realDt);
+    const dt = realDt * mix(1, data.driving.slowMotion.drifting, sliding ? drift : 0);
+    // The menu and hidden tabs play the song as it is.
+    music.setDrift(driving ? drift : 0);
+    // After the finish the car brakes to a stop by itself, but never into reverse.
+    const parked = car.speed > 0.5 ? parkedInput : idleInput;
+    if (driving && dt > 0) drive(mode === 'result' ? parked : driverInput, dt, dt / realDt);
+    if (mode === 'title') dt > 0 && driveShowcase(dt);
+    else if (mode === 'garage') {
+      const stick = pad?.axes[data.controls.gamepad.lookAxis] ?? 0;
+      if (Math.abs(stick) > data.controls.gamepad.deadzone) garageCamera.turn(stick * data.garage.camera.stickRate * realDt);
+      garageCamera.update(realDt, car);
+      model.update(car, idleInput, dt);
+      driver.update(car, idleInput, false, dt);
+      if (visited) sounds.update({ car, input: idleInput, weather, dt, pace: 1, scraping: false, engineOn: 0 });
+      photos.work();
+    } else {
+      chase.use(wantedView(), car);
+      chase.update(car, dt);
+    }
+    const inside = isInside() && !fixedView;
+    model.cutAway(inside);
+    if (fixedView) {
+      chase.camera.position.set(...fixedView.slice(0, 3));
+      chase.camera.lookAt(...fixedView.slice(3));
+    }
+    sounds.setActive(driving || Boolean(visited));
+    const { camera } = { title: showcase, garage: garageCamera }[mode] ?? chase;
+    if (mode === 'garage') Object.assign(weather, { storm: data.garage.storm, rain: 0, wet: data.garage.wet });
+    else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
+    world.update(car, place, camera, weather, dt);
+    rain.update(car, camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
+    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh]);
+    renderer.render(world.scene, camera);
+    if (!calm && settings.graphics.speedBlur && mode !== 'title' && mode !== 'garage') speedBlur.update(car, camera, chase.focus, dt);
+    if (inside) {
+      cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
+      cabin.render(camera);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    music.setDrift(0);
+    music.setRadio();
+    sounds.setActive(false);
+  });
+
+  if (import.meta.env.DEV) {
+    // For trying things from the browser console, never part of the public build.
+    window.efcar = {
+      car,
+      preview,
+      renderer,
+      scene: world.scene,
+      camera: chase.camera,
+      settings,
+      cutscene,
+      // Freezes a story scene `seconds` into a shot, for looking at it closely.
+      holdShot(name, seconds, scene = Object.keys(scenes)[0]) {
+        const step = 1 / 30;
+        cutscene.start(scene, { from: name, onEnd() {} });
+        for (let time = 0; time < seconds; time += step) {
+          cutscene.update(step);
+          updateWeather(weather, cutscene.weather.mood, data.atmosphere, step);
+        }
+        held = true;
+      },
+      saves,
+      get garage() {
+        return garage;
+      },
+      vehicle,
+      model,
+      cabin,
+      state: () => ({ mode, slot, level, track, place, run, tutorial, event, starts, nearby, mission }),
+      play,
+      loadTown,
+      snap: () => chase.snap(car),
+      // Holds the view at six numbers, eye and target, or lets go of it.
+      fixCamera: (at) => (fixedView = at),
+      // Puts the car somewhere along the running event.
+      goTo(along) {
+        const { x, z, heading } = pointAt(event?.route ?? track, along);
+        Object.assign(car, { x, z, heading, travel: heading });
+        place = locate(event?.route ?? track, x, z);
+        chase.snap(car);
+      },
+    };
+    const readLines = () => [
+      `${(car.speed * 3.6).toFixed(0)} km/h`,
+      `Angle ${((driftAngle(car) * 180) / Math.PI).toFixed(0)}°`,
+      `Score rate ${(car.scoreRate * 100).toFixed(0)}%`,
+      `Music ${(music.drift * 100).toFixed(0)}%`,
+      `Mood ${(car.intensity * 100).toFixed(0)}%`,
+      `Music delay ${music.delaySeconds.toFixed(1)} s`,
+    ];
+    const choices = Object.fromEntries(Object.entries(model.choices(STORY_VEHICLE)).map(([slot, names]) => [`car.parts.${slot}`, names]));
+    choices['car.pattern'] = Object.keys(data.garage.patterns);
+    for (const name of Object.keys(data.events.list)) choices[`events.list.${name}.type`] = Object.keys(measures);
+    for (const name of Object.keys(data.map.roads)) choices[`map.roads.${name}.region`] = Object.keys(data.map.regions);
+    for (const name of Object.keys(data.interiors)) choices[`interiors.${name}.dials.cluster`] = CLUSTERS;
+    import('./dev/panel.js').then(({ createPanel }) => createPanel({ renderer, preview, readLines, choices, showShot: (scene, from, repeat) => film(scene, showTitle, { from, repeat }) }));
+  }
+}
+
+start().catch((error) => {
+  console.error(error);
+  ui.menu.hidden = false;
+  ui.menu.querySelector('.items').hidden = true;
+  ui.graphicsError.textContent = t(problem);
+});

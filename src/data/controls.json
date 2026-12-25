@@ -1,0 +1,68 @@
+{
+  "handbrakeTapSeconds": 0.12,
+  "keyboard": {
+    "throttle": [
+      "KeyW",
+      "ArrowUp"
+    ],
+    "brake": [
+      "KeyS",
+      "ArrowDown"
+    ],
+    "left": [
+      "KeyA",
+      "ArrowLeft"
+    ],
+    "right": [
+      "KeyD",
+      "ArrowRight"
+    ],
+    "handbrake": [
+      "Space"
+    ],
+    "nitro": [
+      "ShiftLeft",
+      "ShiftRight"
+    ],
+    "interact": [
+      "KeyE"
+    ],
+    "restart": [
+      "KeyR"
+    ],
+    "map": [
+      "KeyM"
+    ],
+    "view": [
+      "KeyC"
+    ],
+    "menu": [
+      "Escape"
+    ]
+  },
+  "gamepad": {
+    "throttle": 7,
+    "brake": 6,
+    "handbrake": 0,
+    "nitro": 1,
+    "interact": 2,
+    "restart": 3,
+    "map": 8,
+    "view": 5,
+    "menu": 9,
+    "steerAxis": 0,
+    "lookAxis": 2,
+    "deadzone": 0.12,
+    "accept": 0,
+    "back": 1
+  },
+  "menuPad": {
+    "up": 12,
+    "down": 13,
+    "left": 14,
+    "right": 15,
+    "stickAt": 0.6,
+    "repeatAfter": 0.4,
+    "repeatEvery": 0.12
+  }
+}

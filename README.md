@@ -1,0 +1,134 @@
+# Efcar
+
+Browser drift game. The longer you drift, the slower and more reverberant the player's own music gets.
+
+The music comes from another browser tab (desktop Chrome or Edge) or a local file. The original tab is silenced while the game plays the processed sound.
+
+## Run
+
+`npm install`, `npm start`, then open http://localhost:5173. `npm test` runs the checks, `npm run build` creates the public version in `dist`.
+
+Every push to `main` builds the game and publishes it at https://koronerap.github.io/EfcarWeb/ (`.github/workflows/pages.yml`).
+
+## Tuning
+
+Press F2 while running `npm start` to open the developer panel. It edits the files in `src/data` and is not part of the public build. Interface text is in `src/locales`.
+
+The default keys are in `src/data/controls.json` and the graphics levels in `src/data/graphics.json`. What a player changes in the settings stays in their browser and wins over these files.
+
+## Characters
+
+Open http://localhost:5173/characters.html while running `npm start` to try the story characters, alone or in the hospital. Colours, expressions and poses are on the Characters tab of the F2 panel.
+
+The shapes live in `art/*.blend`. Edit them in Blender, save, then update the game:
+
+`blender --background --python scripts/blender/export_models.py`
+
+Keep the object, bone, material and shape key names, because the game finds the parts by name. `build_character.py` only makes the first version of a new character and refuses to replace an existing file.
+
+## Car
+
+The car is `art/car.blend`, exported like the characters. Every object is called `<slot>_<variant>`, for example `hood_stock` and `hood_vented`. To add a part, model it in place on the car, give it the name of its slot and a new variant, then export. It appears in the lists on the Car tab of the F2 panel by itself. `parts` in `src/data/car.json` holds the parts the car wears.
+
+- Materials take their colours from `colors` in `src/data/car.json`, so use the existing material names or add a colour.
+- `wheels` and `brakes` sit at the origin with their outside towards the car's left. The game places them on all four corners.
+- An exhaust needs an empty called `flame...` as a child at the end of every pipe. Its size is the size of the flame.
+
+`scripts/blender/add_car_parts.py` made many of the parts. It only adds what is missing and leaves the rest of the file alone. `-- --again hood_scoop` makes one part anew and replaces manual work on that part.
+
+A new variant also needs a name in the locale files (`variantVented` for `vented`). Its picture in the garage is taken from the model by itself.
+
+`build_car.py` made the first version and refuses to replace the file without `--replace`.
+
+## Vehicles
+
+The coupe above is the car of the story. Every other vehicle is a file of its own, such as `art/sedan.blend` or `art/micro.blend`, with the same part names. They hold no wheels, brakes or exhausts, because every vehicle uses those of the coupe.
+
+`src/data/vehicles.json` describes each vehicle and has its own tab on the F2 panel:
+
+- `driving` holds factors on `driving.json` and `sound` factors on the engine in `sounds.json`. The coupe is 1 everywhere, so those two files describe the coupe. `cylinders` can be 4, 6 or 8.
+- `body` tells where the wheels are, how big the car is for the walls and how far the exhaust moves back. Change it together with the model.
+- `lift` in `body` raises the car on its wheels, as for the pickup.
+- `colors` are the first colours of a new car and `parts` what it wears from the factory.
+- `driver` puts Efe into a car without a roof.
+
+A new vehicle needs a model with these parts, an entry in that file and a name in the locale files (`vehicleSedan` for `sedan`). `build_vehicles.py -- sedan` made the first versions and refuses to replace a file without `--replace`. The exporter compresses the vehicles.
+
+## Garage
+
+The garage in the main menu keeps the player's own cars, apart from the saved games. They are used in free driving. A saved game has its own cars, see Shops. The colours, finishes and patterns on offer, the limits of the stance, the camera places and the light are in `src/data/garage.json`.
+
+A finish holds the material settings of the paint. The front and the rear wheels have a camber each.
+
+A pattern paints a `band`, and a `second` one if it has it, measured in metres along `way` (left, up, front). `mirror` repeats it on the other side and `soft` blurs its edges. Its name in the locale files starts with `pattern`.
+
+## Town
+
+The driver chooses between the `views` of `src/data/camera.json`, the Camera tab of the F2 panel. A view with a `distance` follows the car, the others ride on it. Their place is counted from the foot of the windscreen, which every vehicle has as `body.windscreen` in `src/data/vehicles.json`.
+
+Every vehicle has a cockpit of its own for the driver's view, `art/cockpit_<vehicle>.blend`. Pillars, roof and windows follow the body of the vehicle. The place of the eyes, the kind of dials and the colours are in `src/data/interiors.json`, the Interiors tab. What all cockpits share is in `src/data/cockpit.json`, the Cockpit tab: how far the wheel turns, how long a shift takes, the light and the rain on the glass. The hands are `art/hands.blend`. The code in `src/cabin` closes their fingers around whatever they hold.
+
+The cockpits were built once by `scripts/blender/build_cockpits.py` and are changed by hand from then on. Save, then export only this file:
+
+`blender --background --python scripts/blender/export_models.py -- cockpit_coupe`
+
+The speedometer and the nitro gauge around it are in `src/data/hud.json`, the Hud tab. `refillSeconds` in `src/data/driving.json` says how long an empty nitro tank takes to fill by itself.
+
+Free driving happens in the town by the sea. `src/data/map.json`, the Map tab of the F2 panel, holds the roads as points (`x z`), the open lots, the coast, colours, lights and which windows are lit. The asphalt, kerbs, pavements, walls and both maps follow from it by themselves. Every road belongs to one of the `regions`, whose names are written on the big map at the given spot (`regionCoast` in the locale files).
+
+Buildings, trees and street furniture are `art/coast.blend`. They were placed once by a script and are moved by hand from then on. Copies share their mesh, so a change to one bench changes all of them. Use Alt+D for another copy. Save, then export only this file:
+
+`blender --background --python scripts/blender/export_models.py -- coast`
+
+The game reads the name of the mesh, not of the object. A light in `map.json` belongs to the model of the same name. `npm test` finds things that stand on the road after either file was changed.
+
+`build_coast.py` made the first version from the models in `town_kit.py` and refuses to replace the file without `--replace`. `-- --models bench lamp` makes only these models anew and keeps the placement.
+
+The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. Their buildings are grey boxes for now, and places of the story are orange. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`.
+
+After moving a road that meets the coast, run `make_way.py`. It moves what stands on the new road to the scene "Made way" of `coast.blend`, deletes nothing, and brings things back when a road leaves their place.
+
+The cafe and the hospital are models of the story and are placed by `landmarks` in `map.json`. The first scene plays at the cafe in the town.
+
+## Drift events and money
+
+`src/data/events.json`, the Events tab of the F2 panel, holds the events and what they pay. An event has
+
+- a `type`: `points` until the finish, the longest `chain` in seconds, or seconds beside the wall (`nearWall`, counted from the step `timedFrom` in `scoring.json`),
+- a `route` such as `ring 425 1272`: the road in `map.json`, the metre it starts at and the metre it ends at. A smaller second number runs the other way,
+- three `goals` and the `money` for each. Goals reached before pay `repeatShare` of it.
+
+The name comes from the locale files (`eventSeafront` for `seafront`). Barriers close every side street, bay and lot along the route by themselves. `npm test` lets a self-driving car take every event, looks for gaps in the barriers and for things standing where the finish gate goes.
+
+`freeDrift` is the pay for a chain outside of events. A crash loses it. Money and results belong to a saved game. Free driving with the cars of the garage pays nothing.
+
+The barrier, the gate and the signs are `art/events.blend`, exported with `export_models.py -- events`. `build_events.py` adds the models the file lacks and leaves the others alone.
+
+The small map shows the way to the place chosen on the big map (M), or to the goal of the story, and the events and shops within `startsWithin` metres. The colours, the margin and when a place counts as reached are in `src/data/minimap.json`.
+
+## Shops
+
+The dealer and the workshop in the town use the menus of the garage, with the money and the cars of the saved game. `src/data/shops.json`, the Shops tab of the F2 panel, holds the prices, where the signs hang (`at`), where the car stands afterwards (`exit`, with its direction in degrees) and how many greetings the locale files have for each shop (`galleryHello1`). While the menus are open the car stands at `at` and looks to `facing`. Stock parts are free, and a part that was bought once stays with its car. Stance and number plate cost nothing. The dealer buys a car back for `sellShare` of its price and of the parts bought for it, but never the last one.
+
+A saved game drives the car from `src/data/car.json` until the player enters a shop. From then on it keeps its own copy.
+
+## Missions
+
+`src/data/missions.json`, the Missions tab of the F2 panel, holds the chapters in their order. A chapter shows its `scene` and is done with
+
+- the drift event named in `event`, or
+- the arrival at a place in `goals`, named in `goal`. The scene then begins with a call that the player answers while driving. Until the arrival it rains by `mood` and the `messages` come in one by one. There is no time limit. `ending` is the last scene, `gift` the money it brings and `after` the messages that follow it.
+
+`call` and `messages` hold the times. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
+
+## Story scenes
+
+The scenes are in `src/data/story.json` and need a title in the locale files (`chapterFirst` for `first`). Between the chapters the player drives freely around the town. A saved game continues with its first unfinished chapter, so new chapters join old saves by themselves. Seen scenes can be watched again from the saved games.
+
+The first chapter teaches the moves while the player drives. When each hint appears and what counts as made is in `src/data/tutorial.json`. Every saved game remembers its learned moves.
+
+The drive behind the main menu and its camera shots are in `src/data/showcase.json`, its road in `src/data/levels.json`.
+
+Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
+
+`places` lists the models of every place a shot can use as its `location`. The place `road` follows the player's own car along the `drive` of the scene, a route like those of the drift events. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.

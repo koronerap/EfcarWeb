@@ -1,0 +1,22 @@
+{
+  "menu": {
+    "path": [
+      "straight 120",
+      "left 80 45",
+      "right 105 42",
+      "left 130 40",
+      "straight 30",
+      "right 120 45",
+      "left 95 38",
+      "right 110 48",
+      "straight 25",
+      "left 140 42",
+      "right 80 50",
+      "straight 40",
+      "finish",
+      "straight 110"
+    ],
+    "width": 15,
+    "easing": 16
+  }
+}

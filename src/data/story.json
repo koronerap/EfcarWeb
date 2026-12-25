@@ -1,0 +1,2403 @@
+{
+  "scenes": {
+    "first": {
+      "parked": [
+        1.9,
+        6.6,
+        -90
+      ],
+      "chart": [
+        82,
+        14,
+        4
+      ],
+      "shots": {
+        "arrive": {
+          "seconds": 3.8,
+          "location": "cafe",
+          "camera": {
+            "from": [
+              5.6,
+              2.9,
+              11.2
+            ],
+            "to": [
+              3.6,
+              2.2,
+              10.2
+            ],
+            "lookFrom": [
+              0.6,
+              1.0,
+              1.0
+            ],
+            "lookTo": [
+              0.2,
+              1.1,
+              0.4
+            ],
+            "fov": 40,
+            "fovTo": 40
+          },
+          "mood": 0,
+          "page": 0,
+          "engine": 1,
+          "music": {
+            "radio": 0.35,
+            "slow": 0,
+            "volume": 0.8
+          },
+          "car": {
+            "from": [
+              17,
+              6.6,
+              -90
+            ],
+            "to": [
+              1.9,
+              6.6,
+              -90
+            ],
+            "seconds": 3.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.3,
+                40,
+                180
+              ],
+              "to": [
+                0.3,
+                40
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "happy",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "derya": {
+              "at": [
+                0.62,
+                -1.4,
+                -6
+              ],
+              "to": [
+                0.62,
+                -1.4
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                -1.32,
+                -1.42,
+                14
+              ],
+              "to": [
+                -1.32,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "towel"
+            }
+          },
+          "flowers": "efe"
+        },
+        "walk": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              0.75,
+              1.62,
+              1.1
+            ],
+            "to": [
+              0.55,
+              1.62,
+              -0.35
+            ],
+            "lookFrom": [
+              0.42,
+              1.2,
+              5.3
+            ],
+            "lookTo": [
+              0.12,
+              1.45,
+              2.0
+            ],
+            "fov": 33,
+            "fovTo": 33
+          },
+          "engine": 0,
+          "music": {
+            "radio": 1,
+            "slow": 0,
+            "volume": 0.45
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.45,
+                5.6,
+                184
+              ],
+              "to": [
+                0.12,
+                2.0
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "happy",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "hello": {
+          "seconds": 4.0,
+          "camera": {
+            "from": [
+              1.55,
+              1.98,
+              3.0
+            ],
+            "to": [
+              1.45,
+              1.94,
+              2.75
+            ],
+            "lookFrom": [
+              -0.3,
+              1.38,
+              -1.5
+            ],
+            "lookTo": [
+              -0.28,
+              1.38,
+              -1.5
+            ],
+            "fov": 38,
+            "fovTo": 38
+          },
+          "line": {
+            "who": "derya",
+            "text": "storyHello",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.12,
+                2.0,
+                184
+              ],
+              "to": [
+                0.08,
+                1.25
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "happy",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": "flowers"
+            },
+            "derya": {
+              "at": [
+                0.62,
+                -1.4,
+                -6
+              ],
+              "to": [
+                0.62,
+                -1.4
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "surprise": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              0.5,
+              1.72,
+              -0.35
+            ],
+            "to": [
+              0.45,
+              1.72,
+              -0.28
+            ],
+            "lookFrom": [
+              0.05,
+              1.63,
+              1.25
+            ],
+            "lookTo": [
+              0.05,
+              1.65,
+              1.25
+            ],
+            "fov": 31,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "efe",
+            "text": "storySurprise",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                1.25,
+                176
+              ],
+              "to": [
+                0.08,
+                1.25
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "happy",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "week": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              0.1,
+              1.75,
+              1.55
+            ],
+            "to": [
+              0.0,
+              1.72,
+              1.3
+            ],
+            "lookFrom": [
+              -0.32,
+              1.45,
+              -1.5
+            ],
+            "lookTo": [
+              -0.32,
+              1.47,
+              -1.5
+            ],
+            "fov": 41,
+            "fovTo": 41
+          },
+          "page": 1,
+          "line": {
+            "who": "derya",
+            "text": "storyWeek",
+            "after": 0.9
+          },
+          "cue": {
+            "name": "page",
+            "after": 0.35
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                3.4,
+                184
+              ],
+              "to": [
+                0.08,
+                3.4
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "puzzled",
+              "look": "chart",
+              "leftHand": "",
+              "rightHand": "flowers"
+            },
+            "derya": {
+              "at": [
+                0.62,
+                -1.4,
+                -6
+              ],
+              "to": [
+                0.62,
+                -1.4
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                -1.2,
+                -1.36,
+                24
+              ],
+              "to": [
+                -1.2,
+                -1.36
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "chart",
+              "leftHand": "page",
+              "rightHand": ""
+            }
+          }
+        },
+        "chart": {
+          "seconds": 5.4,
+          "camera": {
+            "from": [
+              -0.32,
+              1.6,
+              -0.05
+            ],
+            "to": [
+              -0.35,
+              1.55,
+              -0.3
+            ],
+            "lookFrom": [
+              -0.35,
+              1.47,
+              -1.6
+            ],
+            "lookTo": [
+              -0.35,
+              1.47,
+              -1.6
+            ],
+            "fov": 37,
+            "fovTo": 37
+          },
+          "line": {
+            "who": "derya",
+            "text": "storyChart",
+            "after": 0.3
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                -1.32,
+                -1.42,
+                14
+              ],
+              "to": [
+                -1.32,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "towel"
+            }
+          }
+        },
+        "silence": {
+          "seconds": 1.7,
+          "camera": {
+            "from": [
+              0.3,
+              1.74,
+              -0.25
+            ],
+            "to": [
+              0.24,
+              1.74,
+              0.0
+            ],
+            "lookFrom": [
+              0.07,
+              1.68,
+              1.25
+            ],
+            "lookTo": [
+              0.07,
+              1.7,
+              1.25
+            ],
+            "fov": 30,
+            "fovTo": 30
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                1.25,
+                180
+              ],
+              "to": [
+                0.08,
+                1.25
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "neutral",
+              "look": "chart",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "percent": {
+          "seconds": 2.5,
+          "camera": {
+            "from": [
+              0.24,
+              1.74,
+              0.0
+            ],
+            "to": [
+              0.2,
+              1.74,
+              0.1
+            ],
+            "lookFrom": [
+              0.07,
+              1.7,
+              1.25
+            ],
+            "lookTo": [
+              0.07,
+              1.7,
+              1.25
+            ],
+            "fov": 30,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyPercent",
+            "after": 0.3
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                1.25,
+                180
+              ],
+              "to": [
+                0.08,
+                1.25
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "puzzled",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "nextPage": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              0.3,
+              1.72,
+              0.35
+            ],
+            "to": [
+              0.32,
+              1.72,
+              0.25
+            ],
+            "lookFrom": [
+              0.6,
+              1.6,
+              -1.4
+            ],
+            "lookTo": [
+              0.6,
+              1.6,
+              -1.4
+            ],
+            "fov": 29,
+            "fovTo": 29
+          },
+          "line": {
+            "who": "derya",
+            "text": "storyNextPage",
+            "after": 0.4
+          },
+          "actors": {
+            "derya": {
+              "at": [
+                0.62,
+                -1.4,
+                -6
+              ],
+              "to": [
+                0.62,
+                -1.4
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "angry",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "verdict": {
+          "seconds": 3.8,
+          "camera": {
+            "from": [
+              0.05,
+              1.72,
+              1.2
+            ],
+            "to": [
+              -0.05,
+              1.68,
+              0.8
+            ],
+            "lookFrom": [
+              -0.32,
+              1.45,
+              -1.5
+            ],
+            "lookTo": [
+              -0.32,
+              1.47,
+              -1.5
+            ],
+            "fov": 41,
+            "fovTo": 41
+          },
+          "page": 2,
+          "line": {
+            "who": "derya",
+            "text": "storyVerdict",
+            "after": 1.3
+          },
+          "cue": {
+            "name": "page",
+            "after": 0.35
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                3.4,
+                184
+              ],
+              "to": [
+                0.08,
+                3.4
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "shocked",
+              "look": "derya",
+              "leftHand": "",
+              "rightHand": "flowers"
+            },
+            "derya": {
+              "at": [
+                0.62,
+                -1.4,
+                -6
+              ],
+              "to": [
+                0.62,
+                -1.4
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                -1.2,
+                -1.36,
+                24
+              ],
+              "to": [
+                -1.2,
+                -1.36
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "chart",
+              "leftHand": "page",
+              "rightHand": ""
+            }
+          }
+        },
+        "bill": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              -0.85,
+              1.8,
+              0.35
+            ],
+            "to": [
+              -0.9,
+              1.8,
+              0.2
+            ],
+            "lookFrom": [
+              -1.25,
+              1.72,
+              -1.4
+            ],
+            "lookTo": [
+              -1.25,
+              1.74,
+              -1.4
+            ],
+            "fov": 30,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "tolga",
+            "text": "storyBill",
+            "after": 0.8
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                -1.32,
+                -1.42,
+                18
+              ],
+              "to": [
+                -1.32,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "raise",
+              "expression": "puzzled",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          },
+          "easeIn": true
+        },
+        "rain": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              0.2,
+              1.72,
+              -0.25
+            ],
+            "to": [
+              0.3,
+              2.15,
+              -0.75
+            ],
+            "lookFrom": [
+              0.07,
+              1.65,
+              1.25
+            ],
+            "lookTo": [
+              0.08,
+              1.3,
+              1.4
+            ],
+            "fov": 36,
+            "fovTo": 36
+          },
+          "mood": 0.42,
+          "music": {
+            "radio": 0.6,
+            "slow": 2,
+            "volume": 0
+          },
+          "cue": {
+            "name": "thunder",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.08,
+                1.25,
+                180
+              ],
+              "to": [
+                0.08,
+                1.25
+              ],
+              "lift": 0,
+              "pose": "slump",
+              "expression": "sad",
+              "look": "",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          },
+          "easeIn": true
+        },
+        "belt": {
+          "seconds": 3.0,
+          "location": "interior",
+          "camera": {
+            "from": [
+              0.02,
+              1.32,
+              0.62
+            ],
+            "to": [
+              -0.06,
+              1.22,
+              0.5
+            ],
+            "lookFrom": [
+              -0.42,
+              0.88,
+              -0.3
+            ],
+            "lookTo": [
+              -0.42,
+              0.82,
+              -0.25
+            ],
+            "fov": 42,
+            "fovTo": 42
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 2,
+            "volume": 0
+          },
+          "flowers": "seatedFlowers",
+          "cue": {
+            "name": "belt",
+            "after": 0.45
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sitSlump",
+              "expression": "sad",
+              "look": "flowers",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "wheel": {
+          "seconds": 2.0,
+          "camera": {
+            "from": [
+              -0.18,
+              1.3,
+              0.72
+            ],
+            "to": [
+              -0.14,
+              1.3,
+              0.66
+            ],
+            "lookFrom": [
+              0.4,
+              1.22,
+              -0.1
+            ],
+            "lookTo": [
+              0.4,
+              1.24,
+              -0.1
+            ],
+            "fov": 38,
+            "fovTo": 38
+          },
+          "engine": 1,
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sitSlump",
+              "expression": "sad",
+              "look": "flowers",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "drive": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              -0.14,
+              1.3,
+              0.66
+            ],
+            "to": [
+              -0.1,
+              1.3,
+              0.6
+            ],
+            "lookFrom": [
+              0.4,
+              1.24,
+              -0.1
+            ],
+            "lookTo": [
+              0.4,
+              1.26,
+              -0.1
+            ],
+            "fov": 38,
+            "fovTo": 34
+          },
+          "music": {
+            "radio": 0.5,
+            "slow": 0,
+            "volume": 0.9
+          },
+          "cue": {
+            "name": "radio",
+            "after": 0.1
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "angry",
+              "look": "road",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        }
+      }
+    },
+    "second": {
+      "drive": {
+        "route": "ring 40 760"
+      },
+      "shots": {
+        "night": {
+          "seconds": 3.8,
+          "location": "road",
+          "camera": {
+            "from": [
+              3.6,
+              1.15,
+              6.2
+            ],
+            "to": [
+              2.5,
+              1.0,
+              5.6
+            ],
+            "lookFrom": [
+              0,
+              0.62,
+              0.4
+            ],
+            "lookTo": [
+              0,
+              0.62,
+              0.4
+            ],
+            "fov": 36,
+            "fovTo": 36
+          },
+          "mood": 0.24,
+          "engine": 1,
+          "speed": 14,
+          "wipers": true,
+          "music": {
+            "radio": 0.3,
+            "slow": 0,
+            "volume": 0.85
+          },
+          "phone": "phoneSeat",
+          "phoneHand": "right",
+          "flowers": "seatedFlowers"
+        },
+        "ring": {
+          "seconds": 3.6,
+          "location": "interior",
+          "camera": {
+            "from": [
+              -0.13,
+              1.3,
+              -0.22
+            ],
+            "to": [
+              -0.09,
+              1.26,
+              -0.06
+            ],
+            "lookFrom": [
+              0.03,
+              1.09,
+              0.7
+            ],
+            "lookTo": [
+              0.02,
+              1.1,
+              0.7
+            ],
+            "fov": 42,
+            "fovTo": 38
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.35
+          },
+          "cue": {
+            "name": "ring",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "sad",
+              "look": "road",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "answer": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              -0.18,
+              1.32,
+              0.72
+            ],
+            "to": [
+              -0.15,
+              1.31,
+              0.68
+            ],
+            "lookFrom": [
+              0.4,
+              1.22,
+              -0.1
+            ],
+            "lookTo": [
+              0.4,
+              1.23,
+              -0.1
+            ],
+            "fov": 38,
+            "fovTo": 38
+          },
+          "answered": true,
+          "line": {
+            "who": "efe",
+            "text": "storyDad",
+            "after": 0.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "neutral",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "phone"
+            }
+          }
+        },
+        "news": {
+          "seconds": 3.8,
+          "camera": {
+            "from": [
+              -0.02,
+              1.15,
+              0.2
+            ],
+            "to": [
+              -0.02,
+              1.15,
+              0.24
+            ],
+            "lookFrom": [
+              0.02,
+              1.1,
+              0.65
+            ],
+            "lookTo": [
+              0.02,
+              1.1,
+              0.65
+            ],
+            "fov": 38,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "tolgaPorter",
+            "text": "storyNews",
+            "after": 0.4,
+            "name": "nameHospital",
+            "phone": true
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "puzzled",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "silence": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              -0.1,
+              1.31,
+              0.62
+            ],
+            "to": [
+              -0.02,
+              1.3,
+              0.5
+            ],
+            "lookFrom": [
+              0.41,
+              1.25,
+              -0.12
+            ],
+            "lookTo": [
+              0.41,
+              1.27,
+              -0.14
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 2,
+            "volume": 0
+          },
+          "mood": 0.4,
+          "speed": 8,
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "shocked",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "stretcher": {
+          "seconds": 3.6,
+          "location": "hospital",
+          "camera": {
+            "from": [
+              1.2,
+              2.1,
+              1.5
+            ],
+            "to": [
+              1.1,
+              2.05,
+              1.2
+            ],
+            "lookFrom": [
+              -0.1,
+              1.15,
+              -4
+            ],
+            "lookTo": [
+              -0.1,
+              1.2,
+              -2.6
+            ],
+            "fov": 36,
+            "fovTo": 36
+          },
+          "stretcher": {
+            "from": [
+              0,
+              -4.2
+            ],
+            "to": [
+              0,
+              -1.4
+            ],
+            "heading": 0
+          },
+          "doors": [
+            2,
+            3
+          ],
+          "phone": "tolgaPorter",
+          "phoneHand": "right",
+          "line": {
+            "who": "tolgaPorter",
+            "text": "storyAsks",
+            "after": 0.5
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0,
+                -0.18,
+                0
+              ],
+              "to": [
+                0,
+                -0.18
+              ],
+              "lift": 0.07,
+              "pose": "recline",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": "",
+              "rides": "lying"
+            },
+            "tolgaPorter": {
+              "at": [
+                0,
+                -1.42,
+                0
+              ],
+              "to": [
+                0,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "standGrip",
+              "expression": "neutral",
+              "look": "camera",
+              "leftHand": "handleLeft",
+              "rightHand": "ear",
+              "rides": "pushing"
+            }
+          }
+        },
+        "oil": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              0.55,
+              1.72,
+              1.25
+            ],
+            "to": [
+              0.5,
+              1.7,
+              1.4
+            ],
+            "lookFrom": [
+              0,
+              1.27,
+              -1.5
+            ],
+            "lookTo": [
+              0,
+              1.27,
+              -0.9
+            ],
+            "fov": 33,
+            "fovTo": 31
+          },
+          "stretcher": {
+            "from": [
+              0,
+              -1.4
+            ],
+            "to": [
+              0,
+              -0.3
+            ],
+            "heading": 0
+          },
+          "phone": "nazim",
+          "line": {
+            "who": "nazim",
+            "text": "storyOil",
+            "after": 0.7
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0,
+                -0.18,
+                0
+              ],
+              "to": [
+                0,
+                -0.18
+              ],
+              "lift": 0.07,
+              "pose": "reclineGrip",
+              "expression": "angry",
+              "look": "camera",
+              "leftHand": "",
+              "rightHand": "ear",
+              "rides": "lying"
+            },
+            "tolgaPorter": {
+              "at": [
+                0,
+                -1.42,
+                0
+              ],
+              "to": [
+                0,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "nazim",
+              "leftHand": "handleLeft",
+              "rightHand": "handleRight",
+              "rides": "pushing"
+            }
+          }
+        },
+        "blank": {
+          "seconds": 2.4,
+          "location": "interior",
+          "camera": {
+            "from": [
+              -0.02,
+              1.3,
+              0.5
+            ],
+            "to": [
+              -0.01,
+              1.3,
+              0.48
+            ],
+            "lookFrom": [
+              0.41,
+              1.27,
+              -0.14
+            ],
+            "lookTo": [
+              0.41,
+              1.27,
+              -0.14
+            ],
+            "fov": 31,
+            "fovTo": 31
+          },
+          "phone": "phoneSeat",
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "puzzled",
+              "look": "camera",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "doors": {
+          "seconds": 3.8,
+          "location": "hospital",
+          "camera": {
+            "from": [
+              0.55,
+              1.6,
+              0.2
+            ],
+            "to": [
+              0.45,
+              1.6,
+              -0.5
+            ],
+            "lookFrom": [
+              0,
+              1.15,
+              -6
+            ],
+            "lookTo": [
+              0,
+              1.15,
+              -7
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "stretcher": {
+            "from": [
+              0,
+              -3.0
+            ],
+            "to": [
+              0,
+              -8.4
+            ],
+            "heading": 180
+          },
+          "doors": [
+            0.2,
+            0.5
+          ],
+          "phone": "nazim",
+          "cue": {
+            "name": "doors",
+            "after": 1.0
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyOilAgain",
+            "after": 1.4
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0,
+                -0.18,
+                0
+              ],
+              "to": [
+                0,
+                -0.18
+              ],
+              "lift": 0.07,
+              "pose": "reclineGrip",
+              "expression": "angry",
+              "look": "",
+              "leftHand": "",
+              "rightHand": "ear",
+              "rides": "lying"
+            },
+            "tolgaPorter": {
+              "at": [
+                0,
+                -1.42,
+                0
+              ],
+              "to": [
+                0,
+                -1.42
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "",
+              "leftHand": "handleLeft",
+              "rightHand": "handleRight",
+              "rides": "pushing"
+            }
+          }
+        },
+        "go": {
+          "seconds": 2.0,
+          "location": "interior",
+          "camera": {
+            "from": [
+              -0.14,
+              1.3,
+              0.66
+            ],
+            "to": [
+              -0.08,
+              1.3,
+              0.58
+            ],
+            "lookFrom": [
+              0.4,
+              1.24,
+              -0.1
+            ],
+            "lookTo": [
+              0.4,
+              1.26,
+              -0.1
+            ],
+            "fov": 38,
+            "fovTo": 33
+          },
+          "phone": "phoneSeat",
+          "speed": 24,
+          "music": {
+            "radio": 0.5,
+            "slow": 0,
+            "volume": 0.9
+          },
+          "cue": {
+            "name": "radio",
+            "after": 0.1
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "angry",
+              "look": "road",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "away": {
+          "seconds": 3.0,
+          "location": "road",
+          "camera": {
+            "from": [
+              -1.9,
+              0.8,
+              -4.4
+            ],
+            "to": [
+              -1.0,
+              1.1,
+              -9.5
+            ],
+            "lookFrom": [
+              0,
+              0.6,
+              1.5
+            ],
+            "lookTo": [
+              0,
+              0.6,
+              3
+            ],
+            "fov": 40,
+            "fovTo": 36
+          },
+          "speed": 28,
+          "music": {
+            "radio": 0.2,
+            "slow": 0,
+            "volume": 1
+          }
+        }
+      }
+    },
+    "secondEnd": {
+      "shots": {
+        "waiting": {
+          "seconds": 2.8,
+          "location": "ward",
+          "camera": {
+            "from": [
+              -1.75,
+              1.7,
+              2.35
+            ],
+            "to": [
+              -1.6,
+              1.65,
+              2.2
+            ],
+            "lookFrom": [
+              0.4,
+              1.0,
+              -0.35
+            ],
+            "lookTo": [
+              0.4,
+              1.02,
+              -0.3
+            ],
+            "fov": 46,
+            "fovTo": 46
+          },
+          "mood": 0.2,
+          "engine": 0,
+          "speed": 0,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "efe",
+          "cue": {
+            "name": "doors",
+            "after": 0.15
+          },
+          "actors": {
+            "nazimGown": {
+              "at": [
+                0,
+                -0.35,
+                0
+              ],
+              "to": [
+                0,
+                -0.35
+              ],
+              "lift": -0.11,
+              "pose": "recline",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                2.1,
+                2.6,
+                -150
+              ],
+              "to": [
+                1.1,
+                0.2
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "shocked",
+              "look": "nazimGown",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "worried": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              -0.05,
+              1.5,
+              0.05
+            ],
+            "to": [
+              0.0,
+              1.52,
+              0.07
+            ],
+            "lookFrom": [
+              1.1,
+              1.56,
+              0.22
+            ],
+            "lookTo": [
+              1.1,
+              1.57,
+              0.22
+            ],
+            "fov": 36,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyFine",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.1,
+                0.2,
+                -100
+              ],
+              "to": [
+                1.1,
+                0.2
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "shocked",
+              "look": "nazimGown",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "forMe": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              1.0,
+              1.62,
+              0.55
+            ],
+            "to": [
+              0.92,
+              1.6,
+              0.45
+            ],
+            "lookFrom": [
+              0,
+              1.2,
+              -0.8
+            ],
+            "lookTo": [
+              0,
+              1.22,
+              -0.8
+            ],
+            "fov": 33,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "nazimGown",
+            "text": "storyForMe",
+            "after": 1.2
+          },
+          "cue": {
+            "name": "beep",
+            "after": 0.3
+          },
+          "actors": {
+            "nazimGown": {
+              "at": [
+                0,
+                -0.35,
+                0
+              ],
+              "to": [
+                0,
+                -0.35
+              ],
+              "lift": -0.11,
+              "pose": "recline",
+              "expression": "puzzled",
+              "look": "flowers",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                1.55,
+                1.0,
+                -125
+              ],
+              "to": [
+                1.55,
+                1.0
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "shocked",
+              "look": "nazimGown",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "beat": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              -0.05,
+              1.54,
+              0.05
+            ],
+            "to": [
+              0.02,
+              1.54,
+              0.08
+            ],
+            "lookFrom": [
+              1.1,
+              1.48,
+              0.22
+            ],
+            "lookTo": [
+              1.1,
+              1.52,
+              0.22
+            ],
+            "fov": 38,
+            "fovTo": 34
+          },
+          "cue": {
+            "name": "beep",
+            "after": 0.6
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.1,
+                0.2,
+                -100
+              ],
+              "to": [
+                1.1,
+                0.2
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "puzzled",
+              "look": "flowers",
+              "leftHand": "",
+              "rightHand": "flowers"
+            }
+          }
+        },
+        "give": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              -1.15,
+              1.6,
+              1.25
+            ],
+            "to": [
+              -1.05,
+              1.58,
+              1.1
+            ],
+            "lookFrom": [
+              0.45,
+              1.15,
+              -0.25
+            ],
+            "lookTo": [
+              0.42,
+              1.15,
+              -0.3
+            ],
+            "fov": 44,
+            "fovTo": 41
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyForYou",
+            "after": 0.9
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.1,
+                0.2,
+                -100
+              ],
+              "to": [
+                0.86,
+                0.12
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "neutral",
+              "look": "nazimGown",
+              "leftHand": "",
+              "rightHand": "giving"
+            },
+            "nazimGown": {
+              "at": [
+                0,
+                -0.35,
+                0
+              ],
+              "to": [
+                0,
+                -0.35
+              ],
+              "lift": -0.11,
+              "pose": "recline",
+              "expression": "happy",
+              "look": "flowers",
+              "leftHand": "receiving",
+              "rightHand": ""
+            }
+          }
+        },
+        "smell": {
+          "seconds": 4.2,
+          "camera": {
+            "from": [
+              0.95,
+              1.6,
+              0.5
+            ],
+            "to": [
+              0.85,
+              1.56,
+              0.4
+            ],
+            "lookFrom": [
+              -0.1,
+              1.16,
+              -0.72
+            ],
+            "lookTo": [
+              -0.09,
+              1.18,
+              -0.74
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "flowers": "nazimGown",
+          "music": {
+            "radio": 0.5,
+            "slow": 0,
+            "volume": 0.5
+          },
+          "line": {
+            "who": "nazimGown",
+            "text": "storyOilThen",
+            "after": 0.9
+          },
+          "actors": {
+            "nazimGown": {
+              "at": [
+                0,
+                -0.35,
+                0
+              ],
+              "to": [
+                0,
+                -0.35
+              ],
+              "lift": -0.11,
+              "pose": "reclineGrip",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "chest"
+            },
+            "efe": {
+              "at": [
+                1.55,
+                0.9,
+                -125
+              ],
+              "to": [
+                1.55,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazimGown",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "places": {
+    "cafe": {
+      "models": [
+        "cafe"
+      ],
+      "town": "cafe"
+    },
+    "interior": {
+      "models": [
+        "interior"
+      ],
+      "dry": 2.3
+    },
+    "road": {
+      "models": []
+    },
+    "hospital": {
+      "models": [
+        "hospital",
+        "stretcher"
+      ],
+      "at": [
+        0,
+        0.05,
+        -420
+      ],
+      "dry": 1000
+    },
+    "ward": {
+      "models": [
+        "ward"
+      ],
+      "at": [
+        40,
+        0.05,
+        -420
+      ],
+      "dry": 1000
+    }
+  },
+  "camera": {
+    "fadeSeconds": 0.7,
+    "sway": 0.006,
+    "swaySeconds": 5,
+    "near": 0.12
+  },
+  "drive": {
+    "speedRate": 1.4
+  },
+  "wipers": {
+    "seconds": 1.5,
+    "degrees": 84
+  },
+  "doorDegrees": 82,
+  "page": {
+    "width": 0.98,
+    "height": 0.76,
+    "turnSeconds": 1.1,
+    "paper": "#f3eee2",
+    "ink": "#262b36",
+    "accent": "#2f6f7d",
+    "slices": [
+      "#c8443a",
+      "#e0a64a",
+      "#2f6f7d"
+    ],
+    "releasedAt": 0.3
+  },
+  "points": {
+    "cafe": {
+      "chart": [
+        -0.35,
+        1.5,
+        -1.6
+      ]
+    },
+    "interior": {
+      "road": [
+        0.2,
+        1.15,
+        6
+      ],
+      "wheelLeft": [
+        0.635,
+        0.965,
+        0.165
+      ],
+      "wheelRight": [
+        0.215,
+        0.965,
+        0.165
+      ]
+    }
+  },
+  "held": {
+    "flowers": [
+      -0.13,
+      1.12,
+      0.34
+    ],
+    "towel": [
+      -0.12,
+      1.1,
+      0.26
+    ],
+    "tilt": [
+      14,
+      0,
+      10
+    ],
+    "hangs": "slump",
+    "hangDegrees": 110,
+    "ear": [
+      -0.15,
+      0.05,
+      0.03
+    ],
+    "giving": [
+      -0.02,
+      1.18,
+      0.52
+    ],
+    "receiving": [
+      0.12,
+      1.08,
+      0.36
+    ],
+    "chest": [
+      -0.04,
+      1.12,
+      0.12
+    ],
+    "phoneTurn": [
+      8,
+      82,
+      10
+    ],
+    "phoneShift": [
+      0.036,
+      0.015,
+      0.0
+    ]
+  },
+  "interior": {
+    "scale": 1.18
+  },
+  "light": {
+    "cafe": {
+      "key": {
+        "color": "#ffd2a0",
+        "strength": 62,
+        "position": [
+          2.6,
+          4.4,
+          3.4
+        ],
+        "target": [
+          -0.1,
+          1.1,
+          -0.4
+        ]
+      },
+      "rim": {
+        "color": "#86a8ff",
+        "strength": 60,
+        "position": [
+          -3.6,
+          3.6,
+          -4.6
+        ],
+        "target": [
+          0,
+          1.2,
+          0.4
+        ]
+      },
+      "fill": {
+        "color": "#ffc27a",
+        "strength": 7,
+        "position": [
+          0,
+          2.7,
+          -0.3
+        ]
+      }
+    },
+    "interior": {
+      "key": {
+        "color": "#b9cdf5",
+        "strength": 15,
+        "position": [
+          -0.4,
+          2.3,
+          2.6
+        ],
+        "target": [
+          0.1,
+          1.0,
+          -0.1
+        ]
+      },
+      "rim": {
+        "color": "#7fa0ff",
+        "strength": 10,
+        "position": [
+          1.9,
+          1.9,
+          -1.9
+        ],
+        "target": [
+          0.3,
+          1.1,
+          -0.2
+        ]
+      },
+      "fill": {
+        "color": "#ffb868",
+        "strength": 0.32,
+        "position": [
+          0.0,
+          0.98,
+          0.45
+        ]
+      }
+    },
+    "hospital": {
+      "key": {
+        "color": "#eef4ff",
+        "strength": 30,
+        "position": [
+          0.9,
+          2.6,
+          3.2
+        ],
+        "target": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "rim": {
+        "color": "#cfe0ff",
+        "strength": 22,
+        "position": [
+          -0.9,
+          2.6,
+          -3.4
+        ],
+        "target": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "fill": {
+        "color": "#e6f0ea",
+        "strength": 4,
+        "position": [
+          0,
+          2.4,
+          0.4
+        ]
+      }
+    },
+    "ward": {
+      "key": {
+        "color": "#fff0dc",
+        "strength": 20,
+        "position": [
+          1.5,
+          2.5,
+          2.4
+        ],
+        "target": [
+          0,
+          0.9,
+          -0.5
+        ]
+      },
+      "rim": {
+        "color": "#a9c4ff",
+        "strength": 17,
+        "position": [
+          -2.3,
+          2.2,
+          0.6
+        ],
+        "target": [
+          0,
+          0.9,
+          -0.6
+        ]
+      },
+      "fill": {
+        "color": "#ffe6c4",
+        "strength": 3,
+        "position": [
+          0.4,
+          2.3,
+          0.6
+        ]
+      }
+    },
+    "road": {
+      "key": {
+        "color": "#a8bdf0",
+        "strength": 30,
+        "position": [
+          5,
+          5,
+          6
+        ],
+        "target": [
+          0,
+          0.6,
+          0
+        ]
+      },
+      "rim": {
+        "color": "#ffc07a",
+        "strength": 45,
+        "position": [
+          -5,
+          4,
+          -5
+        ],
+        "target": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      "fill": {
+        "color": "#8fa8d8",
+        "strength": 4,
+        "position": [
+          0,
+          3,
+          4
+        ]
+      }
+    }
+  },
+  "colors": {
+    "wood": "#8a5f3d",
+    "woodDark": "#5e3f2a",
+    "trim": "#17191e",
+    "metal": "#3a3f47",
+    "rope": "#b59b72",
+    "stone": "#5d6470",
+    "bulb": "#ffd08a",
+    "china": "#ece6da",
+    "coffee": "#2a1710",
+    "paint": "#2f5a5f",
+    "leaves": "#3f6b45",
+    "bottleA": "#3d6d58",
+    "bottleB": "#9a5a2c",
+    "awningA": "#c9493f",
+    "awningB": "#efe6d6",
+    "paper": "#d9b98c",
+    "ribbon": "#c8443a",
+    "flowerA": "#e2574c",
+    "flowerB": "#f2c4b8",
+    "flowerC": "#f3e3c3",
+    "leather": "#2b2226",
+    "stitch": "#a8453c",
+    "dash": "#1e2127",
+    "lining": "#34363c",
+    "screen": "#ffb454",
+    "belt": "#4a4e57",
+    "wall": "#d9dfd8",
+    "wallBand": "#6fa79c",
+    "ceiling": "#e6e8e4",
+    "tile": "#c3c8c2",
+    "tileDark": "#a3aea9",
+    "steel": "#aab3bb",
+    "door": "#c9b48f",
+    "seat": "#d08a3c",
+    "linen": "#eceff0",
+    "mattress": "#46707c",
+    "blanket": "#7fa7b8",
+    "cork": "#b98a5a",
+    "glassDark": "#141a22",
+    "glassPane": "#8fa9b3",
+    "fluid": "#cfe6ea",
+    "panel": "#f2f7ff",
+    "alarm": "#d8352c",
+    "facade": "#c7c3b8",
+    "facadeDark": "#6c7278",
+    "windowLit": "#ffdf9e"
+  },
+  "saveSlots": 3,
+  "chapterCard": {
+    "seconds": 2.4,
+    "fadeSeconds": 0.45
+  },
+  "glow": {
+    "bulb": 5,
+    "screen": 1.6,
+    "panel": 2.4,
+    "windowLit": 0.9,
+    "alarm": 0.8
+  }
+}

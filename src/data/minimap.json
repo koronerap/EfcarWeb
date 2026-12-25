@@ -1,0 +1,21 @@
+{
+  "range": 130,
+  "lookAhead": 0.3,
+  "road": "#d5dae2",
+  "route": "#f0862a",
+  "driven": "#ffb454",
+  "finish": "#ffffff",
+  "car": "#ff5a4a",
+  "lineWidth": 5,
+  "guideWidth": 4,
+  "guideEvery": 0.5,
+  "arrivedAt": 14,
+  "startsWithin": 320,
+  "town": {
+    "margin": 22,
+    "sea": "#1c3f5c",
+    "names": "#ffffffa6",
+    "nameMetres": 21,
+    "smallestName": 11
+  }
+}

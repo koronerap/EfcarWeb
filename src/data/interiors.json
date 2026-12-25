@@ -1,0 +1,291 @@
+{
+  "coupe": {
+    "eyes": [0.36, 1.11, -0.11],
+    "dials": {
+      "face": "#0b0d12",
+      "marks": "#e8edf4",
+      "red": "#ff5a4a",
+      "needle": "#ff4a3a"
+    },
+    "colors": {
+      "dash": "#1c1f25",
+      "trim": "#101216",
+      "leather": "#1a1b20",
+      "cloth": "#2a2d35",
+      "lining": "#3a3d45",
+      "metal": "#8d949e",
+      "stitch": "#c8242c",
+      "ivory": "#dfe3e8",
+      "screen": "#ff8a4a"
+    }
+  },
+  "sedan": {
+    "eyes": [0.36, 1.2, -0.16],
+    "dials": {
+      "face": "#0c0d10",
+      "marks": "#ffcf8f",
+      "red": "#e0452c",
+      "needle": "#ff8a3a"
+    },
+    "colors": {
+      "dash": "#23252b",
+      "trim": "#14161a",
+      "leather": "#3b2a22",
+      "cloth": "#3b2a22",
+      "lining": "#8d8778",
+      "metal": "#a4a9b0",
+      "stitch": "#8f7a5c",
+      "wood": "#6b3f22",
+      "ivory": "#e6e1d4",
+      "screen": "#ffb454"
+    }
+  },
+  "hatch": {
+    "eyes": [0.35, 1.22, -0.12],
+    "dials": {
+      "face": "#10131a",
+      "marks": "#9fe4ff",
+      "red": "#ff4a3a",
+      "needle": "#ff3a2a"
+    },
+    "colors": {
+      "dash": "#2b2e34",
+      "trim": "#15171b",
+      "leather": "#1c1e23",
+      "cloth": "#55585f",
+      "lining": "#6d7078",
+      "metal": "#8b9098",
+      "stitch": "#e0342c",
+      "ivory": "#f0f1f3",
+      "screen": "#7fd8ff"
+    }
+  },
+  "muscle": {
+    "eyes": [0.36, 1.14, -0.36],
+    "dials": {
+      "face": "#0d0d0e",
+      "marks": "#f0e2bf",
+      "red": "#e8501a",
+      "needle": "#ff6a1e"
+    },
+    "colors": {
+      "dash": "#17181b",
+      "trim": "#0f1013",
+      "leather": "#191a1d",
+      "lining": "#2f3137",
+      "metal": "#b9bec5",
+      "stitch": "#f0591e",
+      "wood": "#7a4522",
+      "ivory": "#ece6d6",
+      "screen": "#ffc36b"
+    }
+  },
+  "wagon": {
+    "eyes": [0.35, 1.225, -0.12],
+    "dials": {
+      "face": "#1a1612",
+      "marks": "#f3dfb4",
+      "red": "#d0452c",
+      "needle": "#ffb45a"
+    },
+    "colors": {
+      "dash": "#4a3f34",
+      "trim": "#2a2520",
+      "leather": "#b79a72",
+      "cloth": "#8c6f4e",
+      "lining": "#c9bda5",
+      "metal": "#a8a59c",
+      "stitch": "#e6d8bb",
+      "wood": "#8a5a30",
+      "ivory": "#f1e8d6",
+      "screen": "#ffcf7a",
+      "accent": "#3f7f78"
+    }
+  },
+  "pickup": {
+    "eyes": [0.38, 1.37, -0.05],
+    "dials": {
+      "face": "#161412",
+      "marks": "#efe2c4",
+      "red": "#c03a24",
+      "needle": "#ff5a3a"
+    },
+    "colors": {
+      "dash": "#2b2c2f",
+      "trim": "#191a1c",
+      "leather": "#6b4a34",
+      "lining": "#a39c8c",
+      "metal": "#c3c7cc",
+      "stitch": "#d9b98a",
+      "ivory": "#efe7d3",
+      "screen": "#ffd27a"
+    }
+  },
+  "offroad": {
+    "eyes": [0.38, 1.47, -0.1],
+    "dials": {
+      "face": "#0e100c",
+      "marks": "#c4f0a0",
+      "red": "#e58a2c",
+      "needle": "#ff9a2c"
+    },
+    "colors": {
+      "dash": "#5b6047",
+      "trim": "#1d1f1c",
+      "leather": "#3a3c33",
+      "cloth": "#6a6d52",
+      "lining": "#8a8a76",
+      "metal": "#9ba09c",
+      "stitch": "#e58a2c",
+      "ivory": "#e9e6d8",
+      "screen": "#a8ff8a",
+      "accent": "#e58a2c"
+    }
+  },
+  "minibus": {
+    "eyes": [0.42, 1.47, 0.85],
+    "dials": {
+      "face": "#101318",
+      "marks": "#e6ecf2",
+      "red": "#ff5a3a",
+      "needle": "#ff8a2a"
+    },
+    "colors": {
+      "dash": "#8d9298",
+      "trim": "#23262b",
+      "leather": "#2f4a6b",
+      "cloth": "#7c2f38",
+      "lining": "#c4c6c6",
+      "metal": "#b3b8be",
+      "stitch": "#d9b45a",
+      "wood": "#6e4526",
+      "ivory": "#efe9da",
+      "screen": "#ff9a4a",
+      "accent": "#a8232f"
+    }
+  },
+  "roadster": {
+    "eyes": [0.3, 1.055, -0.16],
+    "dials": {
+      "face": "#0f0e0d",
+      "marks": "#f7ecd2",
+      "red": "#d8402a",
+      "needle": "#f7d417"
+    },
+    "colors": {
+      "dash": "#241a15",
+      "trim": "#17130f",
+      "leather": "#a5673a",
+      "lining": "#1f1f22",
+      "metal": "#c9ced4",
+      "stitch": "#f0d9b0",
+      "wood": "#8a4f26",
+      "ivory": "#f3ead7",
+      "screen": "#ffc36b",
+      "accent": "#f7d417"
+    }
+  },
+  "super": {
+    "eyes": [0.37, 1.0, 0.05],
+    "dials": {
+      "cluster": "modern",
+      "face": "#07080b",
+      "marks": "#ffb93a",
+      "red": "#ff3a22",
+      "needle": "#fff0d0"
+    },
+    "colors": {
+      "dash": "#14161a",
+      "trim": "#0c0d10",
+      "leather": "#1b1c20",
+      "cloth": "#24262c",
+      "lining": "#1c1e23",
+      "metal": "#aeb4bc",
+      "stitch": "#f5a312",
+      "ivory": "#e6e9ee",
+      "screen": "#ffb02a",
+      "carbon": "#1a1d22"
+    }
+  },
+  "classic": {
+    "eyes": [0.31, 1.2, -0.05],
+    "dials": {
+      "face": "#f0e6cc",
+      "marks": "#3a2c20",
+      "red": "#b8321e",
+      "needle": "#a82a18"
+    },
+    "colors": {
+      "dash": "#5a4634",
+      "trim": "#2b221c",
+      "leather": "#9b4a35",
+      "lining": "#d8ccb2",
+      "metal": "#d2d6da",
+      "stitch": "#f0e2c4",
+      "ivory": "#f1e7cf",
+      "screen": "#ffd88a"
+    }
+  },
+  "micro": {
+    "eyes": [0.3, 1.25, 0.05],
+    "dials": {
+      "face": "#f6f0e0",
+      "marks": "#2f4a4a",
+      "red": "#e8563a",
+      "needle": "#e8563a"
+    },
+    "colors": {
+      "dash": "#3c4148",
+      "trim": "#25292e",
+      "leather": "#e4dccb",
+      "cloth": "#4aa39b",
+      "lining": "#d9d6cc",
+      "metal": "#c4c9ce",
+      "stitch": "#ff7a5a",
+      "ivory": "#f5efe1",
+      "screen": "#ffcf4a"
+    }
+  },
+  "gt": {
+    "eyes": [0.36, 1.09, -0.5],
+    "dials": {
+      "face": "#0c0b0b",
+      "marks": "#eee4d2",
+      "red": "#c02a2a",
+      "needle": "#ff8a5a"
+    },
+    "colors": {
+      "dash": "#1d1a1a",
+      "trim": "#121113",
+      "leather": "#5a3222",
+      "lining": "#3a2c26",
+      "metal": "#b7bcc4",
+      "stitch": "#c79a6c",
+      "ivory": "#ede6da",
+      "screen": "#ffc070",
+      "accent": "#c02a2a"
+    }
+  },
+  "liftback": {
+    "eyes": [0.35, 1.14, -0.24],
+    "dials": {
+      "cluster": "segments",
+      "face": "#140a04",
+      "marks": "#ff8a2a",
+      "red": "#ff3a1a",
+      "needle": "#ff8a2a"
+    },
+    "colors": {
+      "dash": "#4b4a55",
+      "trim": "#1b1b21",
+      "leather": "#3a3943",
+      "cloth": "#7a2f3a",
+      "lining": "#77757f",
+      "metal": "#9a9da6",
+      "stitch": "#ff8a2a",
+      "ivory": "#e6e4ea",
+      "screen": "#ff8a2a",
+      "accent": "#e0402c"
+    }
+  }
+}

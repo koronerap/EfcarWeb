@@ -1,0 +1,20 @@
+{
+  "chapters": {
+    "first": { "scene": "first", "event": "seafront" },
+    "second": {
+      "scene": "second",
+      "goal": "hospital",
+      "mood": 0.4,
+      "messages": ["messageOil", "messageCheap", "messageAnswer"],
+      "ending": "secondEnd",
+      "gift": 500,
+      "after": ["messageGift"]
+    }
+  },
+  "coming": "third",
+  "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "driveOnSpeed": 12 },
+  "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },
+  "goals": {
+    "hospital": { "at": "-60 233", "near": 7, "exit": "-60 229 180", "color": "#ff6b7a" }
+  }
+}

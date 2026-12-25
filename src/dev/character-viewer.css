@@ -1,0 +1,8 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d13; font: 15px/1.4 system-ui, sans-serif; color: #eef1f6; }
+#view { display: block; width: 100%; height: 100%; }
+#controls { position: absolute; left: 16px; bottom: 16px; display: grid; gap: 8px; }
+#controls div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#controls span { width: 90px; }
+#controls button { font: inherit; color: inherit; padding: 6px 12px; border: 1px solid #ffffff30; border-radius: 6px; background: #14181fdd; cursor: pointer; }
+#controls button[aria-pressed='true'] { background: #ffb454; color: #1a1206; }
+[hidden] { display: none !important; }

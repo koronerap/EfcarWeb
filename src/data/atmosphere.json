@@ -1,0 +1,36 @@
+{
+  "storm": {
+    "fogDensity": 0.013,
+    "zenith": "#10151f",
+    "horizon": "#535d6e",
+    "hazeFalloff": 2.2,
+    "ambient": 0.95,
+    "moonStrength": 0.5,
+    "skyline": 0.2
+  },
+  "rain": {
+    "startsAt": 0.2,
+    "drops": 6000,
+    "fallSpeed": 17,
+    "wind": 3,
+    "streakSeconds": 0.04,
+    "width": 0.011,
+    "opacity": 0.32,
+    "color": "#b9cbe6",
+    "headlightGlow": 5,
+    "area": 36,
+    "height": 16
+  },
+  "wet": {
+    "soakSeconds": 2.5,
+    "drySeconds": 7,
+    "darkening": 0.5,
+    "roughness": 0.35,
+    "puddles": 0.5,
+    "puddleSize": 7,
+    "reflection": 1,
+    "blur": 3,
+    "ripples": 0.02
+  },
+  "reflectionScale": 0.5
+}

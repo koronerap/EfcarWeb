@@ -1,0 +1,96 @@
+{
+  "parts": {
+    "frontBumper": "aero",
+    "hood": "vented",
+    "skirts": "aero",
+    "rearBumper": "aero",
+    "spoiler": "wing",
+    "wheels": "mesh",
+    "exhaust": "single",
+    "fenders": "none",
+    "roof": "none",
+    "mirrors": "stock"
+  },
+  "colors": {
+    "paint": "#ffffff",
+    "trim": "#000000",
+    "glass": "#1c4b92",
+    "rim": "#ee9f17",
+    "tyre": "#000000",
+    "metal": "#8d939b",
+    "pipe": "#6d7178",
+    "disc": "#6a6e75",
+    "caliper": "#d8a03a",
+    "plate": "#e8e6de",
+    "signal": "#e08a2c",
+    "reflector": "#7a1712",
+    "headlight": "#ffe6bd",
+    "taillight": "#ff3322",
+    "leather": "#7a4a2c",
+    "carbon": "#1b1e23",
+    "pattern": "#060708",
+    "neon": "none"
+  },
+  "finish": {
+    "paint": {
+      "roughness": 0.025,
+      "metalness": 0.16
+    },
+    "glass": {
+      "roughness": 0,
+      "metalness": 0.111
+    },
+    "rim": {
+      "roughness": 0.32,
+      "metalness": 0.7
+    },
+    "carbon": {
+      "roughness": 0.5,
+      "metalness": 0.15
+    }
+  },
+  "weave": 60,
+  "pattern": "none",
+  "plate": "",
+  "stance": {
+    "height": 0,
+    "frontCamber": 0,
+    "rearCamber": 0,
+    "track": 0
+  },
+  "neon": {
+    "strength": 0.8,
+    "reach": 1.1,
+    "inset": [
+      0.06,
+      0.1
+    ]
+  },
+  "headlight": {
+    "strength": 260,
+    "range": 60
+  },
+  "taillight": {
+    "idle": 1.2,
+    "braking": 5,
+    "glow": 3
+  },
+  "flame": {
+    "color": "#7fb8ff",
+    "core": "#e8f4ff",
+    "length": 0.75,
+    "light": 14
+  },
+  "maxWheelAngle": 34,
+  "bodyRoll": 6.5,
+  "bodyPitch": 3.2,
+  "suspension": {
+    "frequency": 11,
+    "damping": 0.32,
+    "roadBumps": 0.005,
+    "slideShake": 0.007,
+    "impactKick": 0.6,
+    "cornerLift": 0.7,
+    "lowLift": 6
+  }
+}

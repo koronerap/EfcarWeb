@@ -1,0 +1,33 @@
+{
+  "pointsPerSecond": 100,
+  "chainSeconds": 2,
+  "multiplierSeconds": 4,
+  "maxMultiplier": 8,
+  "hardHitSpeed": 8,
+  "nearWall": {
+    "gaps": [
+      4,
+      3,
+      2.1,
+      1.3,
+      0.6
+    ],
+    "multipliers": [
+      1.2,
+      1.5,
+      2,
+      2.5,
+      3
+    ],
+    "touchPenaltySeconds": 1,
+    "timedFrom": 2
+  },
+  "praiseSeconds": [
+    3,
+    7,
+    11,
+    16,
+    22,
+    28
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "volume": 0.5,
+  "smoothingSeconds": 0.04,
+  "engine": {
+    "volume": 0.28,
+    "idleRpm": 1100,
+    "redlineRpm": 7200,
+    "wheelspinRpm": 700,
+    "coastLoad": 0.12,
+    "closedHz": 700,
+    "openHz": 4200,
+    "bodyHz": 170
+  },
+  "blowOff": {
+    "volume": 0.22,
+    "seconds": 0.35
+  },
+  "tyres": {
+    "volume": 0.5,
+    "squeal": 0.5,
+    "pitchHz": 980,
+    "wetSqueal": 0.25
+  },
+  "nitro": {
+    "volume": 0.4
+  },
+  "wind": {
+    "volume": 0.22
+  },
+  "rain": {
+    "volume": 0.07
+  },
+  "scrape": {
+    "volume": 0.3
+  },
+  "impact": {
+    "volume": 0.9,
+    "loudestSpeed": 14
+  },
+  "voice": {
+    "volume": 0.5,
+    "seconds": 0.12,
+    "efe": {
+      "pitch": 118,
+      "formants": 1
+    },
+    "derya": {
+      "pitch": 205,
+      "formants": 1.18
+    },
+    "tolga": {
+      "pitch": 96,
+      "formants": 0.92
+    },
+    "nazim": {
+      "pitch": 104,
+      "formants": 0.86
+    }
+  },
+  "sea": {
+    "volume": 0.16,
+    "waveSeconds": 5
+  },
+  "cues": {
+    "page": 0.5,
+    "belt": 0.5,
+    "radio": 0.25,
+    "thunder": 0.8,
+    "money": 0.35,
+    "ring": 0.22,
+    "wiper": 0.3,
+    "beep": 0.1,
+    "doors": 0.7,
+    "message": 0.3
+  }
+}

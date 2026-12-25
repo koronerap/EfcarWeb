@@ -1,0 +1,27 @@
+{
+  "moneySeconds": 3,
+  "nitro": {
+    "from": 180,
+    "to": 360,
+    "gap": 3,
+    "width": 5.5,
+    "border": 1.5,
+    "iconSize": 11,
+    "iconAngle": 11,
+    "color": "#7fb8ff"
+  },
+  "speedometer": {
+    "from": -135,
+    "to": 135,
+    "radius": 45,
+    "tick": 5,
+    "halfTick": 3,
+    "numbersIn": 11,
+    "numberSize": 6.5,
+    "needleFrom": 24,
+    "needleRate": 18,
+    "redFrom": 0.94,
+    "needle": "#ff5a4a",
+    "red": "#ff5a4a"
+  }
+}
