@@ -1,9 +1,9 @@
 // Everything seen in the open part of the game: the ground, the sea and the
-// town around them. world.js shows it the same way as the road of a level.
+// town around them.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
-import { glowMaterial, instances } from '../game/road-stage.js';
 import { createEventStage } from './event-stage.js';
+import { glowMaterial, instances } from './glow.js';
 import { createKit } from './kit.js';
 import { createLightMap, lightUniforms } from './light-map.js';
 import { createTownMaterials } from './materials.js';
@@ -62,7 +62,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       events.group.visible = !name;
     },
     // Position of the lamp light that shines on the car.
-    lampNear(_, target, car) {
+    lampNear(target, car) {
       let nearest = Infinity;
       for (const { x, y, z, radius } of shining) {
         const distance = Math.hypot(x - car.x, z - car.z) / radius;

@@ -21,7 +21,7 @@ import { mix } from './game/math.js';
 import { createRun, isPerfect, updateRun } from './game/run.js';
 import { createShowcaseCamera } from './game/showcase.js';
 import { createSpeedBlur } from './game/speed-blur.js';
-import { createTrack, keepOnRoad, locate, pointAt } from './game/track.js';
+import { locate, pointAt } from './game/track.js';
 import { createTutorial } from './game/tutorial.js';
 import { createTyreEffects } from './game/tyre-effects.js';
 import { settle } from './game/footing.js';
@@ -35,11 +35,13 @@ import { createGarage } from './garage/store.js';
 import { createBigMap } from './big-map.js';
 import { createEventCard, drawStars, formatGoal } from './event-card.js';
 import { createHints } from './hints.js';
+import { createLoadingScreen } from './loading-screen.js';
 import { createHud } from './hud.js';
 import { formatNumber, onLanguageChange, t, translatePage } from './i18n.js';
 import { createMenu, createPadSteps } from './menu.js';
 import { createMinimap } from './minimap.js';
 import { createPhone } from './phone.js';
+import { createPicture } from './picture/picture.js';
 import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
 import { settings } from './settings.js';
 import { createSettingsScreen } from './settings-screen.js';
@@ -54,7 +56,6 @@ import { createTown, keepInTown } from './town/roads.js';
 
 const MAX_FRAME = 0.1;
 const TOWN = 'town'; // Where the game is played.
-const MENU_ROAD = 'menu'; // The road behind the main menu.
 const REBUILD_DELAY = 200;
 const idleInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
 const parkedInput = { ...idleInput, brake: 0.6 };
@@ -70,13 +71,16 @@ resumeOnInteraction();
 onDataChange('audio', music.refresh);
 onDataChange('sounds', sounds.refresh);
 
+const loading = createLoadingScreen(ui);
+
 let problem = 'noWebgl';
 async function start() {
-  const renderer = new THREE.WebGLRenderer({ canvas: ui.view, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas: ui.view }); // The picture smooths its own edges.
   problem = 'loadFailed';
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.localClippingEnabled = true; // The driver's view cuts the car open.
+  const picture = createPicture(renderer);
 
   const car = createCarState();
   const world = createWorld(renderer);
@@ -86,7 +90,7 @@ async function start() {
   // Players who ask their system for less motion get no shake or blur.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chase = createDriveCamera({ body: model.body, calm });
-  const speedBlur = createSpeedBlur(renderer);
+  const speedBlur = createSpeedBlur();
   const hud = createHud(ui);
   const hints = createHints(ui);
   const eventCard = createEventCard(ui);
@@ -97,7 +101,7 @@ async function start() {
   const preview = { mood: null }; // The developer panel can hold the weather here.
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
-  const cabin = createCabin({ renderer, model, world, getPaint });
+  const cabin = createCabin({ renderer, picture, model, world, getPaint });
   const cutscene = createCutscene({ scene: world.scene, ui, sounds, music, carModel: model.root, car, calm, getTown: () => getTown(), getPaint });
   const showcase = createShowcaseCamera({ calm });
   const garageCamera = createGarageCamera({ calm });
@@ -139,6 +143,8 @@ async function start() {
   let place;
   let run;
   let event; // The running drift event with its route and barriers.
+  let tour; // The route of the car behind the main menu.
+  let tours = 0;
   let starts = []; // Where the events begin.
   let nearby; // The start the car stands at.
   let tutorial; // Only until its chapter is done.
@@ -168,10 +174,13 @@ async function start() {
     return mission?.goal ? data.missions.chapters[mission.chapter].mood : 0;
   }
 
+  // The route that counts how far the car has come.
+  const routeNow = () => event?.route ?? (mode === 'title' ? tour : undefined);
+
   // Everything as it is before driving off at a spot.
   function reset({ x = 0, z = 0, heading = 0, speed = 0 } = {}) {
     Object.assign(car, createCarState(), { x, z, heading, speed, travel: heading, nitro: data.driving.nitro.startAmount });
-    place = event || level === MENU_ROAD ? locate(event?.route ?? track, x, z) : undefined;
+    place = routeNow() && locate(routeNow(), x, z);
     run = createRun();
     tutorial = undefined;
     nearby = undefined;
@@ -204,7 +213,7 @@ async function start() {
 
   function load(name) {
     level = name;
-    track = name === TOWN ? getTown() : name ? createTrack(data.levels[name]) : undefined;
+    track = name === TOWN ? getTown() : undefined;
     world.setTrack(track, townKit);
     if (name !== TOWN) return setEvent();
     minimap.setTown(track);
@@ -396,16 +405,28 @@ async function start() {
     else showStarts();
     setEvent(name);
     reset(event ? pointAt(event.route, event.route.start) : spot);
-    if (isNew) warmUp();
     sounds.start();
-    curtain(1, 0);
+    openDrive(isNew);
   }
 
-  // Puts the car on the road behind the menu, already moving.
+  // The cockpit of another vehicle arrives and is drawn once behind the loading screen.
+  let drawnCockpit;
+  async function openDrive(isNew) {
+    await cabin.load().catch(console.error);
+    if (isNew || (cabin.ready && drawnCockpit !== vehicle.name)) warmUp();
+    loading.reveal();
+  }
+
+  // Puts the car on a road of the town behind the menu, already moving. Every drive
+  // takes the next of the routes.
   function startShowcase() {
-    const { startAlong, startSpeed, still } = data.showcase;
-    if (level !== MENU_ROAD) load(MENU_ROAD);
-    reset(pointAt(track, calm ? still.along : startAlong));
+    const { routes, startSpeed, still } = data.showcase;
+    if (level !== TOWN) load(TOWN);
+    setEvent();
+    world.events.showStarts([]);
+    const names = Object.values(routes);
+    tour = createRoute(getTown(), { route: names[tours++ % names.length] }, data.events.road);
+    reset(pointAt(tour, tour.start + (calm ? still.along : 0)));
     car.speed = calm ? 0 : startSpeed;
     stuckFor = 0;
     leaving = false;
@@ -416,10 +437,10 @@ async function start() {
     setMode('title');
     dressCar();
     slot = -1;
-    startShowcase();
     ui.continueStory.hidden = saves.last < 0;
     menu.open(screen, { root: true });
-    curtain(1, 0);
+    startShowcase();
+    loading.reveal();
   }
 
   // On the open lot, or with a `spot` somewhere in the town.
@@ -431,7 +452,7 @@ async function start() {
     reset(spot);
     garageCamera.restart();
     garageScreen.open({ cars: garage, ...options });
-    curtain(1, 0);
+    loading.reveal();
   }
 
   // The cars of the saved game in one of the shops.
@@ -476,13 +497,15 @@ async function start() {
     ui.skipScene.hidden = true;
     ui.fade.style.opacity = 0;
     const { seconds, fadeSeconds } = data.story.chapterCard;
-    await curtain(0, 1, fadeSeconds);
+    await loading.cover(fadeSeconds);
     menu.close();
     ui.cutscene.hidden = false;
     ui.chapterCard.hidden = !card;
     ui.fade.style.opacity = 1;
+    loading.besideTitle();
     const read = new Promise((resolve) => setTimeout(resolve, card ? seconds * 1000 : 0));
     const end = () => {
+      loading.cover(0);
       ui.cutscene.hidden = true;
       world.hidePlace();
       world.setTrack(track, townKit);
@@ -495,7 +518,7 @@ async function start() {
       world.setTrack(getTown(), townKit);
       world.hidePlace(cutscene.placeOf(name));
       tyres.clear();
-      await cutscene.prepare(renderer);
+      await cutscene.prepare(picture);
       drawEverything(cutscene.camera);
       await read;
     } catch (error) {
@@ -505,14 +528,11 @@ async function start() {
     }
     ui.chapterCard.hidden = true;
     ui.skipScene.hidden = false;
-    curtain(0, 0, 0);
+    loading.uncover(0);
     Object.assign(weather, createWeather());
     cutscene.start(name, {
       ...options,
-      onEnd() {
-        curtain(1, 1, 0);
-        end();
-      },
+      onEnd: end,
     });
     ui.skipScene.focus();
   }
@@ -539,7 +559,7 @@ async function start() {
   async function leaveMenu(next) {
     if (mode === 'film') return;
     setMode('film');
-    await curtain(0, 1, data.story.chapterCard.fadeSeconds);
+    await loading.cover(data.story.chapterCard.fadeSeconds);
     next();
   }
 
@@ -632,7 +652,6 @@ async function start() {
   const leaveEvent = () => goTo(undefined, { x: car.x, z: car.z, heading: car.heading });
 
   function interact() {
-    if (mode !== 'drive') return;
     if (mission?.phone.ringing && !event) return answerCall();
     if (!nearby) return;
     const { name, shop } = nearby;
@@ -641,6 +660,7 @@ async function start() {
   }
 
   function onMenuKey() {
+    if (loading.covers && mode !== 'film') return;
     if (mode === 'film') cutscene.skip();
     else if (mode === 'drive') pause();
     else menu.back();
@@ -665,7 +685,7 @@ async function start() {
   });
 
   // The other vehicles arrive while the title is on the screen.
-  const photos = createPhotos({ renderer, model, world: world.scene });
+  const photos = createPhotos({ renderer, picture, model, world: world.scene });
   let garage;
   let garageScreen;
   let opening;
@@ -692,7 +712,13 @@ async function start() {
   }
 
   let busy = false; // The settings wait for a new key.
-  const onPress = { restart: () => mode === 'drive' && restart(), interact, map: () => !busy && openMap(), view: () => mode === 'drive' && changeView() };
+  const onTheRoad = () => mode === 'drive' && !loading.covers;
+  const onPress = {
+    restart: () => onTheRoad() && restart(),
+    interact: () => onTheRoad() && interact(),
+    map: () => !busy && !loading.covers && openMap(),
+    view: () => onTheRoad() && changeView(),
+  };
   listenForInput({ isDriving: () => mode === 'drive', onMenu: onMenuKey, onPress });
   const clicks = {
     continueStory: () => askForMusic(() => continueStory(saves.last)),
@@ -727,7 +753,6 @@ async function start() {
     clearTimeout(rebuild);
     rebuild = setTimeout(() => {
       if (!level) return;
-      if (level === TOWN && !townChanged) return;
       townChanged = false;
       try {
         if (mode === 'title') {
@@ -744,14 +769,14 @@ async function start() {
     }, REBUILD_DELAY);
   };
   let townChanged = false;
-  onDataChange('map', () => {
-    townChanged = true;
-    town = findWay = undefined;
-    scheduleRebuild();
-  });
-  onDataChange('levels', scheduleRebuild);
+  for (const file of ['map', 'roadside']) {
+    onDataChange(file, () => {
+      townChanged = true;
+      town = findWay = undefined;
+      scheduleRebuild();
+    });
+  }
   for (const file of ['events', 'shops', 'missions']) onDataChange(file, () => level === TOWN && showStarts());
-  onDataChange('roadside', scheduleRebuild);
 
   function resize() {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -769,10 +794,8 @@ async function start() {
       const { wall } = data.driving;
       const { impact, gap } = keepInTown(car, before, event?.town ?? track, wall, vehicle.body, event ? wall.straightenInEvents : wall.straightenInTown);
       car.impact = impact;
-      place = { ...(event && locate(event.route, car.x, car.z, place)), gap };
-    } else if (track) {
-      place = locate(track, car.x, car.z, place);
-      car.impact = keepOnRoad(car, track, place, data.driving.wall, vehicle.body, dt);
+      const route = routeNow();
+      place = { ...(route && locate(route, car.x, car.z, place)), gap };
     }
     settle(car, vehicle.body, dt);
     tyres.update(car, input, dt);
@@ -814,9 +837,9 @@ async function start() {
   let stuckFor = 0;
   let leaving = false;
   function driveShowcase(dt) {
-    if (!calm) moveCar(autopilot(car, track, place, data.driving, data.showcase.driver), dt);
+    if (!calm) moveCar(autopilot(car, tour, place, data.driving, data.showcase.driver), dt);
     stuckFor = car.speed < 4 ? stuckFor + dt : 0;
-    if (!calm && !leaving && (place.along >= track.finish || stuckFor > data.showcase.stuckSeconds)) {
+    if (!calm && !leaving && (place.along >= tour.finish || stuckFor > data.showcase.stuckSeconds)) {
       leaving = true;
       curtain(0, 1).then(() => {
         if (mode !== 'title') return;
@@ -824,30 +847,37 @@ async function start() {
         curtain(1, 0);
       });
     }
-    showcase.update(car, track, place, dt);
+    showcase.update(car, tour, place, dt);
   }
 
   // Draws everything once, hidden parts included. Otherwise the first rain, nitro
-  // or reflection stalls the game while the graphics card prepares it.
-  function drawEverything(camera) {
+  // or look at the cockpit stalls the game while the graphics card prepares it.
+  function drawEverything(camera, withCockpit = false) {
     const hidden = [];
     const culled = []; // Parts behind the camera are drawn as well.
-    world.scene.traverse((object) => {
-      if (object.frustumCulled) culled.push(object);
-      object.frustumCulled = false;
-      if (!object.visible) hidden.push(object);
-      object.visible = true;
-    });
+    if (withCockpit) cabin.update(car, idleInput, weather, 0);
+    for (const scene of withCockpit ? [world.scene, cabin.scene] : [world.scene]) {
+      scene.traverse((object) => {
+        if (object.frustumCulled) culled.push(object);
+        object.frustumCulled = false;
+        if (!object.visible) hidden.push(object);
+        object.visible = true;
+      });
+    }
     world.renderReflection(camera, { wet: 1 }, [tyres.groundMarks, model.neon, rain.mesh], car);
-    renderer.render(world.scene, camera);
+    picture.draw(world.scene, camera, {
+      scenery: world.scenery(weather, track?.terrain),
+      blur: { ...speedBlur.update(car, camera, chase.focus, 0), amount: 1 },
+      inside: withCockpit ? (road) => cabin.render(camera, road) : undefined,
+    });
     hidden.forEach((object) => (object.visible = false));
     culled.forEach((object) => (object.frustumCulled = true));
   }
 
   function warmUp() {
     chase.update(car, 0);
-    drawEverything(chase.camera);
-    speedBlur.draw();
+    drawEverything(chase.camera, cabin.ready);
+    if (cabin.ready) drawnCockpit = vehicle.name;
   }
 
   // One frame of a story scene, drawn by the game's own world.
@@ -863,10 +893,11 @@ async function start() {
     music.setRadio(listening ? cutscene.music : undefined);
     sounds.setActive(listening);
     sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
-    world.update(car, undefined, camera, weather, dt);
-    rain.update(car, camera, weather.rain, dt, cutscene.rainGap);
+    world.update(car, camera, weather, dt);
+    rain.update(camera, weather.rain, dt, cutscene.rainGap);
     world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
-    renderer.render(world.scene, camera);
+    // No mist in rooms.
+    picture.draw(world.scene, camera, { scenery: cutscene.rainGap ? undefined : world.scenery(weather, getTown().terrain), dt });
   }
 
   let held = false; // A shot frozen from the browser console.
@@ -874,14 +905,25 @@ async function start() {
   const followDrift = createDriftFollower();
   const padSteps = createPadSteps();
   let previous = performance.now();
-  load(MENU_ROAD);
+  load(null);
   reset();
-  warmUp();
-  showTitle();
-  openGarage().then(loadTown).then(cabin.load).catch(console.error);
+  // The menu opens once the town is there. The garage and the cockpit may still arrive
+  // later, should their files fail now.
+  let ready = false;
+  Promise.all([loadTown(), openGarage().catch(console.error), cabin.load().catch(console.error)])
+    .then(async () => {
+      showTitle();
+      await picture.compile(world.scene, chase.camera);
+      warmUp();
+      ready = true;
+    })
+    .catch(giveUp);
   renderer.setAnimationLoop((now) => {
-    const realDt = Math.min(MAX_FRAME, Math.max(0, now - previous) / 1000);
+    const passed = Math.max(0, now - previous);
     previous = now;
+    if (!ready) return;
+    loading.tick(passed);
+    const realDt = Math.min(MAX_FRAME, passed / 1000);
     const pad = currentPad();
     const steps = padSteps(pad, realDt);
     busy = settingsScreen.listen(pad);
@@ -894,7 +936,7 @@ async function start() {
       return;
     }
     // A late frame in a hidden tab must not switch the sound back on.
-    const driving = (mode === 'drive' || mode === 'result') && !document.hidden;
+    const driving = (mode === 'drive' || mode === 'result') && !document.hidden && !loading.covers;
     const sliding = driving || mode === 'title';
     // One level slows the song and the game, so they always move together.
     const drift = followDrift(sliding ? car.scoreRate : 0, data.audio.response, realDt);
@@ -927,15 +969,17 @@ async function start() {
     const { camera } = { title: showcase, garage: garageCamera }[mode] ?? chase;
     if (mode === 'garage') Object.assign(weather, { storm: data.garage.storm, rain: 0, wet: data.garage.wet });
     else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
-    world.update(car, place, camera, weather, dt);
-    rain.update(car, camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
+    world.update(car, camera, weather, dt);
+    rain.update(camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
     world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
-    renderer.render(world.scene, camera);
-    if (!calm && settings.graphics.speedBlur && mode !== 'title' && mode !== 'garage') speedBlur.update(car, camera, chase.focus, dt);
-    if (inside) {
-      cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
-      cabin.render(camera);
-    }
+    if (inside) cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
+    picture.draw(world.scene, camera, {
+      scenery: world.scenery(weather, track?.terrain),
+      blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, chase.focus, dt) : undefined,
+      inside: inside ? (road) => cabin.render(camera, road) : undefined,
+      sorrow: isDriving() ? preview.mood ?? car.intensity : 0,
+      dt: realDt,
+    });
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return;
@@ -1002,9 +1046,11 @@ async function start() {
   }
 }
 
-start().catch((error) => {
+start().catch(giveUp);
+function giveUp(error) {
   console.error(error);
+  loading.uncover(0);
   ui.menu.hidden = false;
   ui.menu.querySelector('.items').hidden = true;
   ui.graphicsError.textContent = t(problem);
-});
+}

@@ -1,14 +1,17 @@
-// The night scene. It shows either a level's road or the endless open lot, whose
-// ground and markers follow the car in whole tiles.
+// The night scene. It shows either the town or the endless open lot, whose ground and
+// markers follow the car in whole tiles.
 // Weather blends it from a clear night into a storm.
 import * as THREE from 'three';
+import { SunLight } from 'three/addons/lights/SunLight.js';
 import { data, onDataChange } from '../data/index.js';
+import { setRimSky } from '../picture/rim.js';
+import { lightFor } from '../picture/tone.js';
 import { onSettingsChange, settings } from '../settings.js';
+import { causticUniforms } from '../town/caustics.js';
 import { standOn } from './footing.js';
 import { createAsphalt, createLot } from './ground.js';
 import { mix } from './math.js';
 import { createReflection } from './reflection.js';
-import { createRoadStage, lampLayout } from './road-stage.js';
 import { createSkyline } from './skyline.js';
 import { createTownStage } from '../town/stage.js';
 
@@ -18,17 +21,12 @@ function createSky() {
     uniforms,
     side: THREE.BackSide,
     depthWrite: false,
-    // Fog is not tone mapped either, so ground and sky meet in the same colour.
-    toneMapped: false,
     vertexShader: `varying vec3 vDirection;
       void main() { vDirection = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `varying vec3 vDirection; uniform vec3 zenith; uniform vec3 horizon; uniform float hazeFalloff;
       void main() {
         float height = max(normalize(vDirection).y, 0.0);
         gl_FragColor = vec4(mix(horizon, zenith, 1.0 - exp(-height * hazeFalloff)), 1.0);
-        #include <colorspace_fragment>
-        // Fine noise hides colour steps in the dark gradient.
-        gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), material);
@@ -71,18 +69,15 @@ export function createWorld(renderer) {
   const sky = createSky();
   const markers = createMarkers();
   const ambient = new THREE.HemisphereLight();
-  const moon = new THREE.DirectionalLight();
-  const moonOffset = new THREE.Vector3(6, 12, -5);
+  const moon = new SunLight();
+  moon.position.set(6, 12, -5); // Only its direction counts.
   moon.castShadow = true;
-  moon.shadow.mapSize.setScalar(1024);
-  moon.shadow.normalBias = 0.03;
-  Object.assign(moon.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
   const lampLight = new THREE.PointLight(0xffffff, 0, 16, 1.6);
   let stage;
   let town = {};
   let studio;
   lotGroup.add(lot.mesh, markers.group);
-  scene.add(lotGroup, sky.mesh, skyline.mesh, ambient, moon, moon.target, lampLight);
+  scene.add(lotGroup, sky.mesh, skyline.mesh, ambient, moon, lampLight);
 
   // Reflections on paint and glass come from the sky colours.
   const reflections = new THREE.PMREMGenerator(renderer);
@@ -100,16 +95,15 @@ export function createWorld(renderer) {
     skyline.apply(world);
     markers.apply(world);
     for (const name of ['zenith', 'horizon']) {
-      clear[name].set(world.sky[name]);
-      storm[name].set(atmosphere.storm[name]);
+      sky.uniforms[name].value.set(world.sky[name]);
+      // The data has the colours as they look on the screen, after the film curve.
+      for (const [colors, from] of [[clear, world.sky], [storm, atmosphere.storm]]) colors[name].fromArray(lightFor(colors[name].set(from[name]).toArray(), world.light.exposure));
     }
     ambient.color.set(world.light.sky);
     ambient.groundColor.set(world.light.ground);
     moon.color.set(world.light.moon);
     renderer.toneMappingExposure = world.light.exposure;
 
-    sky.uniforms.zenith.value.copy(clear.zenith);
-    sky.uniforms.horizon.value.copy(clear.horizon);
     sky.uniforms.hazeFalloff.value = world.sky.hazeFalloff;
     const skyOnly = new THREE.Scene().add(sky.mesh);
     environment?.dispose();
@@ -121,10 +115,26 @@ export function createWorld(renderer) {
   onDataChange('world', applyData);
   onDataChange('atmosphere', applyData);
 
+  function applyEffects() {
+    const { range, softness, bias } = data.effects.shadow;
+    moon.shadow.camera.far = range;
+    moon.shadow.radius = softness;
+    moon.shadow.normalBias = bias;
+  }
+  applyEffects();
+  onDataChange('effects', applyEffects);
+
   function applyGraphics() {
     const { resolution, shadows } = settings.graphics;
+    const shadowSize = Math.round(settings.graphics.shadowSize);
     renderer.setPixelRatio(Math.min(devicePixelRatio, data.world.maxPixelRatio) * resolution);
     moon.castShadow = shadows;
+    if (moon.shadow.mapSize.x === shadowSize) return;
+    // The next drawing makes a new one in the right size.
+    moon.shadow.mapSize.setScalar(shadowSize);
+    moon.shadow.map?.depthTexture?.dispose();
+    moon.shadow.map?.dispose();
+    moon.shadow.map = null;
   }
   applyGraphics();
   onDataChange('world', applyGraphics);
@@ -138,29 +148,22 @@ export function createWorld(renderer) {
     setTrack(track, kit) {
       standOn(track?.terrain);
       if (stage) scene.remove(stage.group);
-      if (stage !== town.stage) stage?.dispose();
-      if (track?.roads) {
-        // The town takes a moment to build, so it is kept.
-        if (town.track !== track) {
-          town.stage?.dispose();
-          town = { track, stage: createTownStage(track, kit, asphalt) };
-        }
-        stage = town.stage;
-      } else stage = track && createRoadStage(track, asphalt.materials.road);
+      // The town takes a moment to build, so it is kept.
+      if (track && town.track !== track) {
+        town.stage?.dispose();
+        town = { track, stage: createTownStage(track, kit, asphalt) };
+      }
+      stage = track && town.stage;
       lotGroup.visible = !stage;
-      if (!stage) return;
-      if (!track.roads) asphalt.applyRoad(track, lampLayout(track), data.roadside.lamp);
-      scene.add(stage.group);
+      if (stage) scene.add(stage.group);
     },
-    update(car, place, camera, weather, dt) {
+    update(car, camera, weather, dt) {
       const { world, atmosphere } = data;
       const { tileSize } = world.ground;
       const { spacing } = world.markers;
       lot.mesh.position.set(snap(car.x, tileSize), 0, snap(car.z, tileSize));
       markers.group.position.set(snap(car.x, spacing), 0, snap(car.z, spacing));
       sky.mesh.position.copy(camera.position);
-      moon.target.position.set(car.x, car.y, car.z);
-      moon.position.copy(moon.target.position).add(moonOffset);
 
       const level = weather.storm;
       for (const name of ['zenith', 'horizon']) sky.uniforms[name].value.lerpColors(clear[name], storm[name], level);
@@ -169,6 +172,8 @@ export function createWorld(renderer) {
       scene.fog.density = mix(world.fog.density, atmosphere.storm.fogDensity, level) * settings.graphics.fog;
       ambient.intensity = mix(world.light.ambient, atmosphere.storm.ambient, level);
       moon.intensity = mix(world.light.moonStrength, atmosphere.storm.moonStrength, level);
+      causticUniforms.moonOnWater.value.copy(moon.color).multiplyScalar(moon.intensity / Math.PI);
+      setRimSky(ambient.intensity / world.light.ambient);
       skyline.update(camera, world.skyline.brightness * mix(1, atmosphere.storm.skyline, level));
       asphalt.update(weather, dt);
 
@@ -184,7 +189,7 @@ export function createWorld(renderer) {
       if (!stage) return;
       const { lamp } = data.roadside;
       lampLight.color.set(lamp.color);
-      lampLight.intensity = stage.lampNear(place, lampLight.position, car) * lamp.carLight;
+      lampLight.intensity = stage.lampNear(lampLight.position, car) * lamp.carLight;
     },
     // The signs and barriers of the drift events, once the town is there.
     get events() {
@@ -196,6 +201,8 @@ export function createWorld(renderer) {
     setStudio(light) {
       studio = light;
     },
+    // What shines through the mist. In a room there is none.
+    scenery: (weather, terrain) => ({ terrain, moon, fog: scene.fog, storm: weather.storm }),
     // For the inside of the car, which is a scene of its own.
     lights: { ambient, moon, lamp: lampLight },
     // Dry ground needs no mirror image.

@@ -14,7 +14,23 @@ Every push to `main` builds the game and publishes it at https://koronerap.githu
 
 Press F2 while running `npm start` to open the developer panel. It edits the files in `src/data` and is not part of the public build. Interface text is in `src/locales`.
 
-The default keys are in `src/data/controls.json` and the graphics levels in `src/data/graphics.json`. What a player changes in the settings stays in their browser and wins over these files.
+The default keys are in `src/data/controls.json`. What a player changes in the settings stays in their browser and wins over these files.
+
+## Picture
+
+`src/picture` turns the scene into what is on the screen: ambient occlusion, mist, speed blur, the cockpit, bloom and at last the film with the ACES curve. While drifting it loses its colours and gets grain. `src/data/effects.json`, the Effects tab of the F2 panel, holds how strong everything is, and Preview mood on that tab shows it without drifting:
+
+- `occlusion` darkens corners and the ground under things within `radius` metres.
+- `shadow` are the shadows of the moon, up to `range` metres away.
+- `rim` is the light on the edges of cars, people and the town.
+- `mist` is the fog that lamps, headlights and the moon shine through. It lies up to about `height` metres above the ground. The haze in the distance is `fog` in `src/data/world.json`.
+- `bloom` lets everything brighter than `threshold` glow.
+- `caustics` is the net of light on shallow water and on the quay, up to `reach` metres from the shore.
+- `sorrow` takes the colours away between `startsAt` and `fullAt` of the drift mood.
+
+`src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, and 0 turns them off. Without `townShadows` only the car and people throw shadows.
+
+Materials work with light, not with screen colours. Sky and fog are the exception: their data has the colour seen on the screen, and `src/picture/tone.js` finds the light for it.
 
 ## Characters
 
@@ -32,6 +48,7 @@ The car is `art/car.blend`, exported like the characters. Every object is called
 
 - Materials take their colours from `colors` in `src/data/car.json`, so use the existing material names or add a colour.
 - `wheels` and `brakes` sit at the origin with their outside towards the car's left. The game places them on all four corners.
+- Every headlight and tail light throws its own light. The game finds their places from the materials `headlight` and `taillight` in `headlights_stock` and `taillights_stock`, so model the left and right lamp of a vehicle as mirror images.
 - An exhaust needs an empty called `flame...` as a child at the end of every pipe. Its size is the size of the flame.
 
 `scripts/blender/add_car_parts.py` made many of the parts. It only adds what is missing and leaves the rest of the file alone. `-- --again hood_scoop` makes one part anew and replaces manual work on that part.
@@ -39,6 +56,12 @@ The car is `art/car.blend`, exported like the characters. Every object is called
 A new variant also needs a name in the locale files (`variantVented` for `vented`). Its picture in the garage is taken from the model by itself.
 
 `build_car.py` made the first version and refuses to replace the file without `--replace`.
+
+In `src/data/car.json`, `bodyRoll` and `bodyPitch` are the degrees the body leans at the most the tyres can hold. It never moves further than `travel` metres of the `suspension`, plus or minus the height of the car.
+
+## Loading screen
+
+`src/loading-screen.js` covers every change of scene. Behind it the game loads files and draws everything once, hidden parts included, because the first drawing of anything stalls the picture. It opens after `steadyFrames` smooth frames in a row, and after `atMostFrames` on a slow computer. The values are under `loading` in `src/data/hud.json`.
 
 ## Vehicles
 
@@ -127,7 +150,7 @@ The scenes are in `src/data/story.json` and need a title in the locale files (`c
 
 The first chapter teaches the moves while the player drives. When each hint appears and what counts as made is in `src/data/tutorial.json`. Every saved game remembers its learned moves.
 
-The drive behind the main menu and its camera shots are in `src/data/showcase.json`, its road in `src/data/levels.json`.
+The drive behind the main menu and its camera shots are in `src/data/showcase.json`. `routes` lists the roads of the town it takes in turn, written like those of the drift events.
 
 Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
 

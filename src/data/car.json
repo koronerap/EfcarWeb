@@ -67,30 +67,34 @@
     ]
   },
   "headlight": {
-    "strength": 260,
-    "range": 60
+    "strength": 16,
+    "range": 60,
+    "fade": 0.4,
+    "spread": 17,
+    "softness": 1,
+    "dip": 0.18,
+    "outward": 0.08
   },
   "taillight": {
     "idle": 1.2,
     "braking": 5,
-    "glow": 3
+    "glow": 2.6
   },
   "flame": {
     "color": "#7fb8ff",
     "core": "#e8f4ff",
     "length": 0.75,
-    "light": 14
+    "light": 7
   },
   "maxWheelAngle": 34,
-  "bodyRoll": 6.5,
-  "bodyPitch": 3.2,
+  "bodyRoll": 4,
+  "bodyPitch": 1.8,
   "suspension": {
     "frequency": 11,
-    "damping": 0.32,
+    "damping": 0.5,
     "roadBumps": 0.005,
     "slideShake": 0.007,
     "impactKick": 0.6,
-    "cornerLift": 0.7,
-    "lowLift": 6
+    "travel": 0.05
   }
 }

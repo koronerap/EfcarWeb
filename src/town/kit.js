@@ -5,10 +5,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { data } from '../data/index.js';
 import { loadFile } from '../models.js';
+import { settings } from '../settings.js';
 
 const LOW = 2.2; // Metres. Lower things lean with the ground.
 const BASE = 7; // Metres a house reaches into the ground.
 const WALL = 0.6; // The base is as wide as the house is below this height.
+const SHADOW_LENGTH = 30; // Metres a shadow may reach into the picture from outside.
 const REFRESH = 10; // Metres driven before the list of near things is made again.
 
 // Joins the parts of a model. Their colours move into the corners.
@@ -200,6 +202,17 @@ export function createKit(kinds, map, material, terrain) {
     mesh.name = name;
     mesh.frustumCulled = false;
     mesh.count = 0;
+    mesh.castShadow = mesh.receiveShadow = true;
+    // Only what stands near enough throws its shadow into the picture.
+    const kindOf = { away: [] };
+    let shown;
+    mesh.onBeforeShadow = (_, __, ___, light) => {
+      shown = mesh.count;
+      const reach = Math.min(light.right * 2, data.effects.shadow.range) + SHADOW_LENGTH;
+      const beyond = kindOf.away.findIndex((metres) => metres > reach);
+      mesh.count = !settings.graphics.townShadows ? 0 : beyond < 0 ? shown : beyond;
+    };
+    mesh.onAfterShadow = () => (mesh.count = shown);
     const own = new THREE.InstancedBufferAttribute(new Float32Array(places.length * 4), 4);
     geometry.setAttribute('own', own);
     group.add(mesh);
@@ -209,7 +222,7 @@ export function createKit(kinds, map, material, terrain) {
       const seed = chance(place.x, place.z);
       return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() };
     });
-    return { mesh, own, spots, view };
+    return { mesh, own, spots, view, kindOf };
   });
 
   let from;
@@ -226,10 +239,12 @@ export function createKit(kinds, map, material, terrain) {
     update(x, z, range) {
       if (from && Math.hypot(x - from.x, z - from.z) < REFRESH && Math.abs(range - from.range) < 5) return;
       from = { x, z, range };
-      for (const { mesh, own, spots, view } of drawn) {
+      for (const { mesh, own, spots, view, kindOf } of drawn) {
         let count = 0;
-        for (const spot of spots) {
-          if (Math.hypot(spot.x - x, spot.z - z) > Math.min(range, view) + REFRESH + spot.size) continue;
+        for (const spot of spots) spot.away = Math.hypot(spot.x - x, spot.z - z) - spot.size;
+        const near = spots.filter(({ away }) => away <= Math.min(range, view) + REFRESH).sort((a, b) => a.away - b.away);
+        kindOf.away = near.map(({ away }) => away);
+        for (const spot of near) {
           mesh.setMatrixAt(count, spot.matrix);
           spot.color.toArray(own.array, count * 4);
           own.array[count * 4 + 3] = spot.seed;

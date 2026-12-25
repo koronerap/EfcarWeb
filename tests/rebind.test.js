@@ -31,7 +31,14 @@ test('saved keys are used only when they are sound', () => {
 test('every graphics level has a name and the first is the full picture', async () => {
   const graphics = JSON.parse(await readFile(new URL('../src/data/graphics.json', import.meta.url), 'utf8'));
   for (const name of Object.keys(graphics)) for (const texts of [en, tr]) assert.ok(texts[`quality${name[0].toUpperCase()}${name.slice(1)}`], name);
-  assert.deepEqual(Object.values(graphics)[0], { resolution: 1, reflections: 1, fog: 1, rain: 1, shadows: true, speedBlur: true });
+  const [full, ...others] = Object.values(graphics);
+  for (const setting of ['resolution', 'reflections', 'fog', 'rain']) assert.equal(full[setting], 1, setting);
+  // Nothing is switched off in it, and no other level draws more.
+  for (const [setting, value] of Object.entries(full)) {
+    if (setting === 'fog') continue; // Thicker fog hides what lower levels leave out.
+    assert.ok(value, setting);
+    for (const other of others) assert.ok(other[setting] <= value, setting);
+  }
 });
 
 test('both languages have the same texts', () => {

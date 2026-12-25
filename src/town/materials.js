@@ -1,13 +1,17 @@
 // The materials of everything in the town except its asphalt.
 import * as THREE from 'three';
+import { addRim } from '../picture/rim.js';
+import { causticUniforms, caustics } from './caustics.js';
 import { SHORE_RANGE, lightUniforms, readLight } from './light-map.js';
 
-const noise = `
+export const hash = `
 float hash(vec2 cell) {
   vec3 p = fract(vec3(cell.xyx) * 0.1031);
   p += dot(p, p.yzx + 33.33);
   return fract((p.x + p.y) * p.z);
-}
+}`;
+
+const noise = `${hash}
 float smoothNoise(vec2 at) {
   vec2 cell = floor(at), f = fract(at);
   f = f * f * (3.0 - 2.0 * f);
@@ -100,22 +104,23 @@ export function createTownMaterials(wetness, map) {
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, mix(diffuseColor.rgb, gravel * 0.75, 0.45), vWild), bare, cliff);`,
       bend: 'normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), cliff));',
     }),
-    shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
+    shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', declare: caustics, uniforms: causticUniforms, glow: 'outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
     barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),
     // `part`: how strongly it glows, a number for windows that are lit by
     // chance, and how much of the building's own colour it takes.
-    kit: lit(standard({ vertexColors: true }), wetness, {
+    kit: addRim(lit(standard({ vertexColors: true }), wetness, {
       key: 'kit',
       vertex: 'attribute vec3 part;\nattribute vec4 own;\nvarying vec3 vPart;\nvarying vec4 vOwn;',
       assign: 'vPart = part;\nvOwn = own;',
-      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;',
-      uniforms: { litWindows: { value: map.litWindows ?? 0.4 } },
+      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;' + caustics,
+      uniforms: { litWindows: { value: map.litWindows ?? 0.4 }, ...causticUniforms },
       paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);',
       glow: `
         float chance = hash(vec2(floor(vPart.y + 0.5), floor(vOwn.a * 997.0)));
         float on = vPart.y < 0.5 ? 1.0 : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
         outgoingLight = mix(outgoingLight, vPart.y < 0.5 ? outgoingLight : outgoingLight * 0.35, 1.0 - on);
-        outgoingLight += diffuseColor.rgb * vPart.x * on;`,
-    }),
+        outgoingLight += diffuseColor.rgb * vPart.x * on;
+        if (spot.a * ${SHORE_RANGE.toFixed(1)} < 8.0) outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));`,
+    }), 'town'),
   };
 }

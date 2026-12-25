@@ -8,14 +8,16 @@ import { createWeather } from '../game/atmosphere.js';
 import { createCarModel } from '../game/car-model.js';
 import { createCarState } from '../game/driving.js';
 import { createWorld } from '../game/world.js';
+import { createPicture } from '../picture/picture.js';
 import { createCharacter } from '../story/character.js';
 import { createLights } from '../story/lights.js';
 import { loadPlace } from '../story/place.js';
 import { createPanel } from './panel.js';
 
-const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#view'), antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#view') });
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
+const picture = createPicture(renderer);
 const world = createWorld(renderer);
 world.setTrack(null);
 const weather = createWeather();
@@ -164,8 +166,8 @@ renderer.setAnimationLoop((now) => {
   previous = now;
   orbit.update();
   for (const character of Object.values(cast)) character.update(dt);
-  world.update(center, undefined, camera, weather, dt);
-  renderer.render(world.scene, camera);
+  world.update(center, camera, weather, dt);
+  picture.draw(world.scene, camera, { dt });
 });
 
 createPanel({ renderer, first: 'characters', readLines: () => [`${renderer.info.render.triangles} triangles`] });

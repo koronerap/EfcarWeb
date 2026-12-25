@@ -5,7 +5,12 @@
     "fog": 1,
     "rain": 1,
     "shadows": true,
-    "speedBlur": true
+    "speedBlur": true,
+    "occlusion": 12,
+    "mist": 22,
+    "bloom": true,
+    "shadowSize": 2048,
+    "townShadows": true
   },
   "medium": {
     "resolution": 0.8,
@@ -13,7 +18,12 @@
     "fog": 1,
     "rain": 0.7,
     "shadows": true,
-    "speedBlur": true
+    "speedBlur": true,
+    "occlusion": 8,
+    "mist": 12,
+    "bloom": true,
+    "shadowSize": 1024,
+    "townShadows": true
   },
   "low": {
     "resolution": 0.6,
@@ -21,6 +31,11 @@
     "fog": 1.5,
     "rain": 0.5,
     "shadows": false,
-    "speedBlur": false
+    "speedBlur": false,
+    "occlusion": 0,
+    "mist": 0,
+    "bloom": true,
+    "shadowSize": 1024,
+    "townShadows": false
   }
 }

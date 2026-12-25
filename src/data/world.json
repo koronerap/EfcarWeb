@@ -47,7 +47,7 @@
   },
   "smoke": {
     "color": "#aeb6c6",
-    "opacity": 0.3,
+    "opacity": 0.17,
     "perSecond": 70,
     "lifeSeconds": 1.5,
     "startSize": 0.5,

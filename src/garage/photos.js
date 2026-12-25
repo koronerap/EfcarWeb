@@ -7,7 +7,7 @@ import { orbit, viewOf } from './camera.js';
 
 const SHARED = ['wheels', 'brakes', 'exhaust']; // The same on every vehicle.
 
-export function createPhotos({ renderer, model, world }) {
+export function createPhotos({ renderer, picture, model, world }) {
   const scene = new THREE.Scene();
   const sky = new THREE.HemisphereLight();
   const lamp = new THREE.DirectionalLight();
@@ -17,7 +17,6 @@ export function createPhotos({ renderer, model, world }) {
   const context = canvas.getContext('2d');
   const box = new THREE.Box3();
   const ball = new THREE.Sphere();
-  const screen = new THREE.Vector2();
   const taken = new Map();
   let waiting = [];
 
@@ -52,14 +51,10 @@ export function createPhotos({ renderer, model, world }) {
     lamp.position.copy(camera.position).add(new THREE.Vector3(0, ball.radius * 4, 0));
     lamp.target.position.copy(ball.center);
 
-    const ratio = renderer.getPixelRatio();
-    renderer.setViewport(0, 0, width / ratio, height / ratio);
-    renderer.render(scene, camera);
+    picture.snapshot(scene, camera, width, height);
     canvas.width = width;
     canvas.height = height;
     context.drawImage(renderer.domElement, 0, renderer.domElement.height - height, width, height, 0, 0, width, height);
-    renderer.getSize(screen);
-    renderer.setViewport(0, 0, screen.x, screen.y);
     scene.remove(object);
     return canvas.toDataURL('image/jpeg', 0.9);
   }

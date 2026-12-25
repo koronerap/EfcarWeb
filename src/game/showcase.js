@@ -1,8 +1,11 @@
 // The camera work behind the main menu while the car drives itself.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
+import { ground } from './footing.js';
 import { mix, radians, wrapAngle } from './math.js';
 import { pointAt } from './track.js';
+
+const ABOVE_GROUND = 0.35; // Metres the camera keeps from the slope of a hill.
 
 export function createShowcaseCamera({ calm }) {
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1200);
@@ -16,7 +19,7 @@ export function createShowcaseCamera({ calm }) {
   // Metres to the left, up and forward of the car.
   const beside = (into, car, [left, up, forward]) => {
     const [sin, cos] = [Math.sin(direction), Math.cos(direction)];
-    return into.set(car.x + left * cos + forward * sin, up, car.z - left * sin + forward * cos);
+    return into.set(car.x + left * cos + forward * sin, car.y + up, car.z - left * sin + forward * cos);
   };
 
   return {
@@ -31,7 +34,9 @@ export function createShowcaseCamera({ calm }) {
       const all = Object.values(shots);
       let shot = calm ? still : all[index % all.length];
       time += dt;
-      if (!calm && time >= shot.seconds) {
+      // A camera beside the road does not look after the car for long.
+      const gone = post && place.along > post.along + shot.past;
+      if (!calm && (time >= shot.seconds || gone)) {
         time = 0;
         index++;
         post = undefined;
@@ -39,11 +44,13 @@ export function createShowcaseCamera({ calm }) {
       }
       direction += wrapAngle(car.travel - direction) * (1 - Math.exp(-turnRate * dt));
       if (shot.ahead) {
-        post ??= pointAt(track, Math.min(track.finish, place.along + shot.ahead), shot.lateral);
-        camera.position.set(post.x, shot.height, post.z);
+        const along = Math.min(track.finish, place.along + shot.ahead);
+        post ??= { ...pointAt(track, along, shot.lateral), along };
+        camera.position.set(post.x, ground.height(post.x, post.z) + shot.height, post.z);
       } else {
         const amount = calm ? 0 : THREE.MathUtils.smoothstep(time / shot.seconds, 0, 1);
         beside(camera.position, car, shot.from.map((value, i) => mix(value, (shot.to ?? shot.from)[i], amount)));
+        camera.position.y = Math.max(camera.position.y, ground.height(camera.position.x, camera.position.z) + ABOVE_GROUND);
       }
       beside(target, car, shot.look);
       camera.lookAt(target);

@@ -61,7 +61,7 @@ async function loadCockpit(name) {
   };
 }
 
-export function createCabin({ renderer, model, world, getPaint }) {
+export function createCabin({ renderer, picture, model, world, getPaint }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, 0.02, 12);
   const ambient = new THREE.HemisphereLight();
@@ -100,13 +100,15 @@ export function createCabin({ renderer, model, world, getPaint }) {
   async function change(name) {
     const [next, person] = await Promise.all([loadCockpit(name), driver ?? loadDriver()]);
     driver ??= person;
-    cockpit?.dispose();
+    const old = cockpit;
     cockpit = next;
     painted = undefined;
     driver.seated = false;
     paint();
     scene.add(cockpit.model);
-    await renderer.compileAsync(scene, camera);
+    shine(false);
+    await picture.compile(scene, camera);
+    old?.dispose(); // Only now, so that both can share their shaders.
   }
   // One at a time. The latest vehicle wins.
   function load() {
@@ -194,7 +196,7 @@ export function createCabin({ renderer, model, world, getPaint }) {
     ambient.intensity = outside.intensity * light.ambient;
     moon.color.copy(night.color);
     moon.intensity = night.intensity * light.moon;
-    moon.position.subVectors(night.position, night.target.position).transformDirection(toCar);
+    moon.position.copy(night.position).transformDirection(toCar);
     lamp.color.copy(street.color);
     lamp.position.copy(street.position).applyMatrix4(toCar);
     // The roof keeps out what shines from above.
@@ -251,19 +253,16 @@ export function createCabin({ renderer, model, world, getPaint }) {
       shine(open);
       cockpit.glass.update(weather.rain, car.speed, glow, open, dt);
     },
-    // Draws the cockpit over the road, seen through the same eyes.
-    render(eyes) {
+    // Draws the cockpit in front of the finished road, seen through the same eyes.
+    render(eyes, road) {
       eyes.updateMatrixWorld();
       camera.matrixWorld.multiplyMatrices(toCar, eyes.matrixWorld);
       camera.matrixWorld.decompose(camera.position, camera.quaternion, camera.scale);
       camera.fov = eyes.fov;
       camera.aspect = eyes.aspect;
       camera.updateProjectionMatrix();
-      const { autoClear } = renderer;
-      renderer.autoClear = false;
-      renderer.clearDepth();
+      scene.add(road);
       renderer.render(scene, camera);
-      renderer.autoClear = autoClear;
     },
   };
 }

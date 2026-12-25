@@ -1,5 +1,6 @@
 export default {
   title: 'Efcar',
+  loading: 'Yükleniyor',
   openYoutube: 'YouTube Music aç',
   openSpotify: 'Spotify aç',
   connect: 'Müzik sekmesini bağla',

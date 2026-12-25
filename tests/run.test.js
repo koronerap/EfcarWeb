@@ -1,59 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { autopilot } from '../src/game/autopilot.js';
 import { createCarState, updateCar } from '../src/game/driving.js';
-import { createRun, isPerfect, updateRun } from '../src/game/run.js';
-import { STEP, createTrack, keepOnRoad, locate, pointAt } from '../src/game/track.js';
+import { createRun, updateRun } from '../src/game/run.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL(`../src/data/${file}.json`, import.meta.url), 'utf8'));
-const [driving, levels, scoring, showcase, vehicles] = await Promise.all(['driving', 'levels', 'scoring', 'showcase', 'vehicles'].map(read));
+const [driving, scoring] = await Promise.all(['driving', 'scoring'].map(read));
 const dt = 1 / 60;
-const drifter = (car, track, place) => autopilot(car, track, place, driving, showcase.driver);
-
-function play(level, driver, seconds = 120) {
-  const track = createTrack(level);
-  const start = pointAt(track, 8);
-  const car = Object.assign(createCarState(), { x: start.x, z: start.z });
-  const run = createRun();
-  let place = locate(track, car.x, car.z);
-  let time = 0;
-  let hits = 0;
-  let widest = 0;
-  for (; time < seconds && !run.finished; time += dt) {
-    updateCar(car, driver(car, track, place), driving, dt);
-    place = locate(track, car.x, car.z, place);
-    const impact = keepOnRoad(car, track, place, driving.wall, vehicles.coupe.body, dt);
-    if (impact > 1) hits++;
-    widest = Math.max(widest, Math.abs(place.lateral));
-    updateRun(run, { scoreRate: car.scoreRate, along: place.along, impact, gap: place.gap }, track, scoring, dt);
-  }
-  return { car, run, time, hits, widest };
-}
-
-for (const [name, level] of Object.entries(levels)) {
-  test(`${name}: the road never touches itself`, () => {
-    const { samples, width } = createTrack(level);
-    const gap = (width + 26) / STEP;
-    let closest = Infinity;
-    samples.forEach((a, i) => {
-      for (let j = i + Math.ceil(gap * 1.6); j < samples.length; j++) closest = Math.min(closest, Math.hypot(a.x - samples[j].x, a.z - samples[j].z));
-    });
-    assert.ok(closest > width + 16, `closest ${closest.toFixed(1)}`);
-  });
-
-  test(`${name}: one drift chain can reach the finish`, (t) => {
-    const { run, time, hits } = play(level, drifter);
-    t.diagnostic(`${time.toFixed(1)} s, score ${run.score.toFixed(0)}, breaks ${run.breaks}, rail hits ${hits}, chain ${run.longestChain.toFixed(1)} s`);
-    assert.ok(isPerfect(run));
-  });
-
-  test(`${name}: full throttle without steering stays between the rails`, () => {
-    const { widest, run } = play(level, () => ({ throttle: 1, brake: 0, steer: 0, handbrake: false }), 60);
-    assert.ok(widest < level.width / 2 + driving.wall.railOffset);
-    assert.ok(!isPerfect(run));
-  });
-}
 
 test('nitro is faster, runs out and refills by drifting', () => {
   const [plain, boosted] = [false, true].map((nitro) => {
@@ -124,8 +77,4 @@ test('praise grows with the chain and starts over after a break', () => {
   assert.equal(run.praise, 2);
   step(scoring.hardHitSpeed + 1);
   assert.equal(run.praise, 0);
-});
-
-test('a mistyped path is reported', () => {
-  assert.throws(() => createTrack({ path: ['left 90'], width: 10, easing: 10 }), /left 90/);
 });

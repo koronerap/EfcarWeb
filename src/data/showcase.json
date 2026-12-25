@@ -1,6 +1,10 @@
 {
   "curtainSeconds": 0.7,
-  "startAlong": 95,
+  "routes": {
+    "seafront": "ring 425 1272",
+    "canyon": "hillRoad 300 1300",
+    "northRoad": "ring 1040 1880"
+  },
   "startSpeed": 26,
   "mood": 0.5,
   "stuckSeconds": 2,
@@ -32,8 +36,9 @@
       "fov": 48
     },
     "roadside": {
-      "seconds": 4.5,
+      "seconds": 6,
       "ahead": 48,
+      "past": 16,
       "lateral": 6.7,
       "height": 0.9,
       "look": [

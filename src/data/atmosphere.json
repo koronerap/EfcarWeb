@@ -15,9 +15,9 @@
     "wind": 3,
     "streakSeconds": 0.04,
     "width": 0.011,
-    "opacity": 0.32,
+    "opacity": 0.2,
     "color": "#b9cbe6",
-    "headlightGlow": 5,
+    "headlightGlow": 1.4,
     "area": 36,
     "height": 16
   },

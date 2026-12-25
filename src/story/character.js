@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
 import { clamp, ease, mix, radians } from '../game/math.js';
 import { loadModel } from '../models.js';
+import { addRim } from '../picture/rim.js';
 
 const EYE_HEIGHT = 0.17; // Metres above the head joint.
 const SMOOTH = { eyeWhite: 0.3, eyes: 0.3, pupil: 0.2, lips: 0.55, glasses: 0.35, hair: 0.6, skin: 0.72 }; // Roughness, 0.85 for the rest.
@@ -40,10 +41,14 @@ export async function createCharacter(name) {
   root.updateMatrixWorld(true);
 
   const mouth = [];
+  const edged = new Set();
   model.traverse((object) => {
     object.frustumCulled = false; // Bones move the mesh away from its resting bounds.
+    if (object.isMesh) edged.add(object.material);
     if (object.morphTargetDictionary) mouth.push(object);
   });
+
+  for (const material of edged) addRim(material, 'people');
 
   function applyData() {
     const { cast, shared } = data.characters;

@@ -2,6 +2,7 @@
 // and wrap at the edges, so driving through them looks right.
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
+import { beamUniforms, declareBeams } from './car-lamps.js';
 import { onSettingsChange, settings } from '../settings.js';
 
 export function createRain() {
@@ -16,8 +17,7 @@ export function createRain() {
     gap: { value: 0 }, // Metres around the camera without drops, for scenes under a roof.
     color: { value: new THREE.Color() },
     beamColor: { value: new THREE.Color() },
-    beamPosition: { value: new THREE.Vector3() },
-    beamDirection: { value: new THREE.Vector3() },
+    ...beamUniforms,
   };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -28,7 +28,7 @@ export function createRain() {
       attribute vec3 seed; attribute float order;
       uniform vec3 area; uniform vec3 fallen; uniform vec3 velocity;
       uniform float streakSeconds; uniform float width; uniform float amount; uniform float gap;
-      uniform vec3 beamPosition; uniform vec3 beamDirection;
+      ${declareBeams}
       varying float vAlpha; varying float vBeam; varying float vAcross;
       void main() {
         vec3 fromCamera = mod(seed * area + fallen - cameraPosition, area) - area * 0.5;
@@ -39,9 +39,7 @@ export function createRain() {
         float shown = max(width, away * 0.0011);
         vec3 world = cameraPosition + fromCamera + along * position.y + side * position.x * shown;
 
-        vec3 fromBeam = cameraPosition + fromCamera - beamPosition;
-        float beamAway = length(fromBeam);
-        vBeam = smoothstep(0.78, 0.96, dot(beamDirection, fromBeam / beamAway)) / (1.0 + beamAway * beamAway * 0.02);
+        vBeam = beamsAt(cameraPosition + fromCamera);
         vAlpha = step(order, amount) * step(gap, away) * (width / shown);
         vAlpha *= smoothstep(0.8, 2.5, away) * (1.0 - smoothstep(0.35, 0.5, length(fromCamera.xz) / area.x));
         vAcross = position.x * 2.0;
@@ -94,7 +92,7 @@ export function createRain() {
   const measured = new THREE.Vector3();
   return {
     mesh,
-    update(car, camera, amount, dt, gap = 0) {
+    update(camera, amount, dt, gap = 0) {
       uniforms.gap.value = gap;
       if (dt > 0) {
         measured.subVectors(camera.position, lastCamera).divideScalar(dt);
@@ -110,8 +108,6 @@ export function createRain() {
       velocity.value.set(rain.wind, -rain.fallSpeed, 0).sub(cameraVelocity);
       uniforms.amount.value = amount;
       uniforms.beamColor.value.set(data.car.colors.headlight).multiplyScalar(rain.headlightGlow);
-      uniforms.beamDirection.value.set(Math.sin(car.heading), Math.tan(car.pitch), Math.cos(car.heading)).normalize();
-      uniforms.beamPosition.value.set(car.x, car.y + 0.62, car.z).addScaledVector(uniforms.beamDirection.value, 2);
     },
   };
 }

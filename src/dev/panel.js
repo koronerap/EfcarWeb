@@ -178,7 +178,7 @@ export function createPanel({ renderer, preview, first = 'driving', readLines, s
   const special = { camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, map: mapFields };
   function show(file) {
     for (const tab of tabs.children) tab.ariaPressed = String(tab.dataset.file === file);
-    fields.replaceChildren(...(file === 'atmosphere' && preview ? weatherPreview() : []), ...(special[file]?.() ?? build(file, data[file], [])));
+    fields.replaceChildren(...(['atmosphere', 'effects'].includes(file) && preview ? weatherPreview() : []), ...(special[file]?.() ?? build(file, data[file], [])));
     fields.scrollTop = 0;
   }
   for (const file of Object.keys(data)) {

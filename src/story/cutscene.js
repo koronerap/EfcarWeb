@@ -385,13 +385,13 @@ export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, 
     load,
     // Draws both places once, so that no shot waits for the graphics card.
     // The caller renders once before start().
-    async prepare(renderer) {
+    async prepare(picture) {
       setCarPaint(getPaint());
       scene.add(root);
       parts.lights.add();
       for (const location of Object.values(locations)) location.visible = true;
       root.add(...Object.values(parts.cast).map((character) => character.root), parts.phone.model, parts.flowers);
-      await renderer.compileAsync(scene, camera);
+      await picture.compile(scene, camera);
     },
     // `from` starts at a later shot, `repeat` stays on it.
     start(name, { from, repeat = false, onEnd }) {

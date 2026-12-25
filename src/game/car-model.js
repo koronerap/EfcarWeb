@@ -4,17 +4,18 @@
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
 import { loadModel } from '../models.js';
+import { addRim } from '../picture/rim.js';
+import { createBodyMotion } from './body-motion.js';
+import { createCarLamps, findLamp } from './car-lamps.js';
 import { addPattern, addWeave } from './car-paint.js';
 import { driftAngle } from './driving.js';
-import { clamp, radians } from './math.js';
+import { radians } from './math.js';
 import { stand } from './footing.js';
 import { NEON_HEIGHT, createNeon } from './neon.js';
 import { createNumberPlate } from './number-plate.js';
-import { createSpring } from './spring.js';
 import { STORY_VEHICLE, setVehicle, vehicle } from './vehicles.js';
 
 const WHEEL = { radius: 0.32, width: 0.22 }; // As modelled.
-const LAMP = { front: 0.62, rear: 0.73, ahead: 0.15, behind: 0.1 }; // Where the light starts, from the ends of the car.
 const UNCUT = 1e4; // Metres below the road, where the cut takes nothing away.
 const NONE = 'none'; // Slots that may stay empty offer this as well.
 const OPTIONAL = ['spoiler', 'fenders', 'roof'];
@@ -62,6 +63,7 @@ export async function createCarModel() {
   const inside = createMaterials(); // For the parts the driver sees from the cockpit.
   const setPattern = addPattern(materials.paint);
   const setWeave = [materials, plain, inside].map((set) => addWeave(set.carbon));
+  for (const material of Object.values(materials)) if (material.isMeshStandardMaterial) addRim(material, 'car');
   const neon = createNeon();
 
   const root = new THREE.Group();
@@ -99,7 +101,8 @@ export async function createCarModel() {
       const slots = shared[slot] ?? (variants[slot] ??= {});
       slots[variant] = objects;
     }
-    bodies[name] = { group, variants, setPlate: createNumberPlate(variants.plate.stock[0]) };
+    const lamps = { head: findLamp(variants.headlights.stock[0], 'headlight'), tail: findLamp(variants.taillights.stock[0], 'taillight') };
+    bodies[name] = { group, variants, lamps, setPlate: createNumberPlate(variants.plate.stock[0]) };
   }
   await addVehicle(STORY_VEHICLE);
   const variantsOf = (name, slot) => shared[slot] ?? bodies[name].variants[slot];
@@ -130,9 +133,14 @@ export async function createCarModel() {
     }
   }
 
-  const beam = new THREE.SpotLight(0xffffff, 1, 1, 0.62, 0.75, 1.6);
-  const glow = new THREE.SpotLight(0xffffff, 1, 7, 1.1, 1, 1.5);
-  root.add(beam, beam.target, glow, glow.target);
+  const lamps = createCarLamps(root, body);
+  // The outermost pipes of the exhaust, left and right.
+  const pipes = [new THREE.Vector3(), new THREE.Vector3()];
+  function findPipes() {
+    const [exhaust] = shared.exhaust[worn.exhaust];
+    const tips = exhaust.children.filter(({ name }) => name.startsWith('flame')).sort((a, b) => b.position.x - a.position.x);
+    [tips.at(0), tips.at(-1)].forEach((tip, i) => pipes[i].copy(tip.position).add(exhaust.position).add(exhausts.position));
+  }
 
   let design; // A car from the garage. Without one it is the car of the story.
   let stance;
@@ -147,10 +155,6 @@ export async function createCarModel() {
       else group.removeFromParent();
     }
     exhausts.position.set(0, raised, -exhaustBack);
-    beam.position.set(0, LAMP.front + raised, halfLength + LAMP.ahead);
-    beam.target.position.set(0, 0.1, halfLength + 12);
-    glow.position.set(0, LAMP.rear + raised, -halfLength - LAMP.behind);
-    glow.target.position.set(0, 0, -halfLength - 2);
 
     const finish = design ? { ...car.finish, paint: data.garage.finishes[design.finish] } : car.finish;
     const colors = { ...car.colors, flame: car.flame.color, ...design?.colors };
@@ -160,12 +164,11 @@ export async function createCarModel() {
     for (const set of setWeave) set(car.weave);
     bodies[vehicle.name].setPlate(design?.plate ?? car.plate, colors.trim);
     neon.set(colors.neon, car.neon, halfWidth * 2, halfLength * 2);
-    beam.color.set(colors.headlight);
-    beam.intensity = car.headlight.strength;
-    beam.distance = car.headlight.range;
+    lamps.place(bodies[vehicle.name].lamps, car.headlight, colors.headlight);
     flameColor = colors.flame;
     materials.core.color.set(car.flame.core);
     wear({ ...car.parts, ...design?.parts });
+    findPipes();
 
     // The tops of leaning wheels point inward and their lower edge stays on the road.
     stance = { ...car.stance, ...design?.stance };
@@ -186,10 +189,7 @@ export async function createCarModel() {
   onDataChange('garage', applyData);
   onDataChange('vehicles', applyData);
 
-  const roll = createSpring();
-  const pitch = createSpring();
-  const lift = createSpring();
-  let time = 0;
+  const motion = createBodyMotion();
   let steering = 0;
   let cutOpen = false;
   return {
@@ -255,28 +255,11 @@ export async function createCarModel() {
       stand(neon.mesh, car);
       neon.mesh.position.y += NEON_HEIGHT;
 
-      const { maxSpeed, braking } = vehicle.driving.engine;
-      const sideways = THREE.MathUtils.clamp((car.turnRate * car.speed) / vehicle.driving.grip.corneringForce, -1, 1);
-      const { suspension } = tuning;
-      if (car.impact > 1) {
-        const kick = clamp(car.impact / 10, 0, 1) * suspension.impactKick;
-        roll.velocity += kick * (Math.random() < 0.5 ? -1 : 1);
-        pitch.velocity += kick * 0.5;
-      }
-      // Uneven asphalt and hopping tyres keep the body alive.
-      time += dt;
-      const speed = clamp(Math.abs(car.speed) / maxSpeed, 0, 1);
+      const { maxSpeed } = vehicle.driving.engine;
       const slide = car.looseness * Math.abs(Math.sin(driftAngle(car)));
-      const bumps = speed * suspension.roadBumps + slide * speed * suspension.slideShake;
-      const shudder = Math.sin(time * 61) * 0.6 + Math.sin(time * 97 + 1) * 0.4;
-      const { frequency, damping } = suspension;
-      roll.step(sideways * radians(tuning.bodyRoll), frequency, damping, dt);
-      pitch.step(clamp(-car.acceleration / braking, -1, 1) * radians(tuning.bodyPitch), frequency, damping, dt);
-      lift.step(Math.sin(time * 23) * bumps * 0.5, frequency * 2, damping, dt);
-      body.rotation.set(pitch.value + shudder * bumps * 0.25, 0, -roll.value + Math.sin(time * 71) * bumps * 0.35);
-      // Leaning lifts the body as well, so no wheel is pushed through its arch.
-      const lean = Math.abs(Math.sin(body.rotation.z)) * vehicle.body.frontWheelX + Math.abs(Math.sin(body.rotation.x)) * vehicle.body.frontAxle;
-      body.position.y = stance.height + lift.value + shudder * bumps * 0.3 + lean * Math.min(1, suspension.cornerLift - stance.height * suspension.lowLift);
+      const pose = motion.update(car, tuning, vehicle, { slide, height: stance.height }, dt);
+      body.rotation.set(pose.pitch, 0, pose.roll);
+      body.position.y = stance.height + pose.lift;
 
       // While sliding the front wheels point where the car is going.
       const limit = radians(tuning.maxWheelAngle);
@@ -294,8 +277,9 @@ export async function createCarModel() {
       // While boosting, the flames light the road instead of the tail lights.
       const burning = car.boosting || flamesShown;
       if (burning) materials.flame.color.set(flameColor);
-      glow.color.set(burning ? flameColor : tuning.colors.taillight);
-      glow.intensity = burning ? tuning.flame.light : strength * tuning.taillight.glow;
+      if (burning) lamps.shine(flameColor, tuning.flame.light, pipes);
+      else lamps.shine(tuning.colors.taillight, strength * tuning.taillight.glow);
+      lamps.update();
       for (const { mesh, radius, reach } of flames) {
         mesh.visible = burning;
         mesh.scale.set(radius, radius, tuning.flame.length * reach * (0.75 + Math.random() * 0.5));

@@ -1,6 +1,6 @@
 // Asphalt with paint, puddles, lamp light and reflections, all drawn by a single
-// surface so nothing overlaps the ground. The open lot, the road of a level and
-// the town share it. In the town the painted lines are a second surface.
+// surface so nothing overlaps the ground. The open lot and the town share it. In the
+// town the painted lines are a second surface.
 import * as THREE from 'three';
 import { lightUniforms, readLight } from '../town/light-map.js';
 
@@ -26,11 +26,7 @@ function asphaltTexture() {
 }
 
 const declarations = `
-#ifdef ROAD
-varying vec2 vRoad; // Lateral distance, distance along the road.
-uniform float roadHalf, finishAt, lampSpacing, lampLateral, lampPool, lampRadius;
-uniform vec3 lampColor;
-#elif defined(TOWN)
+#ifdef TOWN
 ${readLight}
 #else
 varying vec2 vGround;
@@ -70,7 +66,7 @@ vec2 ripple(vec2 at, float offset) {
 }`;
 
 const surface = `#include <map_fragment>
-#if defined(ROAD) || defined(TOWN)
+#ifdef TOWN
 vec2 tile = vWorld.xz / tileSize;
 #else
 vec2 tile = vGround / tileSize;
@@ -78,13 +74,7 @@ vec2 tile = vGround / tileSize;
 float broad = texture2D(map, tile * 0.5).r * 0.5 + texture2D(map, tile.yx * 0.25).r * 0.5;
 diffuseColor.rgb *= 0.55 + broad * 0.9;
 float worn = 1.0 - paintWear * smoothstep(0.35, 0.65, texture2D(map, tile * 3.0).r);
-#ifdef ROAD
-float edges = stripe(abs(abs(vRoad.x) - roadHalf + 0.35), 0.08);
-float middle = stripe(abs(vRoad.x), 0.07) * step(0.55, fract(vRoad.y / 9.0));
-vec2 check = floor(vec2(vRoad.x, vRoad.y - finishAt) / 0.75);
-float finish = mod(check.x + check.y, 2.0) * step(0.0, check.y) * step(check.y, 2.0) * step(abs(vRoad.x), roadHalf - 0.5);
-float paint = max(max(edges, middle * step(1.5, abs(vRoad.y - finishAt - 1.1))), finish);
-#elif defined(PAINT)
+#ifdef PAINT
 float paint = 1.0;
 #elif defined(TOWN)
 float paint = 0.0;
@@ -106,13 +96,7 @@ float waterline = 1.0 - puddles * wet;
 float puddle = smoothstep(waterline, waterline + 0.12, hollow) * step(0.001, wet);
 diffuseColor.rgb *= 1.0 - darkening * max(wet * 0.8, puddle);`;
 
-const reflections = `#ifdef ROAD
-float lampIndex = floor(vRoad.y / lampSpacing);
-float lampSide = mod(lampIndex, 2.0) > 0.5 ? -1.0 : 1.0;
-vec2 toLamp = vec2(vRoad.x - lampSide * lampLateral, vRoad.y - (lampIndex + 0.5) * lampSpacing);
-float lit = max(0.0, 1.0 - dot(toLamp, toLamp) / (lampRadius * lampRadius));
-outgoingLight += diffuseColor.rgb * lampColor * lit * lit * lampPool;
-#elif defined(TOWN)
+const reflections = `#ifdef TOWN
 outgoingLight += diffuseColor.rgb * lampsAt(townSpot(vWorld.xz));
 #endif
 if (wet > 0.0) {
@@ -161,26 +145,18 @@ export function createAsphalt(anisotropy, reflection) {
     ripples: value(0),
     reflectionMap: value(reflection.texture),
     reflectionMatrix: value(reflection.matrix),
-    roadHalf: value(1),
-    finishAt: value(0),
-    lampSpacing: value(1),
-    lampLateral: value(0),
-    lampPool: value(0),
-    lampRadius: value(1),
-    lampColor: value(new THREE.Color()),
   };
 
   function createMaterial(kind, defines = {}, options = {}) {
-    const isRoad = kind === 'road';
     const material = new THREE.MeshStandardMaterial({ map, ...options });
     material.defines = { ...material.defines, ...defines };
     material.customProgramCacheKey = () => kind;
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, uniforms, lightUniforms);
       // Road texture coordinates come from the world, so both surfaces share one grain.
-      const varyings = isRoad ? 'attribute vec2 road;\nvarying vec2 vRoad;' : kind === 'lot' ? 'varying vec2 vGround;' : '';
+      const varyings = kind === 'lot' ? 'varying vec2 vGround;' : '';
       const grain = `vMapUv = position.xz * ${(DETAIL_TILES / uniforms.tileSize.value).toFixed(6)};`;
-      const assign = kind === 'lot' ? 'vGround = position.xz;' : isRoad ? `vRoad = road;\n${grain}` : grain;
+      const assign = kind === 'lot' ? 'vGround = position.xz;' : grain;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `#include <common>\n${varyings}\nvarying vec3 vWorld;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${assign}\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;`);
@@ -194,7 +170,6 @@ export function createAsphalt(anisotropy, reflection) {
   }
   const materials = {
     lot: createMaterial('lot'),
-    road: createMaterial('road', { ROAD: '' }),
     town: createMaterial('town', { TOWN: '' }),
     paint: createMaterial('paint', { TOWN: '', PAINT: '' }, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
@@ -220,15 +195,6 @@ export function createAsphalt(anisotropy, reflection) {
       uniforms.reflectionStrength.value = wet.reflection;
       uniforms.reflectionBlur.value = wet.blur;
       uniforms.ripples.value = wet.ripples;
-    },
-    applyRoad(track, layout, lamp) {
-      uniforms.roadHalf.value = track.width / 2;
-      uniforms.finishAt.value = track.finish;
-      uniforms.lampSpacing.value = layout.spacing;
-      uniforms.lampLateral.value = layout.lateral;
-      uniforms.lampPool.value = lamp.pool;
-      uniforms.lampRadius.value = lamp.poolRadius;
-      uniforms.lampColor.value.set(lamp.color);
     },
     update(weather, dt) {
       uniforms.wet.value = weather.wet;

@@ -307,5 +307,18 @@
     </section>
 
   </main>
+
+  <div id="loading" data-when="start" role="status" data-i18n-label="loading">
+    <h1 data-i18n="title"></h1>
+    <svg id="loadingWheel" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="tyre" cx="50" cy="50" r="43"/>
+      <path class="mark" d="M50 7a43 43 0 0 1 21.500 5.760"/>
+      <path class="mark" d="M50 93a43 43 0 0 1-21.500-5.760"/>
+      <circle class="rim" cx="50" cy="50" r="33"/>
+      <path transform="rotate(0 50 50)" d="M46.5 42 41 18.5a32.5 32.5 0 0 1 7-1.4L49 41zM53.5 42 59 18.5a32.5 32.5 0 0 0-7-1.4L51 41z"/><path transform="rotate(72 50 50)" d="M46.5 42 41 18.5a32.5 32.5 0 0 1 7-1.4L49 41zM53.5 42 59 18.5a32.5 32.5 0 0 0-7-1.4L51 41z"/><path transform="rotate(144 50 50)" d="M46.5 42 41 18.5a32.5 32.5 0 0 1 7-1.4L49 41zM53.5 42 59 18.5a32.5 32.5 0 0 0-7-1.4L51 41z"/><path transform="rotate(216 50 50)" d="M46.5 42 41 18.5a32.5 32.5 0 0 1 7-1.4L49 41zM53.5 42 59 18.5a32.5 32.5 0 0 0-7-1.4L51 41z"/><path transform="rotate(288 50 50)" d="M46.5 42 41 18.5a32.5 32.5 0 0 1 7-1.4L49 41zM53.5 42 59 18.5a32.5 32.5 0 0 0-7-1.4L51 41z"/>
+      <circle cx="50" cy="50" r="9"/>
+    </svg>
+    <div class="bar"><div id="loadingBar"></div></div>
+  </div>
 </body>
 </html>

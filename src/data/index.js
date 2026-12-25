@@ -8,12 +8,12 @@ import characters from './characters.json';
 import cockpit from './cockpit.json';
 import controls from './controls.json';
 import driving from './driving.json';
+import effects from './effects.json';
 import events from './events.json';
 import garage from './garage.json';
 import graphics from './graphics.json';
 import hud from './hud.json';
 import interiors from './interiors.json';
-import levels from './levels.json';
 import map from './map.json';
 import minimap from './minimap.json';
 import missions from './missions.json';
@@ -27,7 +27,7 @@ import tutorial from './tutorial.json';
 import vehicles from './vehicles.json';
 import world from './world.json';
 
-export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, atmosphere, levels, map, events, shops, roadside, scoring, sounds, hud, minimap, controls, characters, story, missions, showcase, garage, tutorial, graphics };
+export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, atmosphere, effects, map, events, shops, roadside, scoring, sounds, hud, minimap, controls, characters, story, missions, showcase, garage, tutorial, graphics };
 
 const listeners = [];
 

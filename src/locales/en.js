@@ -1,5 +1,6 @@
 export default {
   title: 'Efcar',
+  loading: 'Loading',
   openYoutube: 'Open YouTube Music',
   openSpotify: 'Open Spotify',
   connect: 'Connect music tab',

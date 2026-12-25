@@ -1,5 +1,12 @@
 {
   "moneySeconds": 3,
+  "loading": {
+    "fadeSeconds": 0.35,
+    "wheelAfterSeconds": 0.15,
+    "steadyFrames": 6,
+    "steadyMilliseconds": 45,
+    "atMostFrames": 40
+  },
   "nitro": {
     "from": 180,
     "to": 360,
