@@ -20,6 +20,7 @@ from town_kit import KIT, TAU, Model
 
 REGIONS = [name for name in MAP["regions"] if name != "coast"]
 FRONT = 1.0  # Metres between a pavement and the houses.
+DROP = 2.5  # Metres the ground falls away behind a guard rail.
 PINES = ("pineA", "pineB", "cypress")
 
 # Buildings along the streets, most wanted first, and the gap between them.
@@ -27,7 +28,7 @@ STREETS = {
     "centre": dict(houses=("greyTower", "greyBlock", "greyShop", "greyBlock", "greyTower", "greyShop"), gap=1.4, lamps=26, along=9, trees=("treeA", "treeB", "treeA", "cypress"), density=0.010, hedge=0.35),
     "oldTown": dict(houses=("greyHouse", "greyHouseTall", "greyHouse", "greyShop"), gap=0.8, lamps=24, along=14, trees=("treeA", "cypress", "treeB"), density=0.009, hedge=0.3),
     "industry": dict(houses=("greyHall", "greyDepot", "greyDepot"), gap=5.0, lamps=30, along=26, trees=("treeB", "pineB", "cypress"), density=0.006, hedge=0.25),
-    "hill": dict(houses=(), gap=0.0, lamps=36, along=0, trees=PINES + ("pineA", "pineB"), density=0.022, hedge=0.12),
+    "hill": dict(houses=(), gap=0.0, lamps=48, along=0, trees=PINES + ("pineA", "pineB"), density=0.022, hedge=0.12),
 }
 
 # Places of the story: near which spot they stand, on the closest pavement.
@@ -35,7 +36,7 @@ PLACES = {
     "centre": {"officeTower": (-6, 446)},
     "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-309, 358)},
     "industry": {"oilShop": (210, 446)},
-    "hill": {"teaHouse": (46, 891)},
+    "hill": {"teaHouse": (34, 1063)},
 }
 
 
@@ -72,7 +73,51 @@ def monument():
     return b
 
 
+def guard_rail():
+    """Four metres of rail. The post covers the joint with the next one."""
+    b = Model()
+    b.box([-2, 0.4, 0.02], [0.3, 0.96, 0.28], "metal")
+    b.box([0, 0.4, 0], [0.14, 0.96, 0.16], "metal")
+    for y, high in ((0.66, 0.12), (0.5, 0.05), (0.34, 0.12)):
+        b.box([0, y, 0.1 if high > 0.1 else 0.085], [4, high, 0.05], "concrete")
+    b.box([-2, 0.66, 0.165], [0.12, 0.09, 0.05], "signalRed")
+    return b
+
+
+def chevron():
+    """The sign on the outer side of a sharp bend, seen from +z."""
+    b = Model()
+    for x in (-0.45, 0.45):
+        b.box([x, 0.75, -0.06], [0.09, 1.5, 0.09], "metal")
+    b.box([0, 1.45, 0], [1.5, 0.95, 0.06], "dark")
+    for x in (-0.5, 0.05):
+        front = [(x, 1.08), (x + 0.2, 1.08), (x + 0.48, 1.45), (x + 0.2, 1.82), (x, 1.82), (x + 0.28, 1.45)]
+        points = [(px, y, z) for z in (0.02, 0.05) for px, y in front]
+        faces = [(6, 7, 8, 11), (8, 9, 10, 11)] + [(k, (k + 1) % 6, (k + 1) % 6 + 6, k + 6) for k in range(6)]
+        b.add(points, faces, "boardB")
+    return b
+
+
+def boulders(seed):
+    """Rocks that broke off the canyon walls, half sunk into the ground."""
+    b, rng = Model(), np.random.default_rng(seed)
+    for k, size in enumerate((1.25, 0.8, 0.5)):
+        a = rng.uniform(0, TAU) if k else 0
+        at = np.array([np.sin(a), 0, np.cos(a)]) * (1.25 + size * 0.75) * bool(k)
+        rings, sides = [], 7
+        for y, r in ((-0.6, 0.8), (0.1, 1.0), (0.62, 0.82), (0.95, 0.4)):
+            turn = np.arange(sides) / sides * TAU + rng.uniform(-0.15, 0.15, sides)
+            wide = r * size * rng.uniform(0.82, 1.12, sides)
+            rings.append(np.stack([np.cos(turn) * wide, np.full(sides, y * size) + rng.uniform(-0.08, 0.08, sides) * size, np.sin(turn) * wide], 1) + at)
+        b.rows(rings, "cliff")
+    return b
+
+
 GREY = {
+    "bouldersA": lambda: boulders(3),
+    "bouldersB": lambda: boulders(8),
+    "guardRail": guard_rail,
+    "chevron": chevron,
     "greyTower": lambda: grey(18, 14, 7),
     "greyBlock": lambda: grey(15, 12, 5),
     "greyShop": lambda: grey(11, 10, 2, 3.6),
@@ -131,6 +176,20 @@ class Region(Town):
         nearest = gap.argmin(1)
         return self.owner[nearest] == self.name, gap[np.arange(len(points)), nearest]
 
+    def height(self, points):
+        points = np.atleast_2d(points)
+        rows = np.array(self.ground["heights"]).reshape(-1, self.ground["across"])
+        i, k = ((points - [self.ground["x0"], self.ground["z0"]]) / self.ground["cell"]).T
+        i, k = np.clip(i, 0, rows.shape[1] - 1.01), np.clip(k, 0, rows.shape[0] - 1.01)
+        i0, k0 = i.astype(int), k.astype(int)
+        u, v = i - i0, k - k0
+        return (rows[k0, i0] * (1 - u) + rows[k0, i0 + 1] * u) * (1 - v) + (rows[k0 + 1, i0] * (1 - u) + rows[k0 + 1, i0 + 1] * u) * v
+
+    def steep(self, x, z, reach=3.0):
+        """Metres the ground rises or falls per metre."""
+        left, right, back, front = self.height([(x - reach, z), (x + reach, z), (x, z - reach), (x, z + reach)])
+        return np.hypot(right - left, front - back) / (2 * reach)
+
     def around(self, middle, reach):
         low, high = np.floor((middle - reach) / self.CELL).astype(int), np.floor((middle + reach) / self.CELL).astype(int)
         return [(i, k) for i in range(low[0], high[0] + 1) for k in range(low[1], high[1] + 1)]
@@ -170,6 +229,34 @@ class Region(Town):
         return super().put(name, x, z, turn, y, scale, margin, check, shore, bounds)
 
 
+def place_canyon(town, rng, spots, kerbs):
+    """Rails where the ground falls away, signs in sharp bends, rocks below the walls."""
+    points = [(point, way) for _, point, way in spots(kerbs, 3.94)]
+    here = town.height([point for point, _ in points])
+    behind = town.height([point + way * 11 for point, way in points])
+    for (point, way), level, next_to in zip(points, here, behind):
+        if next_to < level - DROP:
+            at, turn = point + way * 0.95, facing(-way)
+            town.put("guardRail", *at, turn, PAVEMENT, margin=0, check=None)
+            town.reserve(town.corners(np.array(town.bounds["guardRail"]), *at, turn, 0))
+        elif next_to > level + DROP and rng.random() < 0.3:
+            at = point + way * rng.uniform(2.6, 4.2)
+            if town.steep(*at, 1.5) < 0.5:
+                town.put(("bouldersA", "bouldersB")[int(rng.integers(2))], *at, rng.uniform(0, TAU), LAND, rng.uniform(0.5, 1.1), margin=0.1, check="street")
+    for road in (road for road in town.roads if road["canyon"]):
+        line = np.array(road["samples"])
+        last = -99
+        for k in range(8, len(line) - 8):
+            a, b = line[k] - line[k - 8], line[k + 8] - line[k]
+            turn = np.arctan2(a[0] * b[1] - a[1] * b[0], a @ b)
+            if abs(turn) < 0.36 or k - last < 6:
+                continue
+            ahead = (line[k + 1] - line[k - 1]) / np.linalg.norm(line[k + 1] - line[k - 1])
+            out = np.array([ahead[1], -ahead[0]]) * np.sign(turn)
+            if town.put("chevron", *(line[k] + out * (road["width"] / 2 + 1.75)), facing(-out), PAVEMENT, margin=0, check="street"):
+                last = k
+
+
 def place_everything(town, name):
     rng = np.random.default_rng(100 + REGIONS.index(name))
     plan, put = STREETS[name], town.put
@@ -202,7 +289,11 @@ def place_everything(town, name):
             sys.exit(f"No room for {place}")
 
     for _, point, way in spots(kerbs, plan["lamps"]):
-        put("lamp", *(point + way * 0.75), facing(-way), PAVEMENT, check="street", bounds=(-0.25, 0.25, -0.25, 0.25))
+        # In the canyon they stand behind the guard rail.
+        put("lamp", *(point + way * (1.6 if name == "hill" else 0.75)), facing(-way), PAVEMENT, check="street", bounds=(-0.25, 0.25, -0.25, 0.25))
+
+    if name == "hill":
+        place_canyon(town, rng, spots, kerbs)
 
     if name == "industry":
         x, z, width, depth = town.lots["containerYard"][:4]
@@ -260,12 +351,14 @@ def place_everything(town, name):
                 continue
             kind = plan["trees"][int(rng.integers(len(plan["trees"])))]
             half = TREES[kind]
+            if town.steep(x, z) > 0.45:
+                continue
             put(kind, x, z, rng.uniform(0, TAU), LAND, rng.uniform(0.85, 1.2), margin=0.3 + max(0, near - 25) * 0.05, bounds=(-half, half, -half, half))
     points = rng.uniform(low, high, (int(area * plan["density"] * 0.7), 2))
     for chunk in np.array_split(points, max(1, len(points) // 500)):
         for (x, z), here, near in zip(chunk, *town.mine(chunk)):
-            if here and 4 < near < 30:
-                small = ("rocksA", "bushA", "rocksB", "bushB") if name == "hill" else ("bushA", "bushB", "bushA", "flowers")
+            if here and 4 < near < 30 and town.steep(x, z) < 0.45:
+                small = ("bouldersA", "bushA", "bouldersB", "bushB") if name == "hill" else ("bushA", "bushB", "bushA", "flowers")
                 put(small[int(rng.integers(4))], x, z, rng.uniform(0, TAU), LAND, rng.uniform(0.8, 1.4), margin=0.1)
 
 
@@ -290,7 +383,7 @@ if __name__ == "__main__":
         with bpy.data.libraries.load(str(TARGET), link=True, relative=True) as (source, wanted):
             wanted.meshes = [mesh for mesh in source.meshes if mesh in KIT]
         meshes = {mesh.name: mesh for mesh in wanted.meshes}
-        materials = paint_materials({part: MAP["colors"][part] for part in ("greyWall", "greyTrim", "greyPlace", "window")})
+        materials = paint_materials({part: MAP["colors"][part] for part in ("greyWall", "greyTrim", "greyPlace", "window", "metal", "concrete", "signalRed", "dark", "boardB", "cliff")})
         meshes.update({kind: build().mesh(kind, materials) for kind, build in GREY.items()})
         town = Region(name, meshes)
         for kind, x, z, turn, scale in neighbours:

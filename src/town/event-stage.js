@@ -2,6 +2,7 @@
 // barriers and a finish gate while one is running. Models: art/events.blend.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
+import { ground } from '../game/footing.js';
 import { pointAt } from '../game/track.js';
 import { bake, createKit } from './kit.js';
 
@@ -63,7 +64,13 @@ export function createEventStage(models, material) {
 
   // The lamps of the events are smaller and closer than those of the town.
   const palette = () => ({ ...data.map, glow: { ...data.map.glow, ...data.events.glow } });
-  const placed = ({ x, z, heading }, stretch = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(UP, heading), new THREE.Vector3(stretch, 1, 1));
+  const placed = ({ x, z, heading }, stretch = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, ground.height(x, z), z), new THREE.Quaternion().setFromAxisAngle(UP, heading), new THREE.Vector3(stretch, 1, 1));
+  // Barriers lean with the road, so that they close it without gaps.
+  const leaning = (spot) => {
+    const lean = new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...ground.normal(spot.x, spot.z, 1)));
+    const matrix = placed(spot).setPosition(0, 0, 0).premultiply(new THREE.Matrix4().makeRotationFromQuaternion(lean));
+    return matrix.setPosition(spot.x, ground.height(spot.x, spot.z), spot.z);
+  };
 
   return {
     group,
@@ -82,7 +89,7 @@ export function createEventStage(models, material) {
         const column = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0);
         const beam = new THREE.InstancedMesh(column, beams, spots.length);
         spots.forEach((spot, i) => {
-          beam.setMatrixAt(i, matrix.makeScale(sign.beamRadius, sign.beamHeight, sign.beamRadius).setPosition(spot.x, 0.02, spot.z));
+          beam.setMatrixAt(i, matrix.makeScale(sign.beamRadius, sign.beamHeight, sign.beamRadius).setPosition(spot.x, ground.height(spot.x, spot.z) + 0.02, spot.z));
           beam.setColorAt(i, color.set(own));
         });
         beam.renderOrder = 2;
@@ -101,7 +108,7 @@ export function createEventStage(models, material) {
       const legs = [1, -1].map((side) => placed(pointAt(route, route.finish, side * post)));
       closed = createKit(
         {
-          roadBarrier: { parts: models.roadBarrier, places: barriers.map((barrier) => placed(barrier)) },
+          roadBarrier: { parts: models.roadBarrier, places: barriers.map(leaning) },
           gateLeg: { parts: models.gateLeg, places: legs },
           gateBanner: { parts: models.gateBanner, places: [placed(pointAt(route, route.finish), (post * 2) / gate.span)] },
         },
@@ -123,7 +130,7 @@ export function createEventStage(models, material) {
       size.setScalar(sign.size);
       for (const { mesh, spots } of signs) {
         if (!spots) continue;
-        spots.forEach(({ x, z }, i) => mesh.setMatrixAt(i, matrix.compose(at.set(x, sign.height + Math.sin(time * 2 + i) * sign.bob, z), turned, size)));
+        spots.forEach(({ x, z }, i) => mesh.setMatrixAt(i, matrix.compose(at.set(x, ground.height(x, z) + sign.height + Math.sin(time * 2 + i) * sign.bob, z), turned, size)));
         mesh.instanceMatrix.needsUpdate = true;
       }
     },

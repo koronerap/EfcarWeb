@@ -7,7 +7,8 @@ import { loadModel } from '../models.js';
 import { addPattern, addWeave } from './car-paint.js';
 import { driftAngle } from './driving.js';
 import { clamp, radians } from './math.js';
-import { createNeon } from './neon.js';
+import { stand } from './footing.js';
+import { NEON_HEIGHT, createNeon } from './neon.js';
 import { createNumberPlate } from './number-plate.js';
 import { createSpring } from './spring.js';
 import { STORY_VEHICLE, setVehicle, vehicle } from './vehicles.js';
@@ -250,11 +251,9 @@ export async function createCarModel() {
     choices: (name) => Object.fromEntries(Object.keys(data.car.parts).map((slot) => [slot, [...(OPTIONAL.includes(slot) ? [NONE] : []), ...Object.keys(variantsOf(name, slot))]])),
     update(car, input, dt) {
       const tuning = data.car;
-      root.position.set(car.x, 0, car.z);
-      root.rotation.y = car.heading;
-      neon.mesh.position.x = car.x;
-      neon.mesh.position.z = car.z;
-      neon.mesh.rotation.y = car.heading;
+      stand(root, car);
+      stand(neon.mesh, car);
+      neon.mesh.position.y += NEON_HEIGHT;
 
       const { maxSpeed, braking } = vehicle.driving.engine;
       const sideways = THREE.MathUtils.clamp((car.turnRate * car.speed) / vehicle.driving.grip.corneringForce, -1, 1);

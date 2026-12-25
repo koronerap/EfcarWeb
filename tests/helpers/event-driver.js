@@ -6,12 +6,14 @@ import { createRun, updateRun } from '../../src/game/run.js';
 import { locate, pointAt } from '../../src/game/track.js';
 import { tuneDriving } from '../../src/game/vehicle-tuning.js';
 import { closeRoads, createRoute } from '../../src/town/events.js';
+import { settle, standOn } from '../../src/game/footing.js';
 import { createTown, keepInTown } from '../../src/town/roads.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL(`../../src/data/${file}.json`, import.meta.url), 'utf8'));
 const [driving, events, map, scoring, showcase, vehicles] = await Promise.all(['driving', 'events', 'map', 'scoring', 'showcase', 'vehicles'].map(read));
 const dt = 1 / 60;
 export const town = createTown(map);
+standOn(town.terrain);
 export { driving, events, map, scoring };
 
 // `outward` metres off the middle towards the outside of the bends. `change`
@@ -29,6 +31,7 @@ export function driveEvent(name, { outward = 0, change = (input) => input, watch
   for (let time = 0; time < seconds && !run.finished; time += dt) {
     const before = { x: car.x, z: car.z };
     const side = Math.sign(pointAt(route, place.along + 20).curvature);
+    settle(car, body, dt); // Slopes count as they do in the game.
     updateCar(car, change(autopilot(car, route, { ...place, lateral: place.lateral + side * outward }, tuned, showcase.driver)), tuned, dt);
     const { impact, gap } = keepInTown(car, before, closed.town, tuned.wall, body);
     place = { ...locate(route, car.x, car.z, place), gap };

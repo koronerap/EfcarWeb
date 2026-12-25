@@ -45,6 +45,9 @@
     "pressRate": 5,
     "releaseRate": 8
   },
+  "slope": {
+    "pull": 8
+  },
   "slowMotion": {
     "drifting": 0.5
   },

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
 import { driftAngle } from './driving.js';
+import { ground } from './footing.js';
 import { rearWheels } from './car-model.js';
 import { clamp, radians } from './math.js';
 
@@ -87,7 +88,7 @@ function createSkidMarks() {
         const start = last.edge ?? [last.x + ox, last.z + oz, last.x - ox, last.z - oz];
         const edge = [wheel.x + ox, wheel.z + oz, wheel.x - ox, wheel.z - oz];
         [[start[0], start[1], last.alpha], [start[2], start[3], last.alpha], [edge[0], edge[1], amount], [edge[2], edge[3], amount]].forEach(([x, z, alpha], corner) => {
-          position.setXYZ(next * 4 + corner, x, SKID_HEIGHT, z);
+          position.setXYZ(next * 4 + corner, x, ground.height(x, z) + SKID_HEIGHT, z);
           color.setW(next * 4 + corner, alpha);
         });
         next = (next + 1) % count;
@@ -174,7 +175,7 @@ function createSmoke() {
         Object.assign(puffs[next], {
           age: Math.random() * dt,
           x: wheel.x,
-          y: 0.25,
+          y: ground.height(wheel.x, wheel.z) + 0.25,
           z: wheel.z,
           vx: Math.sin(car.travel) * car.speed * 0.25 + drift(),
           vy: 0.5 + Math.random() * 0.7,

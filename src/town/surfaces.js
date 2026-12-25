@@ -2,30 +2,80 @@
 // pavement, land and shore. Neighbours share their edge, so none overlap.
 import * as THREE from 'three';
 import { clamp } from '../game/math.js';
-import { area } from './roads.js';
+import { fill } from './fill.js';
 
 const PAVEMENT_Y = 0.12;
 const LAND_Y = 0.1;
 const PAINT_Y = 0.004;
-const FAR = 500; // The land goes on far behind the fog, on every side of the town.
-const vectors = (loop) => loop.map(([x, z]) => new THREE.Vector2(x, z));
+const FAR = 320; // The land goes on behind the fog, on every side of the town.
 
-// Flat faces, seen from above, between an outer line and its holes.
-function flat(outer, holes, y) {
-  const shape = [vectors(outer), ...holes.map(vectors)];
-  const faces = THREE.ShapeUtils.triangulateShape(shape[0], shape.slice(1));
-  const points = shape.flat();
-  return faces.length ? { positions: points.flatMap((p) => [p.x, y, p.y]), index: faces.flatMap(([a, b, c]) => {
-    const [p, q, r] = [points[a], points[b], points[c]];
-    return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x) > 0 ? [a, c, b] : [a, b, c];
-  }) } : { positions: [], index: [] };
+// Cuts flat faces along the triangles of the terrain and lifts them onto it, as fill.js
+// does with the ground. So paint keeps its distance to the asphalt on any slope.
+function drape({ positions, index }, { x0, z0, cell, height, normal }) {
+  const result = { positions: [], normals: [], index: [] };
+  const cut = (shape, side) => {
+    const [low, high] = [[], []];
+    shape.forEach((a, i) => {
+      const b = shape[(i + 1) % shape.length];
+      const [from, to] = [side(a), side(b)];
+      if (from <= 0) low.push(a);
+      if (from >= 0) high.push(a);
+      if (from * to < 0) {
+        const t = from / (from - to);
+        const middle = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        low.push(middle);
+        high.push(middle);
+      }
+    });
+    return [low, high];
+  };
+  const add = (shape, y) => {
+    if (shape.length < 3) return;
+    const start = result.positions.length / 3;
+    for (const [i, k] of shape) {
+      const [x, z] = [x0 + i * cell, z0 + k * cell];
+      result.positions.push(x, y + height(x, z), z);
+      result.normals.push(...normal(x, z));
+    }
+    for (let n = 2; n < shape.length; n++) result.index.push(start, start + n - 1, start + n);
+  };
+  // Halves a shape along the lines of the grid until it lies in a single cell.
+  const divide = (shape, y) => {
+    if (shape.length < 3) return;
+    for (const axis of [0, 1]) {
+      let [from, to] = [Infinity, -Infinity];
+      for (const point of shape) {
+        from = Math.min(from, point[axis]);
+        to = Math.max(to, point[axis]);
+      }
+      const [first, last] = [Math.floor(from + 1e-6), Math.ceil(to - 1e-6)];
+      if (last - first <= 1) continue;
+      const line = Math.floor((first + last) / 2);
+      for (const half of cut(shape, (point) => point[axis] - line)) divide(half, y);
+      return;
+    }
+    const middle = shape.reduce((sum, [i, k]) => [sum[0] + i / shape.length, sum[1] + k / shape.length], [0, 0]);
+    const corner = Math.floor(middle[0]) + Math.floor(middle[1]) + 1;
+    for (const half of cut(shape, ([i, k]) => i + k - corner)) add(half, y);
+  };
+  for (let n = 0; n < index.length; n += 3) {
+    divide([0, 1, 2].map((c) => [(positions[index[n + c] * 3] - x0) / cell, (positions[index[n + c] * 3 + 2] - z0) / cell]), positions[index[n] * 3 + 1]);
+  }
+  return result;
+}
+
+// Lifts what already has corners close together, such as the kerb.
+function lift({ positions, index }, { height }) {
+  return { positions: positions.map((value, i) => (i % 3 === 1 ? value + height(positions[i - 1], positions[i + 1]) : value)), index };
 }
 
 function geometry(pieces, colors) {
   const positions = [];
+  const normals = [];
   const index = [];
   for (const piece of pieces) {
     const start = positions.length / 3;
+    for (const value of piece.normals ?? []) normals.push(value);
     for (const value of piece.positions) positions.push(value);
     for (const i of piece.index) index.push(start + i);
   }
@@ -33,14 +83,10 @@ function geometry(pieces, colors) {
   result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   if (colors) result.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   result.setIndex(index);
-  result.computeVertexNormals();
+  if (pieces[0].wild) result.setAttribute('wild', new THREE.Float32BufferAttribute(pieces.flatMap(({ wild }) => wild), 1));
+  if (normals.length) result.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  else result.computeVertexNormals();
   return result;
-}
-
-// Pairs every outer line with the holes inside it. Outer lines are positive.
-function regions(loops) {
-  const holes = loops.filter((loop) => area(loop) < 0);
-  return loops.filter((loop) => area(loop) > 0).map((outer) => ({ outer, holes: holes.filter((hole) => contains(outer, hole[0])) }));
 }
 
 // Points away from the road at every corner of a line.
@@ -148,10 +194,10 @@ function paint(town, map) {
 }
 
 export function createSurfaces(town, map) {
+  const { terrain } = town;
   const { barrier, beach, ground } = map;
   const openings = map.openings.map((text) => text.split(' ').map(Number));
-  const inner = regions(town.edge);
-  const outer = regions(town.pavement);
+  const reversed = (loops) => loops.map((loop) => loop.toReversed());
 
   const kerb = town.edge.map((loop) =>
     sweep(loop, ([x, z]) => {
@@ -167,20 +213,18 @@ export function createSurfaces(town, map) {
     const out = normals(loop);
     return loop.map(([x, z], i) => [x + (out[i][0] * barrier.width) / 2, z + (out[i][1] * barrier.width) / 2]);
   });
-  const pavement = [];
-  const starts = regions(away);
-  for (const { outer: back, holes } of outer) {
-    // Between the two outer lines, and around every block between the two holes.
-    pavement.push(flat(back, starts.filter(({ outer: line }) => line.length && contains(back, line[0])).map(({ outer: line }) => line), PAVEMENT_Y));
-    for (const hole of starts.flatMap((start) => start.holes)) pavement.push(flat(hole, holes.filter((inside) => contains(hole, inside[0])), PAVEMENT_Y));
-  }
-
   const shore = town.shore;
   const [left, right, top] = [shore[0][0] - FAR, shore.at(-1)[0] + FAR, Math.max(...town.pavement.flat().map(([, z]) => z)) + FAR];
-  const land = [
-    flat([...shore, [right, shore.at(-1)[1]], [right, top], [left, top], [left, shore[0][1]]], outer.map((region) => region.outer), LAND_Y),
-    ...outer.flatMap(({ holes }) => holes.map((hole) => flat(hole, [], LAND_Y))),
-  ];
+  const border = [...shore, [right, shore.at(-1)[1]], [right, top], [left, top], [left, shore[0][1]]];
+
+  // The side of the pavement, down into the land.
+  const rims = town.pavement.map((loop) => {
+    const rim = lift(sweep(loop, () => [[0, PAVEMENT_Y], [0, LAND_Y - 0.1]]), terrain);
+    const out = normals(loop);
+    rim.normals = loop.flatMap((_, i) => [out[i][0], 0, out[i][1], out[i][0], 0, out[i][1]]);
+    rim.wild = loop.flatMap(([x, z]) => [terrain.wild(x, z), terrain.wild(x, z)]);
+    return rim;
+  });
 
   // A stone quay that turns into a beach.
   const colors = [];
@@ -195,20 +239,11 @@ export function createSurfaces(town, map) {
   }, false);
 
   return {
-    asphalt: geometry(inner.map((region) => flat(region.outer, region.holes, 0))),
-    paint: geometry(paint(town, map)),
-    barrier: geometry(kerb),
-    pavement: geometry(pavement),
-    land: geometry(land),
-    shore: geometry([bank], colors),
+    asphalt: geometry([fill(town.edge, 0, terrain)]),
+    paint: geometry(paint(town, map).map((piece) => drape(piece, terrain))),
+    barrier: geometry(kerb.map((piece) => lift(piece, terrain))),
+    pavement: geometry([fill([...town.pavement, ...reversed(away)], PAVEMENT_Y, terrain), ...rims]),
+    land: geometry([fill([border, ...reversed(town.pavement)], LAND_Y, terrain)]),
+    shore: geometry([lift(bank, terrain)], colors),
   };
-}
-
-function contains(loop, [x, z]) {
-  let inside = false;
-  loop.forEach(([ax, az], i) => {
-    const [bx, bz] = loop[(i + 1) % loop.length];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-  });
-  return inside;
 }

@@ -1,7 +1,7 @@
 // The light of neon tubes under the car, lying on the road around it.
 import * as THREE from 'three';
 
-const HEIGHT = 0.016;
+export const NEON_HEIGHT = 0.016; // Above the road.
 
 export function createNeon() {
   const uniforms = { color: { value: new THREE.Color() }, halfSize: { value: new THREE.Vector2() }, reach: { value: 1 }, strength: { value: 1 } };
@@ -28,7 +28,6 @@ export function createNeon() {
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), material);
-  mesh.position.y = HEIGHT;
   mesh.frustumCulled = false;
   mesh.renderOrder = 1;
   mesh.visible = false;

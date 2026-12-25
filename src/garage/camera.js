@@ -58,6 +58,7 @@ export function createGarageCamera({ calm }) {
       target.lerp(wanted, amount);
       spot.copy(target).applyAxisAngle(camera.up, car.heading);
       spot.x += car.x;
+      spot.y += car.y;
       spot.z += car.z;
       orbit(camera, spot, now.angle + car.heading, now.pitch, now.distance);
       camera.fov = fov;

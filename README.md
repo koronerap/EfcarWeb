@@ -74,7 +74,7 @@ The cockpits were built once by `scripts/blender/build_cockpits.py` and are chan
 
 The speedometer and the nitro gauge around it are in `src/data/hud.json`, the Hud tab. `refillSeconds` in `src/data/driving.json` says how long an empty nitro tank takes to fill by itself.
 
-Free driving happens in the town by the sea. `src/data/map.json`, the Map tab of the F2 panel, holds the roads as points (`x z`), the open lots, the coast, colours, lights and which windows are lit. The asphalt, kerbs, pavements, walls and both maps follow from it by themselves. Every road belongs to one of the `regions`, whose names are written on the big map at the given spot (`regionCoast` in the locale files).
+Free driving happens in the town by the sea. `src/data/map.json`, the Map tab of the F2 panel, holds the roads as points (`x z`), the open lots, the coast, colours, lights and which windows are lit. The asphalt, kerbs, pavements, walls and both maps follow from it by themselves. The heights are there as well: `terrain.spots` are `x z height`, and a smooth surface runs through them. Roads and lots lie on it level from side to side (`src/town/terrain.js`). Everything in Blender stands on flat ground and the game lifts it onto the terrain, so a changed height needs no new export. Roads with `canyon` are cut into the mountain, with rock on the upper side and a drop on the lower one (`terrain.canyon`). Every road belongs to one of the `regions`, whose names are written on the big map at the given spot (`regionCoast` in the locale files).
 
 Buildings, trees and street furniture are `art/coast.blend`. They were placed once by a script and are moved by hand from then on. Copies share their mesh, so a change to one bench changes all of them. Use Alt+D for another copy. Save, then export only this file:
 
@@ -84,7 +84,7 @@ The game reads the name of the mesh, not of the object. A light in `map.json` be
 
 `build_coast.py` made the first version from the models in `town_kit.py` and refuses to replace the file without `--replace`. `-- --models bench lamp` makes only these models anew and keeps the placement.
 
-The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. Their buildings are grey boxes for now, and places of the story are orange. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`.
+The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. Their buildings are grey boxes for now, and places of the story are orange. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`. In the canyon it also sets the guard rails, bend signs and boulders by the shape of the terrain, so build `hill` again after changing the heights there.
 
 After moving a road that meets the coast, run `make_way.py`. It moves what stands on the new road to the scene "Made way" of `coast.blend`, deletes nothing, and brings things back when a road leaves their place.
 

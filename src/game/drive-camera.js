@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { data } from '../data/index.js';
 import { settings } from '../settings.js';
 import { driftAngle } from './driving.js';
+import { ground } from './footing.js';
 import { clamp, mix, radians, wrapAngle } from './math.js';
 import { createSpring } from './spring.js';
 import { vehicle } from './vehicles.js';
@@ -25,6 +26,7 @@ export function createDriveCamera({ body, calm = false }) {
   const gaze = createSpring(); // How far a riding camera looks away from the nose.
   const sway = createSpring();
   const roll = createSpring();
+  const climb = createSpring(); // The slope the camera follows, a moment after the car.
   const fov = createSpring(views[name].fov);
   let time = 0;
   let jolt = 0;
@@ -40,10 +42,13 @@ export function createDriveCamera({ body, calm = false }) {
 
     const x = Math.sin(yaw.value);
     const z = Math.cos(yaw.value);
-    camera.position.set(car.x - x * distance.value + z * sway.value, view.height, car.z - z * distance.value - x * sway.value);
-    camera.lookAt(car.x + x * view.lookAhead, view.lookHeight, car.z + z * view.lookAhead);
+    // Along the nose of the car it goes up, straight across the slope it does not.
+    climb.step(Math.tan(car.pitch) * Math.cos(yaw.value - car.heading) + Math.tan(car.roll) * Math.sin(yaw.value - car.heading), tuning.climbRate, 1, dt);
+    camera.position.set(car.x - x * distance.value + z * sway.value, 0, car.z - z * distance.value - x * sway.value);
+    camera.position.y = Math.max(car.y + view.height - climb.value * distance.value, ground.height(camera.position.x, camera.position.z) + tuning.aboveGround);
+    camera.lookAt(car.x + x * view.lookAhead, car.y + view.lookHeight + climb.value * view.lookAhead, car.z + z * view.lookAhead);
     camera.rotateZ(roll.value);
-    focus.set(car.x, 0.7, car.z);
+    focus.set(car.x, car.y + 0.7, car.z);
   }
 
   function ride(car, view, tuning, corner, dt) {
@@ -58,9 +63,9 @@ export function createDriveCamera({ body, calm = false }) {
     body.localToWorld(camera.position.set(x + view.aside + sway.value, y + view.above, z + view.ahead - distance.value));
 
     const looking = car.heading + gaze.value;
-    const down = radians(view.lookDown);
+    const down = radians(view.lookDown) - car.pitch * Math.cos(gaze.value);
     camera.lookAt(forward.set(Math.sin(looking) * Math.cos(down), -Math.sin(down), Math.cos(looking) * Math.cos(down)).add(camera.position));
-    camera.rotateZ(-body.rotation.z * view.lean);
+    camera.rotateZ(-body.rotation.z * view.lean - car.roll * Math.cos(gaze.value));
     focus.set(car.x + Math.sin(car.travel) * FAR_AHEAD, camera.position.y, car.z + Math.cos(car.travel) * FAR_AHEAD);
   }
 
@@ -71,6 +76,7 @@ export function createDriveCamera({ body, calm = false }) {
     gaze.set(-driftAngle(car) * (view.lookIntoDrift ?? 0));
     sway.set(0);
     roll.set(0);
+    climb.set(Math.tan(car.pitch));
     fov.set(view.fov);
     jolt = 0;
   }

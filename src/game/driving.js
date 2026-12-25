@@ -8,7 +8,7 @@ import { approach, clamp, ease, mix, radians, wrapAngle } from './math.js';
 const MAX_STEP = 1 / 120;
 
 export function createCarState() {
-  return { x: 0, z: 0, speed: 0, travel: 0, heading: 0, steer: 0, looseness: 0, turnRate: 0, acceleration: 0, scoreRate: 0, nitro: 0, boosting: false, impact: 0, gear: 0, shiftLeft: 0, intensity: 0, sinceDrift: Infinity };
+  return { x: 0, y: 0, z: 0, pitch: 0, roll: 0, speed: 0, travel: 0, heading: 0, steer: 0, looseness: 0, turnRate: 0, acceleration: 0, scoreRate: 0, nitro: 0, boosting: false, impact: 0, gear: 0, shiftLeft: 0, intensity: 0, sinceDrift: Infinity };
 }
 
 export const driftAngle = (car) => wrapAngle(car.heading - car.travel);
@@ -19,12 +19,12 @@ export function updateCar(car, input, tuning, dt) {
   for (let i = 0; i < steps; i++) step(car, input, tuning, dt / steps);
 }
 
-function step(car, input, { engine, nitro, grip, drift, steering, score, intensity }, dt) {
+function step(car, input, { engine, nitro, grip, drift, steering, slope, score, intensity }, dt) {
   const releasing = Math.abs(input.steer) < Math.abs(car.steer) || input.steer * car.steer < 0;
   car.steer = approach(car.steer, input.steer, (releasing ? steering.releaseRate : steering.pressRate) * dt);
 
   updateNitro(car, input, nitro, dt);
-  updateSpeed(car, input, engine, nitro, dt);
+  updateSpeed(car, input, engine, nitro, slope, dt);
 
   // The handbrake breaks the tyres loose. They stay loose while the car is sideways.
   const angle = driftAngle(car);
@@ -83,7 +83,7 @@ function updateGear(car, { shiftSpeeds, shiftSeconds }, dt) {
   return car.shiftLeft > 0 ? 0.1 : 1;
 }
 
-function updateSpeed(car, input, engine, nitro, dt) {
+function updateSpeed(car, input, engine, nitro, slope, dt) {
   const before = car.speed;
   const power = updateGear(car, engine, dt);
   const maxSpeed = car.boosting ? nitro.maxSpeed : engine.maxSpeed;
@@ -96,6 +96,9 @@ function updateSpeed(car, input, engine, nitro, dt) {
     if (car.speed > 0) car.speed = Math.max(0, car.speed - engine.braking * input.brake * dt);
     else car.speed = Math.max(-engine.reverseSpeed, car.speed - engine.acceleration * input.brake * dt);
   }
+  // Hills slow the car down or push it. This comes after the throttle, so that the car
+  // can pull away uphill, and before coasting, which is stronger and keeps it standing.
+  car.speed -= slope.pull * Math.sin(car.pitch) * dt;
   if (!input.throttle && !input.brake && !car.boosting) car.speed = approach(car.speed, 0, engine.coasting * dt);
   if (input.handbrake) car.speed = approach(car.speed, 0, engine.handbrakeBraking * dt);
   car.acceleration = dt > 0 ? (car.speed - before) / dt : 0;

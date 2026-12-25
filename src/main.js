@@ -24,6 +24,7 @@ import { createSpeedBlur } from './game/speed-blur.js';
 import { createTrack, keepOnRoad, locate, pointAt } from './game/track.js';
 import { createTutorial } from './game/tutorial.js';
 import { createTyreEffects } from './game/tyre-effects.js';
+import { settle } from './game/footing.js';
 import { createWorld } from './game/world.js';
 import { cleanPlate } from './game/number-plate.js';
 import { STORY_VEHICLE, vehicle } from './game/vehicles.js';
@@ -179,6 +180,7 @@ async function start() {
     Object.assign(weather, createWeather());
     updateWeather(weather, calmestMood(), data.atmosphere, Infinity);
     tyres.clear();
+    settle(car, vehicle.body);
     chase.snap(car);
     model.update(car, idleInput, 0);
   }
@@ -772,6 +774,7 @@ async function start() {
       place = locate(track, car.x, car.z, place);
       car.impact = keepOnRoad(car, track, place, data.driving.wall, vehicle.body, dt);
     }
+    settle(car, vehicle.body, dt);
     tyres.update(car, input, dt);
     model.update(car, input, dt);
     driver.update(car, input, isDriving() && !isInside(), dt);
@@ -835,7 +838,7 @@ async function start() {
       if (!object.visible) hidden.push(object);
       object.visible = true;
     });
-    world.renderReflection(camera, { wet: 1 }, [tyres.groundMarks, model.neon, rain.mesh]);
+    world.renderReflection(camera, { wet: 1 }, [tyres.groundMarks, model.neon, rain.mesh], car);
     renderer.render(world.scene, camera);
     hidden.forEach((object) => (object.visible = false));
     culled.forEach((object) => (object.frustumCulled = true));
@@ -862,7 +865,7 @@ async function start() {
     sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
     world.update(car, undefined, camera, weather, dt);
     rain.update(car, camera, weather.rain, dt, cutscene.rainGap);
-    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh]);
+    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
     renderer.render(world.scene, camera);
   }
 
@@ -926,7 +929,7 @@ async function start() {
     else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
     world.update(car, place, camera, weather, dt);
     rain.update(car, camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
-    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh]);
+    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
     renderer.render(world.scene, camera);
     if (!calm && settings.graphics.speedBlur && mode !== 'title' && mode !== 'garage') speedBlur.update(car, camera, chase.focus, dt);
     if (inside) {

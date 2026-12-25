@@ -80,3 +80,14 @@ test('a frame without any time changes nothing', () => {
   updateCar(car, { throttle: 1, brake: 0, steer: 0, handbrake: false }, tuning, 0);
   for (const [name, value] of Object.entries(car)) if (typeof value === 'number') assert.ok(!Number.isNaN(value), name);
 });
+
+test('hills pull at the car, but it pulls away uphill and stands still by itself', () => {
+  const drive = (slope, input, seconds) => {
+    const car = Object.assign(createCarState(), { pitch: Math.atan(slope) });
+    for (let i = 0; i < seconds * 60; i++) updateCar(car, { ...idle, ...input }, tuning, 1 / 60);
+    return car.speed;
+  };
+  const [up, flat, down] = [0.22, 0, -0.22].map((slope) => drive(slope, { throttle: 1 }, 3));
+  assert.ok(up > 10 && up < flat && flat < down, `${up} ${flat} ${down}`);
+  for (const slope of [0.22, -0.22]) assert.equal(drive(slope, {}, 3), 0);
+});

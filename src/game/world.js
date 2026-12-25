@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
 import { onSettingsChange, settings } from '../settings.js';
+import { standOn } from './footing.js';
 import { createAsphalt, createLot } from './ground.js';
 import { mix } from './math.js';
 import { createReflection } from './reflection.js';
@@ -135,6 +136,7 @@ export function createWorld(renderer) {
     scene,
     // Pass no track for the open lot, and the kit as well for the town.
     setTrack(track, kit) {
+      standOn(track?.terrain);
       if (stage) scene.remove(stage.group);
       if (stage !== town.stage) stage?.dispose();
       if (track?.roads) {
@@ -157,7 +159,7 @@ export function createWorld(renderer) {
       lot.mesh.position.set(snap(car.x, tileSize), 0, snap(car.z, tileSize));
       markers.group.position.set(snap(car.x, spacing), 0, snap(car.z, spacing));
       sky.mesh.position.copy(camera.position);
-      moon.target.position.set(car.x, 0, car.z);
+      moon.target.position.set(car.x, car.y, car.z);
       moon.position.copy(moon.target.position).add(moonOffset);
 
       const level = weather.storm;
@@ -176,7 +178,7 @@ export function createWorld(renderer) {
         const [sin, cos] = [Math.sin(car.heading), Math.cos(car.heading)];
         lampLight.color.set(studio.color);
         lampLight.intensity = studio.strength;
-        lampLight.position.set(car.x + studio.aside * cos + studio.ahead * sin, studio.height, car.z - studio.aside * sin + studio.ahead * cos);
+        lampLight.position.set(car.x + studio.aside * cos + studio.ahead * sin, car.y + studio.height, car.z - studio.aside * sin + studio.ahead * cos);
         return;
       }
       if (!stage) return;
@@ -197,8 +199,8 @@ export function createWorld(renderer) {
     // For the inside of the car, which is a scene of its own.
     lights: { ambient, moon, lamp: lampLight },
     // Dry ground needs no mirror image.
-    renderReflection(camera, weather, hidden) {
-      if (weather.wet > 0) reflection.render(scene, camera, [lot.mesh, ...(stage?.below ?? []), ...hidden]);
+    renderReflection(camera, weather, hidden, car) {
+      if (weather.wet > 0) reflection.render(scene, camera, [lot.mesh, ...(stage?.below ?? []), ...hidden], car);
     },
   };
 }

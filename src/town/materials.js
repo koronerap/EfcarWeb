@@ -26,37 +26,43 @@ float slabs(vec2 at, vec2 size, float shift) {
 }`;
 
 // Adds the lamp light, and lets a material change its own colour in `paint`.
-function lit(material, wetness, { key, vertex = '', assign = '', declare = '', paint = '', uniforms = {}, glow = '' }) {
+function lit(material, wetness, { key, vertex = '', assign = '', declare = '', paint = '', bend = '', uniforms = {}, glow = '' }) {
   material.customProgramCacheKey = () => `town ${key}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, lightUniforms, uniforms, { wet: wetness });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\n${vertex}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nvarying float vAbove;\n${vertex}`)
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         #ifdef USE_INSTANCING
         vTown = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+        vAbove = vTown.y - instanceMatrix[3].y;
         #else
         vTown = (modelMatrix * vec4(position, 1.0)).xyz;
+        vAbove = 0.0;
         #endif
         ${assign}`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nuniform float wet;\n${readLight}\n${noise}\n${declare}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nvarying float vAbove; // Metres above the ground.\nuniform float wet;\n${readLight}\n${noise}\n${declare}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 spot = townSpot(vTown.xz);\n${paint}\ndiffuseColor.rgb *= 1.0 - wet * 0.3;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${bend}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - wet * 0.45;')
       .replace(
         '#include <opaque_fragment>',
         `vec3 facing = inverseTransformDirection(normal, viewMatrix);
         // Lamps hang about seven metres high and shine down.
-        outgoingLight += diffuseColor.rgb * lampsAt(spot) * (0.6 + 0.4 * facing.y) * smoothstep(9.0, 2.5, vTown.y);
+        outgoingLight += diffuseColor.rgb * lampsAt(spot) * (0.6 + 0.4 * facing.y) * smoothstep(9.0, 2.5, vAbove);
         ${glow}
         #include <opaque_fragment>`,
       );
   };
   return material;
 }
+
+// How wild the ground is: 1 beside a canyon road.
+const WILD = { vertex: 'attribute float wild;\nvarying float vWild;', assign: 'vWild = wild;', declare: 'varying float vWild;' };
 
 const standard = (options) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...options });
 
@@ -65,15 +71,19 @@ export function createTownMaterials(wetness, map) {
   return {
     pavement: lit(standard(), wetness, {
       key: 'pavement',
-      declare: 'uniform vec3 slab;',
-      uniforms: { slab: color('slab') },
-      paint: 'diffuseColor.rgb = slab * slabs(vTown.xz, vec2(0.8, 0.8), 0.5);',
+      ...WILD,
+      declare: `uniform vec3 slab, gravel;\n${WILD.declare}`,
+      uniforms: { slab: color('slab'), gravel: color('gravel') },
+      paint: `
+        vec3 loose = gravel * (0.7 + 0.35 * smoothNoise(vTown.xz * 1.1) + 0.35 * smoothNoise(vTown.xz * 9.0));
+        diffuseColor.rgb = mix(slab * slabs(vTown.xz, vec2(0.8, 0.8), 0.5), loose, step(0.5, vWild));`,
     }),
     // Grass, and a paved promenade along the sea.
     land: lit(standard(), wetness, {
       key: 'land',
-      declare: 'uniform vec3 grass, promenade, stone;\nuniform float walk;',
-      uniforms: { grass: color('grass'), promenade: color('promenade'), stone: color('stone'), walk: { value: map.promenade } },
+      ...WILD,
+      declare: `uniform vec3 grass, promenade, stone, rock, gravel;\nuniform float walk;\n${WILD.declare}`,
+      uniforms: { grass: color('grass'), promenade: color('promenade'), stone: color('stone'), rock: { value: new THREE.Color(map.colors.cliff) }, gravel: color('gravel'), walk: { value: map.promenade } },
       paint: `
         float sea = spot.a * ${SHORE_RANGE.toFixed(1)};
         float blur = max(fwidth(sea), 0.02);
@@ -81,7 +91,14 @@ export function createTownMaterials(wetness, map) {
         vec3 paved = promenade * slabs(vTown.xz, vec2(1.2, 0.4), 0.5);
         float rim = 1.0 - smoothstep(0.35, 0.35 + blur, abs(sea - walk));
         paved = mix(paved, stone * 1.15, max(rim, 1.0 - smoothstep(0.9, 0.9 + blur, sea)));
-        diffuseColor.rgb = mix(paved, lawn, smoothstep(walk + 0.35, walk + 0.35 + blur, sea));`,
+        diffuseColor.rgb = mix(paved, lawn, smoothstep(walk + 0.35, walk + 0.35 + blur, sea));
+        // Steep ground is bare rock in layers, with its edges left sharp.
+        vec3 across = normalize(cross(dFdx(vTown), dFdy(vTown)));
+        float cliff = smoothstep(0.86, 0.78, abs(across.y));
+        float layers = 0.5 + 0.5 * sin(vTown.y * 1.9 + smoothNoise(vTown.xz * 0.12) * 7.0);
+        vec3 bare = rock * (0.72 + 0.3 * layers + 0.3 * smoothNoise(vec2(vTown.x + vTown.z, vTown.y * 2.0) * 0.7));
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, mix(diffuseColor.rgb, gravel * 0.75, 0.45), vWild), bare, cliff);`,
+      bend: 'normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), cliff));',
     }),
     shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
     barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),

@@ -1,7 +1,11 @@
-// Renders the scene mirrored at ground level for the wet asphalt to sample.
+// Renders the scene mirrored at the road under the car for the wet asphalt to sample.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
 import { settings } from '../settings.js';
+import { ground } from './footing.js';
+
+const SLOPE_REACH = 8; // Metres around the car that give the slope.
+const BELOW = 0.4; // Metres below the road that still count, since it bends.
 
 export function createReflection(renderer) {
   const target = new THREE.WebGLRenderTarget(1, 1, {
@@ -13,24 +17,39 @@ export function createReflection(renderer) {
   const matrix = new THREE.Matrix4();
   const size = new THREE.Vector2();
   const forward = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const plane = new THREE.Plane();
+  const clip = new THREE.Vector4();
+  const corner = new THREE.Vector4();
 
   return {
     texture: target.texture,
     matrix,
-    // `hidden` lists objects that must not show up in their own reflection.
-    render(scene, camera, hidden) {
+    // `hidden` lists objects that must not show up in their own reflection. The road
+    // counts as flat, with the slope it has around the car.
+    render(scene, camera, hidden, car) {
       renderer.getDrawingBufferSize(size).multiplyScalar(data.atmosphere.reflectionScale * settings.graphics.reflections).floor();
       target.setSize(Math.max(1, size.x), Math.max(1, size.y));
 
       camera.updateMatrixWorld();
       camera.getWorldDirection(forward);
-      mirror.position.set(camera.position.x, -camera.position.y, camera.position.z);
-      mirror.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
-      mirror.up.y *= -1;
-      mirror.lookAt(mirror.position.x + forward.x, mirror.position.y - forward.y, mirror.position.z + forward.z);
+      normal.fromArray(ground.normal(car.x, car.z, SLOPE_REACH));
+      plane.setFromNormalAndCoplanarPoint(normal, mirror.position.set(car.x, car.y, car.z));
+      mirror.position.copy(camera.position).addScaledVector(normal, -2 * plane.distanceToPoint(camera.position));
+      mirror.up.set(0, 1, 0).applyQuaternion(camera.quaternion).reflect(normal);
+      mirror.lookAt(forward.reflect(normal).add(mirror.position));
       mirror.updateMatrixWorld();
       mirror.projectionMatrix.copy(camera.projectionMatrix);
       mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+      // Nothing from below the road, such as the houses further down the hill.
+      plane.constant += BELOW;
+      plane.applyMatrix4(mirror.matrixWorldInverse);
+      const { elements } = mirror.projectionMatrix;
+      clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+      corner.set((Math.sign(clip.x) + elements[8]) / elements[0], (Math.sign(clip.y) + elements[9]) / elements[5], -1, (1 + elements[10]) / elements[14]);
+      clip.multiplyScalar(2 / clip.dot(corner));
+      [elements[2], elements[6], elements[10], elements[14]] = [clip.x, clip.y, clip.z + 1, clip.w];
+      mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
       matrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
       matrix.multiply(mirror.projectionMatrix).multiply(mirror.matrixWorldInverse);
 

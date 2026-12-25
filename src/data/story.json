@@ -1997,6 +1997,7 @@
       }
     }
   },
+  "forecourt": 6,
   "places": {
     "cafe": {
       "models": [

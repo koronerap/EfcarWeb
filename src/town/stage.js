@@ -16,7 +16,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   const materials = createTownMaterials(asphalt.uniforms.wet, map);
   const surfaces = createSurfaces(town, map);
   const sea = createSea(map, town.shore);
-  const kit = createKit(kinds, map, materials.kit);
+  const kit = createKit(kinds, map, materials.kit, town.terrain);
   const events = createEventStage(models, materials.kit);
   const below = [];
   for (const [name, geometry] of Object.entries(surfaces)) {
@@ -78,7 +78,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       const range = Math.sqrt(-Math.log(map.view)) / fogDensity;
       kit.update(car.x, car.z, range);
       events.update(car, range, fogDensity, dt);
-      glow.uniforms.fogDensity.value = fogDensity;
+      glow.uniforms.fogDensity.value = fogDensity * map.lamps.fog;
     },
     dispose() {
       kit.dispose();

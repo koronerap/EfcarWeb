@@ -50,6 +50,8 @@
   "followRate": 8,
   "followDamping": 0.75,
   "travelBias": 0.6,
+  "climbRate": 7,
+  "aboveGround": 0.6,
   "accelerationPull": 0.55,
   "nitroPull": 1.1,
   "pullRate": 5,

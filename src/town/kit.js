@@ -6,6 +6,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { data } from '../data/index.js';
 import { loadFile } from '../models.js';
 
+const LOW = 2.2; // Metres. Lower things lean with the ground.
+const BASE = 7; // Metres a house reaches into the ground.
+const WALL = 0.6; // The base is as wide as the house is below this height.
 const REFRESH = 10; // Metres driven before the list of near things is made again.
 
 // Joins the parts of a model. Their colours move into the corners.
@@ -135,14 +138,63 @@ export async function loadKit() {
   return { kinds, events: Object.fromEntries(Object.entries(events).map(([name, { parts }]) => [name, parts])) };
 }
 
-export function createKit(kinds, map, material) {
+// How a model stands on the ground at its place. Houses take the height of the street
+// in front of their door and get a base for the side where the ground falls away. Low
+// things lean with the ground and the rest stands upright.
+const lean = new THREE.Matrix4();
+function onGround(matrix, box, { height }) {
+  const under = (x, z) => {
+    const at = new THREE.Vector3(x, 0, z).applyMatrix4(matrix);
+    return height(at.x, at.z);
+  };
+  const { x, y, z } = new THREE.Vector3().setFromMatrixPosition(matrix);
+  const result = matrix.clone();
+  if (isHouse(box)) {
+    result.elements[13] = y + under((box.min.x + box.max.x) / 2, box.max.z);
+    return result;
+  }
+  if (box.max.y > LOW) return result.setPosition(x, y + height(x, z), z);
+  const [left, right, back, front] = [Math.min(box.min.x, -0.3), Math.max(box.max.x, 0.3), Math.min(box.min.z, -0.3), Math.max(box.max.z, 0.3)];
+  const [aside, ahead] = [(under(right, 0) - under(left, 0)) / (right - left), (under(0, front) - under(0, back)) / (front - back)];
+  lean.set(1, 0, 0, 0, aside, 1, ahead, 0, 0, 0, 1, 0, 0, 0, 0, 1); // Its upright edges stay upright.
+  result.multiply(lean);
+  return result.setPosition(x, y + under(left, 0) - aside * left, z);
+}
+
+const isHouse = ({ min, max }) => max.y > 3 && max.x - min.x > 4 && max.z - min.z > 4 && min.y > -1;
+
+// The base of a house, a little smaller than its walls, so that no faces meet.
+function baseOf({ min, max }, parts) {
+  const walls = new THREE.Box3();
+  for (const { geometry, matrix } of parts) {
+    const { position } = geometry.attributes;
+    const at = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      at.fromBufferAttribute(position, i);
+      if (matrix) at.applyMatrix4(matrix);
+      if (at.y < WALL) walls.expandByPoint(at);
+    }
+  }
+  if (walls.isEmpty()) walls.set(min, max);
+  const [width, depth] = [walls.max.x - walls.min.x - 0.1, walls.max.z - walls.min.z - 0.1];
+  return new THREE.BoxGeometry(width, BASE, depth).translate((walls.min.x + walls.max.x) / 2, 0.02 - BASE / 2, (walls.min.z + walls.max.z) / 2);
+}
+
+// Without a terrain the places are taken as they are.
+export function createKit(kinds, map, material, terrain) {
   const group = new THREE.Group();
   const facades = map.facades.map((value) => new THREE.Color(value));
   const place = new THREE.Vector3();
   const { story, car } = data;
   const paints = { story: { colors: { ...story.colors, paint: car.colors.paint }, glow: story.glow }, car: { colors: car.colors, glow: { headlight: 0.4, taillight: 0.3 } } };
   const drawn = Object.entries(kinds).map(([name, { places, parts, colors, view = Infinity }]) => {
-    const geometry = bake(parts, paints[colors] ?? map);
+    const box = new THREE.Box3();
+    for (const { geometry, matrix } of parts) {
+      geometry.computeBoundingBox();
+      box.union(matrix ? geometry.boundingBox.clone().applyMatrix4(matrix) : geometry.boundingBox);
+    }
+    const based = terrain && isHouse(box) ? [...parts, { geometry: baseOf(box, parts), name: 'base', color: map.colors.stone }] : parts;
+    const geometry = bake(based, paints[colors] ?? map);
     geometry.computeBoundingSphere();
     const mesh = new THREE.InstancedMesh(geometry, material, places.length);
     mesh.name = name;
@@ -151,7 +203,8 @@ export function createKit(kinds, map, material) {
     const own = new THREE.InstancedBufferAttribute(new Float32Array(places.length * 4), 4);
     geometry.setAttribute('own', own);
     group.add(mesh);
-    const spots = places.map((matrix) => {
+    const spots = places.map((flat) => {
+      const matrix = terrain ? onGround(flat, box, terrain) : flat;
       place.setFromMatrixPosition(matrix);
       const seed = chance(place.x, place.z);
       return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() };

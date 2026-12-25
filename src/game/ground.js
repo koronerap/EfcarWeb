@@ -118,7 +118,7 @@ outgoingLight += diffuseColor.rgb * lampsAt(townSpot(vWorld.xz));
 if (wet > 0.0) {
   vec3 toCamera = cameraPosition - vWorld;
   float away = length(toCamera);
-  float grazing = pow(1.0 - toCamera.y / away, 2.0);
+  float grazing = pow(1.0 - clamp(dot(toCamera, inverseTransformDirection(normal, viewMatrix)) / away, 0.0, 1.0), 2.0);
   vec4 projected = reflectionMatrix * vec4(vWorld, 1.0);
   vec2 at = projected.xy / projected.w;
   float near = 1.0 / (1.0 + away * 0.12);

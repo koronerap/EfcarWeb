@@ -1,0 +1,56 @@
+// The hills of the town: steep enough to feel, even enough to drive.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { ground, settle, standOn } from '../src/game/footing.js';
+import { createTown } from '../src/town/roads.js';
+import { createSurfaces } from '../src/town/surfaces.js';
+
+const map = JSON.parse(await readFile(new URL('../src/data/map.json', import.meta.url), 'utf8'));
+const town = createTown(map);
+const { terrain } = town;
+
+test('every road can be driven and is level from side to side', () => {
+  for (const { name, samples, width } of town.roads) {
+    for (let i = 4; i < samples.length; i++) {
+      const [a, b] = [samples[i - 4], samples[i]];
+      const slope = (terrain.height(b.x, b.z) - terrain.height(a.x, a.z)) / Math.hypot(b.x - a.x, b.z - a.z);
+      assert.ok(Math.abs(slope) < 0.24, `${name} climbs ${(slope * 100).toFixed()}% at ${b.x.toFixed()} ${b.z.toFixed()}`);
+      const [aside, ahead] = [(Math.cos(b.heading) * width) / 2, (-Math.sin(b.heading) * width) / 2];
+      const lean = (terrain.height(b.x + aside, b.z + ahead) - terrain.height(b.x - aside, b.z - ahead)) / width;
+      assert.ok(Math.abs(lean) < 0.13, `${name} leans ${(lean * 100).toFixed()}% at ${b.x.toFixed()} ${b.z.toFixed()}`);
+    }
+  }
+});
+
+test('the coast stays at the sea and the canyon rises far above it', () => {
+  for (const [x, z] of town.shore) assert.ok(terrain.height(x, z) < 0.6, `${x.toFixed()} ${z.toFixed()}`);
+  const heights = town.roads.filter(({ canyon }) => canyon).flatMap(({ samples }) => samples.map(({ x, z }) => terrain.height(x, z)));
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 80);
+});
+
+test('all layers of the ground lie on the terrain, so none cuts through another', () => {
+  const { asphalt, paint, pavement } = createSurfaces(town, map);
+  for (const [layer, above] of [[asphalt, 0], [paint, 0.004], [pavement, 0.12]]) {
+    const { array } = layer.attributes.position;
+    const { array: corners } = layer.index;
+    for (let i = 0; i < corners.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((n) => corners[i + n] * 3);
+      const [x, y, z] = [0, 1, 2].map((axis) => (array[a + axis] + array[b + axis] + array[c + axis]) / 3);
+      const upright = Math.abs((array[b + 2] - array[a + 2]) * (array[c] - array[a]) - (array[b] - array[a]) * (array[c + 2] - array[a + 2])) < 1e-3;
+      if (!upright) assert.ok(Math.abs(y - above - terrain.height(x, z)) < 0.001, `${x} ${z}`);
+    }
+  }
+});
+
+test('the car stands on its wheels on a slope', () => {
+  standOn({ height: (x, z) => 0.1 * z + 0.05 * x, normal: () => [0, 1, 0] });
+  const body = { frontAxle: 1.3, rearAxle: -1.25, frontWheelX: 0.75 };
+  const car = { x: 10, z: 20, heading: 0, pitch: 0, roll: 0 };
+  settle(car, body);
+  assert.ok(Math.abs(car.y - 2.5) < 1e-9 && Math.abs(Math.tan(car.pitch) - 0.1) < 1e-9 && Math.abs(Math.tan(car.roll) - 0.05) < 1e-9);
+  settle(Object.assign(car, { heading: Math.PI }), body);
+  assert.ok(Math.abs(Math.tan(car.pitch) + 0.1) < 1e-9 && Math.abs(Math.tan(car.roll) + 0.05) < 1e-9);
+  standOn();
+  assert.equal(ground.height(5, 5), 0);
+});

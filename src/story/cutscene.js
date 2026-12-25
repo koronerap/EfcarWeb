@@ -1,9 +1,11 @@
 // Plays the story scenes described in story.json inside the game's own world.
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
+import { ground, settle, stand } from '../game/footing.js';
 import { clamp, ease, mix, radians } from '../game/math.js';
 import { pointAt } from '../game/track.js';
 import { t } from '../i18n.js';
+import { vehicle } from '../game/vehicles.js';
 import { createRoute } from '../town/events.js';
 import { createWipers } from '../cabin/wipers.js';
 import { createChart } from './chart.js';
@@ -44,7 +46,11 @@ export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, 
       // The sea and the quay are those of the town around it.
       const landmark = data.map.landmarks[town];
       for (const part of landmark.without) group.getObjectByName(part)?.removeFromParent();
-      group.position.y = Number(landmark.at.split(' ')[1]);
+      const [x, y, z, degrees] = landmark.at.split(' ').map(Number);
+      group.position.y = y;
+      // Its height is that of the ground in front of the door.
+      const ahead = data.story.forecourt;
+      group.userData.stands = { y, door: [x + Math.sin(radians(degrees)) * ahead, z + Math.cos(radians(degrees)) * ahead] };
     }
     if (name === 'cafe') parts.chart = createChart(group.getObjectByName('pages'));
     if (name === 'interior') {
@@ -95,7 +101,7 @@ export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, 
   const carState = { ...car };
 
   // The deck is one step above the pavement, and the road one step below it.
-  const floorAt = (z) => (locations.cafe.visible ? 0.15 * THREE.MathUtils.smoothstep(3.45 - z, 0, 0.5) - locations.cafe.position.y * THREE.MathUtils.smoothstep(z, 4.2, 4.5) : 0);
+  const floorAt = (z) => (locations.cafe.visible ? 0.15 * THREE.MathUtils.smoothstep(3.45 - z, 0, 0.5) - (locations.cafe.userData.stands?.y ?? 0) * THREE.MathUtils.smoothstep(z, 4.2, 4.5) : 0);
 
   function pointFor(name, own) {
     const { points, held } = data.story;
@@ -164,9 +170,9 @@ export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, 
   }
 
   function followCar() {
+    settle(carState, vehicle.body);
     for (const name of FOLLOWS_CAR) {
-      locations[name].position.set(carState.x, 0, carState.z);
-      locations[name].rotation.y = carState.heading;
+      stand(locations[name], carState);
     }
   }
 
@@ -426,7 +432,11 @@ export function createCutscene({ scene, ui, sounds, music, carModel, car, calm, 
       const { state, time, index, shots } = playing;
       const { fadeSeconds } = data.story.camera;
       const inside = playing.location === 'interior';
-      for (const [name, location] of Object.entries(locations)) location.visible = name === playing.location;
+      for (const [name, location] of Object.entries(locations)) {
+        location.visible = name === playing.location;
+        const { stands } = location.userData;
+        if (stands) location.position.y = stands.y + ground.height(...stands.door);
+      }
       showCar(!inside);
 
       placeCar(time, dt);

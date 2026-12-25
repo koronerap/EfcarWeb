@@ -2,6 +2,7 @@
 // shape, and everything beside it follows the outline of that shape. So the
 // crossings need no special parts and nothing can lie on top of anything else.
 import { clamp } from '../game/math.js';
+import { createTerrain } from './terrain.js';
 
 const SAMPLE = 2; // Metres between the samples of a road.
 const FAR = 26; // Distances are only worked out this close to a road.
@@ -47,7 +48,7 @@ export function evenly(line, step) {
   return result;
 }
 
-function createRoad(name, { width, closed, points }) {
+function createRoad(name, { width, closed, points, canyon = false }) {
   const line = smoothLine(points.map(numbers), closed, SAMPLE);
   const length = line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
   const last = line.length - 1;
@@ -56,7 +57,7 @@ function createRoad(name, { width, closed, points }) {
     const after = line[i < last ? i + 1 : closed ? 1 : last];
     return { x, z, heading: Math.atan2(after[0] - before[0], after[1] - before[1]) };
   });
-  return { name, width, closed, samples, length, step: length / last };
+  return { name, width, closed, canyon, samples, length, step: length / last };
 }
 
 // Signed distance to a box with round corners: "x z width depth radius".
@@ -198,13 +199,17 @@ export function createTown(map) {
   const field = createField(roads, Object.values(lots), shape);
   const edge = outline(field, 0, shape.step);
   const [x, z, heading] = numbers(map.spawn);
+  const shore = smoothLine(map.shore.map(numbers), false, 2);
+  const terrain = createTerrain(map.terrain, roads, Object.values(lots), shore);
   return {
+    terrain,
+    height: terrain.height,
     roads,
     lots,
     // The kerb and the back of the pavement.
     edge,
     pavement: outline(field, shape.pavement, shape.step),
-    shore: smoothLine(map.shore.map(numbers), false, 2),
+    shore,
     wallsNear: createWalls(edge),
     spawn: { x, z, heading: (heading * Math.PI) / 180 },
     // Metres to the road shape, negative on it.

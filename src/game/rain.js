@@ -110,8 +110,8 @@ export function createRain() {
       velocity.value.set(rain.wind, -rain.fallSpeed, 0).sub(cameraVelocity);
       uniforms.amount.value = amount;
       uniforms.beamColor.value.set(data.car.colors.headlight).multiplyScalar(rain.headlightGlow);
-      uniforms.beamDirection.value.set(Math.sin(car.heading), 0, Math.cos(car.heading));
-      uniforms.beamPosition.value.set(car.x, 0.62, car.z).addScaledVector(uniforms.beamDirection.value, 2);
+      uniforms.beamDirection.value.set(Math.sin(car.heading), Math.tan(car.pitch), Math.cos(car.heading)).normalize();
+      uniforms.beamPosition.value.set(car.x, car.y + 0.62, car.z).addScaledVector(uniforms.beamDirection.value, 2);
     },
   };
 }
