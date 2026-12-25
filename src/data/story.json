@@ -3424,6 +3424,2602 @@
           }
         }
       }
+    },
+    "fourth": {
+      "drive": {
+        "route": "ring 900 1700"
+      },
+      "shots": {
+        "ring": {
+          "seconds": 3.0,
+          "location": "interior",
+          "camera": {
+            "from": [
+              -0.13,
+              1.3,
+              -0.22
+            ],
+            "to": [
+              -0.09,
+              1.26,
+              -0.06
+            ],
+            "lookFrom": [
+              0.03,
+              1.09,
+              0.7
+            ],
+            "lookTo": [
+              0.02,
+              1.1,
+              0.7
+            ],
+            "fov": 42,
+            "fovTo": 38
+          },
+          "mood": 0.1,
+          "engine": 1,
+          "speed": 13,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.35
+          },
+          "phone": "phoneSeat",
+          "phoneHand": "right",
+          "flowers": "",
+          "cue": {
+            "name": "ring",
+            "after": 0.3
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "neutral",
+              "look": "road",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "where": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              -0.02,
+              1.15,
+              0.2
+            ],
+            "to": [
+              -0.02,
+              1.15,
+              0.24
+            ],
+            "lookFrom": [
+              0.02,
+              1.1,
+              0.65
+            ],
+            "lookTo": [
+              0.02,
+              1.1,
+              0.65
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "answered": true,
+          "line": {
+            "who": "ferdi",
+            "text": "storyWhere",
+            "after": 0.5,
+            "phone": true
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "neutral",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "queue": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              -0.18,
+              1.32,
+              0.72
+            ],
+            "to": [
+              -0.14,
+              1.31,
+              0.66
+            ],
+            "lookFrom": [
+              0.4,
+              1.22,
+              -0.1
+            ],
+            "lookTo": [
+              0.4,
+              1.24,
+              -0.1
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyQueue",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "neutral",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "none": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              -0.1,
+              1.31,
+              0.62
+            ],
+            "to": [
+              -0.03,
+              1.3,
+              0.52
+            ],
+            "lookFrom": [
+              0.41,
+              1.25,
+              -0.12
+            ],
+            "lookTo": [
+              0.41,
+              1.27,
+              -0.14
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyNoQueue",
+            "after": 0.5,
+            "phone": true
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.425,
+                -0.22,
+                0
+              ],
+              "to": [
+                0.425,
+                -0.22
+              ],
+              "lift": -0.31,
+              "pose": "sit",
+              "expression": "happy",
+              "look": "phone",
+              "leftHand": "wheelLeft",
+              "rightHand": "wheelRight"
+            }
+          }
+        },
+        "go": {
+          "seconds": 2.8,
+          "location": "road",
+          "camera": {
+            "from": [
+              -1.9,
+              0.8,
+              -4.4
+            ],
+            "to": [
+              -1.0,
+              1.1,
+              -8.5
+            ],
+            "lookFrom": [
+              0,
+              0.6,
+              1.5
+            ],
+            "lookTo": [
+              0,
+              0.6,
+              3
+            ],
+            "fov": 40,
+            "fovTo": 36
+          },
+          "speed": 22,
+          "music": {
+            "radio": 0.2,
+            "slow": 0,
+            "volume": 0.95
+          }
+        }
+      }
+    },
+    "fourthShop": {
+      "goal": "kebabShop",
+      "shots": {
+        "arrive": {
+          "seconds": 4.4,
+          "location": "shop",
+          "camera": {
+            "from": [
+              -6.2,
+              2.0,
+              12.6
+            ],
+            "to": [
+              -5.6,
+              1.95,
+              12.0
+            ],
+            "lookFrom": [
+              1.9,
+              1.5,
+              4.2
+            ],
+            "lookTo": [
+              1.7,
+              1.5,
+              4.2
+            ],
+            "fov": 46,
+            "fovTo": 44
+          },
+          "mood": 0.1,
+          "engine": 1,
+          "speed": 0,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {
+            "durum": "tolga left",
+            "donerKnife": "counter"
+          },
+          "car": {
+            "from": -13,
+            "to": 0,
+            "seconds": 3.6
+          },
+          "headlights": 1,
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                178
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "tolga",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -95
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "angry",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                0.58,
+                1.9,
+                0
+              ],
+              "to": [
+                0.58,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "hold",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueUncle": {
+              "at": [
+                2.13,
+                3.98,
+                -88
+              ],
+              "to": [
+                2.13,
+                3.98
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "sad",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWoman": {
+              "at": [
+                2.97,
+                3.92,
+                -96
+              ],
+              "to": [
+                2.97,
+                3.92
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "angry",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoy": {
+              "at": [
+                3.83,
+                4.02,
+                -84
+              ],
+              "to": [
+                3.83,
+                4.02
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWomanB": {
+              "at": [
+                4.7,
+                3.95,
+                -92
+              ],
+              "to": [
+                4.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoyB": {
+              "at": [
+                5.55,
+                4.05,
+                -86
+              ],
+              "to": [
+                5.55,
+                4.05
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "watch": {
+          "seconds": 3.2,
+          "engine": 0,
+          "headlights": 0,
+          "camera": {
+            "from": [
+              -0.45,
+              1.62,
+              5.9
+            ],
+            "to": [
+              -0.15,
+              1.6,
+              5.7
+            ],
+            "lookFrom": [
+              1.3,
+              1.42,
+              3.8
+            ],
+            "lookTo": [
+              1.4,
+              1.42,
+              3.8
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "actors": {
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -80
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "watch",
+              "expression": "angry",
+              "look": "angryMan left",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "come": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              1.55,
+              1.62,
+              6.3
+            ],
+            "to": [
+              1.35,
+              1.6,
+              6.1
+            ],
+            "lookFrom": [
+              0.0,
+              1.4,
+              3.7
+            ],
+            "lookTo": [
+              -0.2,
+              1.4,
+              3.7
+            ],
+            "fov": 38,
+            "fovTo": 37
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyComeFirst",
+            "after": 0.4
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                -40
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "wave",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -2.9,
+                4.7,
+                110
+              ],
+              "to": [
+                -0.75,
+                3.97
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -95
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "rule": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              -0.2,
+              1.66,
+              4.95
+            ],
+            "to": [
+              -0.05,
+              1.65,
+              4.85
+            ],
+            "lookFrom": [
+              1.27,
+              1.6,
+              3.95
+            ],
+            "lookTo": [
+              1.27,
+              1.6,
+              3.95
+            ],
+            "fov": 32,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "angryMan",
+            "text": "storyThereIsQueue",
+            "after": 0.5
+          },
+          "actors": {
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -60
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "angry",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                20
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -0.7,
+                3.95,
+                85
+              ],
+              "to": [
+                -0.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "two": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              1.55,
+              1.68,
+              4.75
+            ],
+            "to": [
+              1.5,
+              1.67,
+              4.7
+            ],
+            "lookFrom": [
+              0.2,
+              1.55,
+              3.6
+            ],
+            "lookTo": [
+              0.15,
+              1.55,
+              3.6
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyWeAreTwo",
+            "after": 0.4
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                45
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "smug",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -0.7,
+                3.95,
+                60
+              ],
+              "to": [
+                -0.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hand": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              0.85,
+              1.86,
+              5.0
+            ],
+            "to": [
+              0.8,
+              1.84,
+              4.85
+            ],
+            "lookFrom": [
+              0.4,
+              1.5,
+              2.7
+            ],
+            "lookTo": [
+              0.42,
+              1.5,
+              2.8
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                0.58,
+                1.98,
+                0
+              ],
+              "to": [
+                0.58,
+                1.98
+              ],
+              "lift": 0.22,
+              "pose": "leanHold",
+              "expression": "happy",
+              "look": "ferdi",
+              "leftHand": "handOver",
+              "rightHand": ""
+            },
+            "ferdi": {
+              "at": [
+                0.1,
+                3.55,
+                140
+              ],
+              "to": [
+                0.1,
+                3.55
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "happy",
+              "look": "durum",
+              "leftHand": "takes",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -1.1,
+                3.9,
+                85
+              ],
+              "to": [
+                -1.1,
+                3.9
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "durum",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "eyes": {
+          "seconds": 2.6,
+          "props": {
+            "durum": "ferdi left",
+            "donerKnife": "counter"
+          },
+          "camera": {
+            "from": [
+              1.95,
+              1.72,
+              1.75
+            ],
+            "to": [
+              1.9,
+              1.7,
+              1.9
+            ],
+            "lookFrom": [
+              1.2,
+              1.62,
+              3.9
+            ],
+            "lookTo": [
+              1.2,
+              1.62,
+              3.9
+            ],
+            "fov": 34,
+            "fovTo": 30
+          },
+          "easeIn": true,
+          "actors": {
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -150
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "angry",
+              "look": "donerKnife",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                165
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "sauces",
+              "leftHand": "wrapHeld",
+              "rightHand": ""
+            }
+          }
+        },
+        "knife": {
+          "seconds": 1.8,
+          "camera": {
+            "from": [
+              1.0,
+              1.75,
+              3.6
+            ],
+            "to": [
+              1.05,
+              1.7,
+              3.5
+            ],
+            "lookFrom": [
+              1.36,
+              1.36,
+              2.93
+            ],
+            "lookTo": [
+              1.36,
+              1.36,
+              2.93
+            ],
+            "fov": 34,
+            "fovTo": 30
+          }
+        },
+        "brother": {
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              0.5,
+              1.68,
+              5.1
+            ],
+            "to": [
+              0.4,
+              1.68,
+              5.0
+            ],
+            "lookFrom": [
+              -0.7,
+              1.6,
+              3.95
+            ],
+            "lookTo": [
+              -0.7,
+              1.61,
+              3.95
+            ],
+            "fov": 32,
+            "fovTo": 29
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyBrother",
+            "after": 0.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.7,
+                3.95,
+                70
+              ],
+              "to": [
+                -0.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "donerKnife",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "sauce": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              -0.5,
+              1.72,
+              5.6
+            ],
+            "to": [
+              -0.4,
+              1.7,
+              5.45
+            ],
+            "lookFrom": [
+              0.85,
+              1.42,
+              3.6
+            ],
+            "lookTo": [
+              0.85,
+              1.42,
+              3.6
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storySauce",
+            "after": 0.4
+          },
+          "props": {
+            "durum": "ferdi left",
+            "donerKnife": "angryMan right"
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                172
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "puzzled",
+              "look": "sauces",
+              "leftHand": "wrapHeld",
+              "rightHand": "sauces"
+            },
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -95
+              ],
+              "to": [
+                1.27,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "grip",
+              "expression": "angry",
+              "look": "donerKnife",
+              "leftHand": "",
+              "rightHand": "raised"
+            },
+            "tolga": {
+              "at": [
+                -1.9,
+                1.75,
+                20
+              ],
+              "to": [
+                -1.9,
+                1.75
+              ],
+              "lift": 0.22,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "stab": {
+          "seconds": 1.5,
+          "camera": {
+            "from": [
+              0.9,
+              1.5,
+              6.6
+            ],
+            "to": [
+              0.88,
+              1.48,
+              6.35
+            ],
+            "lookFrom": [
+              0.62,
+              1.25,
+              3.7
+            ],
+            "lookTo": [
+              0.62,
+              1.25,
+              3.7
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "cue": {
+            "name": "tick",
+            "after": 0.62
+          },
+          "actors": {
+            "angryMan": {
+              "at": [
+                1.27,
+                3.95,
+                -95
+              ],
+              "to": [
+                1.17,
+                3.87
+              ],
+              "lift": 0,
+              "pose": "grip",
+              "expression": "angry",
+              "look": "belly",
+              "leftHand": "",
+              "rightHand": "stabIn"
+            },
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                125
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "sauces",
+              "leftHand": "wrapHeld",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -0.7,
+                3.95,
+                80
+              ],
+              "to": [
+                -0.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "donerKnife",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                0.1,
+                1.9,
+                20
+              ],
+              "to": [
+                0.1,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "freeze": {
+          "seconds": 1.6,
+          "camera": {
+            "from": [
+              0.88,
+              1.48,
+              6.35
+            ],
+            "to": [
+              0.86,
+              1.46,
+              6.1
+            ],
+            "lookFrom": [
+              0.62,
+              1.25,
+              3.7
+            ],
+            "lookTo": [
+              0.62,
+              1.25,
+              3.7
+            ],
+            "fov": 34,
+            "fovTo": 33
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 2,
+            "volume": 0
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                125
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "stabbed",
+              "expression": "shocked",
+              "look": "camera",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "angryMan": {
+              "at": [
+                1.17,
+                3.87,
+                -95
+              ],
+              "to": [
+                1.17,
+                3.87
+              ],
+              "lift": 0,
+              "pose": "grip",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": "stabIn"
+            },
+            "tolga": {
+              "at": [
+                0.58,
+                1.9,
+                0
+              ],
+              "to": [
+                0.58,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueUncle": {
+              "at": [
+                2.13,
+                3.98,
+                -88
+              ],
+              "to": [
+                2.13,
+                3.98
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWoman": {
+              "at": [
+                2.97,
+                3.92,
+                -96
+              ],
+              "to": [
+                2.97,
+                3.92
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoy": {
+              "at": [
+                3.83,
+                4.02,
+                -84
+              ],
+              "to": [
+                3.83,
+                4.02
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWomanB": {
+              "at": [
+                4.7,
+                3.95,
+                -92
+              ],
+              "to": [
+                4.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoyB": {
+              "at": [
+                5.55,
+                4.05,
+                -86
+              ],
+              "to": [
+                5.55,
+                4.05
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "everybody": {
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              1.45,
+              1.65,
+              5.5
+            ],
+            "to": [
+              1.75,
+              1.65,
+              5.6
+            ],
+            "lookFrom": [
+              3.45,
+              1.45,
+              4.0
+            ],
+            "lookTo": [
+              3.65,
+              1.45,
+              4.0
+            ],
+            "fov": 40,
+            "fovTo": 40
+          }
+        },
+        "belly": {
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              1.1,
+              1.55,
+              5.8
+            ],
+            "to": [
+              1.05,
+              1.54,
+              5.65
+            ],
+            "lookFrom": [
+              0.43,
+              1.36,
+              3.6
+            ],
+            "lookTo": [
+              0.43,
+              1.38,
+              3.6
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "props": {
+            "durum": "ferdi left",
+            "donerKnife": ""
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                25
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "shocked",
+              "look": "belly",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "angryMan": {
+              "at": [
+                1.52,
+                3.85,
+                -80
+              ],
+              "to": [
+                1.52,
+                3.85
+              ],
+              "lift": 0,
+              "pose": "grip",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "intact": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              1.05,
+              1.54,
+              5.65
+            ],
+            "to": [
+              1.0,
+              1.54,
+              5.5
+            ],
+            "lookFrom": [
+              0.43,
+              1.38,
+              3.6
+            ],
+            "lookTo": [
+              0.43,
+              1.44,
+              3.6
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                25
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "happy",
+              "look": "durum",
+              "leftHand": "wrapShown",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            }
+          }
+        },
+        "bite": {
+          "seconds": 1.9,
+          "camera": {
+            "from": [
+              1.0,
+              1.54,
+              5.5
+            ],
+            "to": [
+              0.98,
+              1.54,
+              5.4
+            ],
+            "lookFrom": [
+              0.43,
+              1.44,
+              3.6
+            ],
+            "lookTo": [
+              0.43,
+              1.46,
+              3.6
+            ],
+            "fov": 32,
+            "fovTo": 31
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                25
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "camera",
+              "leftHand": "mouth",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            }
+          }
+        },
+        "stabbed": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              0.5,
+              1.68,
+              5.1
+            ],
+            "to": [
+              0.4,
+              1.68,
+              5.0
+            ],
+            "lookFrom": [
+              -0.68,
+              1.56,
+              3.95
+            ],
+            "lookTo": [
+              -0.68,
+              1.57,
+              3.95
+            ],
+            "fov": 35,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyStabbed",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.7,
+                3.95,
+                60
+              ],
+              "to": [
+                -0.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "shrug",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "scratch": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              -0.4,
+              1.66,
+              5.0
+            ],
+            "to": [
+              -0.3,
+              1.65,
+              4.9
+            ],
+            "lookFrom": [
+              0.45,
+              1.56,
+              3.6
+            ],
+            "lookTo": [
+              0.45,
+              1.58,
+              3.6
+            ],
+            "fov": 35,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyScratch",
+            "after": 0.7
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.4,
+                3.62,
+                -10
+              ],
+              "to": [
+                0.4,
+                3.62
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            }
+          }
+        },
+        "back": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              2.05,
+              1.78,
+              1.7
+            ],
+            "to": [
+              2.0,
+              1.76,
+              1.8
+            ],
+            "lookFrom": [
+              1.3,
+              1.45,
+              3.4
+            ],
+            "lookTo": [
+              1.3,
+              1.47,
+              3.4
+            ],
+            "fov": 42,
+            "fovTo": 40
+          },
+          "props": {
+            "durum": "ferdi left",
+            "donerKnife": "counter"
+          },
+          "cue": {
+            "name": "page",
+            "after": 0.2
+          },
+          "actors": {
+            "angryMan": {
+              "at": [
+                1.35,
+                3.6,
+                -175
+              ],
+              "to": [
+                1.35,
+                3.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "donerKnife",
+              "leftHand": "",
+              "rightHand": "donerKnife"
+            }
+          }
+        },
+        "turn": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              0.62,
+              1.74,
+              2.15
+            ],
+            "to": [
+              0.62,
+              1.73,
+              2.22
+            ],
+            "lookFrom": [
+              0.74,
+              1.6,
+              3.6
+            ],
+            "lookTo": [
+              0.74,
+              1.6,
+              3.6
+            ],
+            "fov": 40,
+            "fovTo": 38
+          },
+          "line": {
+            "who": "angryMan",
+            "text": "storyMyTurn",
+            "after": 0.8
+          },
+          "actors": {
+            "angryMan": {
+              "at": [
+                0.72,
+                3.55,
+                -172
+              ],
+              "to": [
+                0.72,
+                3.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "tolga",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                1.75,
+                1.9,
+                -60
+              ],
+              "to": [
+                1.75,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "ferdi": {
+              "at": [
+                -1.4,
+                4.6,
+                -60
+              ],
+              "to": [
+                -1.4,
+                4.6
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -2.0,
+                4.3,
+                -60
+              ],
+              "to": [
+                -2.0,
+                4.3
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "ahead": {
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              0.35,
+              1.78,
+              4.35
+            ],
+            "to": [
+              0.38,
+              1.76,
+              4.25
+            ],
+            "lookFrom": [
+              0.58,
+              1.62,
+              1.9
+            ],
+            "lookTo": [
+              0.58,
+              1.62,
+              1.9
+            ],
+            "fov": 32,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "tolga",
+            "text": "storyGoAhead",
+            "after": 0.5
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                0.58,
+                1.9,
+                0
+              ],
+              "to": [
+                0.58,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "present",
+              "expression": "happy",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                1.05,
+                3.6,
+                -170
+              ],
+              "to": [
+                1.05,
+                3.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "tolga",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "ayran": {
+          "seconds": 4.2,
+          "camera": {
+            "from": [
+              -4.6,
+              1.55,
+              7.4
+            ],
+            "to": [
+              -5.0,
+              1.55,
+              7.6
+            ],
+            "lookFrom": [
+              -1.6,
+              1.25,
+              4.6
+            ],
+            "lookTo": [
+              -2.6,
+              1.25,
+              5.0
+            ],
+            "fov": 38,
+            "fovTo": 38
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyAyran",
+            "after": 1.2
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.5
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                -1.0,
+                4.75,
+                -65
+              ],
+              "to": [
+                -3.0,
+                5.65
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "sad",
+              "look": "shopBack",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -0.75,
+                5.35,
+                -65
+              ],
+              "to": [
+                -2.75,
+                6.25
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "shocked",
+              "look": "ahead",
+              "leftHand": "",
+              "rightHand": "support"
+            },
+            "angryMan": {
+              "at": [
+                0.75,
+                3.6,
+                -178
+              ],
+              "to": [
+                0.75,
+                3.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "tolga",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "tolga": {
+              "at": [
+                0.58,
+                1.9,
+                0
+              ],
+              "to": [
+                0.58,
+                1.9
+              ],
+              "lift": 0.22,
+              "pose": "stand",
+              "expression": "happy",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueUncle": {
+              "at": [
+                2.13,
+                3.98,
+                -88
+              ],
+              "to": [
+                2.13,
+                3.98
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "sad",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWoman": {
+              "at": [
+                2.97,
+                3.92,
+                -96
+              ],
+              "to": [
+                2.97,
+                3.92
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "angry",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoy": {
+              "at": [
+                3.83,
+                4.02,
+                -84
+              ],
+              "to": [
+                3.83,
+                4.02
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueWomanB": {
+              "at": [
+                4.7,
+                3.95,
+                -92
+              ],
+              "to": [
+                4.7,
+                3.95
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "queueBoyB": {
+              "at": [
+                5.55,
+                4.05,
+                -86
+              ],
+              "to": [
+                5.55,
+                4.05
+              ],
+              "lift": 0,
+              "pose": "handsOnHips",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
+    },
+    "fourthEnd": {
+      "light": "waitingRoom",
+      "shots": {
+        "arrive": {
+          "seconds": 3.8,
+          "location": "hospital",
+          "mood": 0.2,
+          "engine": 0,
+          "speed": 0,
+          "wipers": false,
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "camera": {
+            "from": [
+              -1.35,
+              1.75,
+              -5.9
+            ],
+            "to": [
+              -1.25,
+              1.72,
+              -5.8
+            ],
+            "lookFrom": [
+              0.2,
+              1.35,
+              -2.6
+            ],
+            "lookTo": [
+              0.2,
+              1.35,
+              -3.0
+            ],
+            "fov": 46,
+            "fovTo": 44
+          },
+          "stretcher": {
+            "from": [
+              0,
+              -9.2
+            ],
+            "to": [
+              0,
+              -9.2
+            ],
+            "heading": 0
+          },
+          "doors": [
+            2,
+            3
+          ],
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.0
+          },
+          "props": {
+            "durum": "ferdi left",
+            "donerKnife": ""
+          },
+          "cue": {
+            "name": "doors",
+            "after": 0.1
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.0,
+                -0.2,
+                180
+              ],
+              "to": [
+                0.0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "wrapHeld",
+              "rightHand": "pairRight",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -0.62,
+                -0.2,
+                180
+              ],
+              "to": [
+                -0.62,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "tolgaPorter",
+              "leftHand": "pairLeft",
+              "rightHand": ""
+            },
+            "tolgaPorter": {
+              "at": [
+                0.05,
+                -4.75,
+                0
+              ],
+              "to": [
+                0.05,
+                -4.75
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "number": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              -0.62,
+              1.72,
+              -2.85
+            ],
+            "to": [
+              -0.55,
+              1.7,
+              -2.95
+            ],
+            "lookFrom": [
+              0.05,
+              1.6,
+              -4.75
+            ],
+            "lookTo": [
+              0.05,
+              1.6,
+              -4.75
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "tolgaPorter",
+            "text": "storyNumber",
+            "after": 0.6
+          },
+          "actors": {
+            "tolgaPorter": {
+              "at": [
+                0.05,
+                -4.75,
+                0
+              ],
+              "to": [
+                0.05,
+                -4.75
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "happy",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "ferdi": {
+              "at": [
+                0.0,
+                -3.3,
+                180
+              ],
+              "to": [
+                0.0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -0.75,
+                -3.0,
+                180
+              ],
+              "to": [
+                -0.75,
+                -3.0
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hear": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              -0.35,
+              1.64,
+              -4.7
+            ],
+            "to": [
+              -0.3,
+              1.64,
+              -4.6
+            ],
+            "lookFrom": [
+              0.05,
+              1.56,
+              -3.3
+            ],
+            "lookTo": [
+              0.05,
+              1.56,
+              -3.3
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.0,
+                -3.3,
+                180
+              ],
+              "to": [
+                0.0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "puzzled",
+              "look": "tolgaPorter",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -0.95,
+                -3.0,
+                170
+              ],
+              "to": [
+                -0.95,
+                -3.0
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                0.1,
+                -1.75,
+                180
+              ],
+              "to": [
+                0.1,
+                -1.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "floor",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "bandage"
+              ]
+            }
+          }
+        },
+        "turn": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              -0.95,
+              1.66,
+              -3.5
+            ],
+            "to": [
+              -0.85,
+              1.62,
+              -3.3
+            ],
+            "lookFrom": [
+              0.05,
+              1.45,
+              -1.9
+            ],
+            "lookTo": [
+              0.06,
+              1.4,
+              -1.8
+            ],
+            "fov": 40,
+            "fovTo": 35
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.0,
+                -3.3,
+                -15
+              ],
+              "to": [
+                0.0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "angryMan",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                0.95,
+                -3.1,
+                -10
+              ],
+              "to": [
+                0.95,
+                -3.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                0.1,
+                -1.75,
+                180
+              ],
+              "to": [
+                0.1,
+                -1.75
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "shocked",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": "bandaged",
+              "wears": [
+                "bandage"
+              ]
+            }
+          }
+        },
+        "after": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              0.5,
+              1.68,
+              -1.75
+            ],
+            "to": [
+              0.45,
+              1.67,
+              -1.85
+            ],
+            "lookFrom": [
+              -0.02,
+              1.56,
+              -3.3
+            ],
+            "lookTo": [
+              -0.02,
+              1.56,
+              -3.3
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "ferdi",
+            "text": "storyAfterYou",
+            "after": 0.7
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                0.0,
+                -3.3,
+                0
+              ],
+              "to": [
+                0.0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "happy",
+              "look": "angryMan",
+              "leftHand": "wrapHeld",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            }
+          }
+        },
+        "pass": {
+          "seconds": 4.2,
+          "camera": {
+            "from": [
+              -1.35,
+              1.75,
+              -5.6
+            ],
+            "to": [
+              -1.3,
+              1.7,
+              -5.4
+            ],
+            "lookFrom": [
+              0.15,
+              1.35,
+              -2.9
+            ],
+            "lookTo": [
+              0.15,
+              1.38,
+              -3.1
+            ],
+            "fov": 44,
+            "fovTo": 42
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.5
+          },
+          "actors": {
+            "ferdi": {
+              "at": [
+                -0.55,
+                -3.15,
+                150
+              ],
+              "to": [
+                -0.55,
+                -3.15
+              ],
+              "lift": 0,
+              "pose": "holdBoth",
+              "expression": "neutral",
+              "look": "angryMan",
+              "leftHand": "mouth",
+              "rightHand": "",
+              "wears": [
+                "tear"
+              ]
+            },
+            "efe": {
+              "at": [
+                -1.05,
+                -2.55,
+                150
+              ],
+              "to": [
+                -1.05,
+                -2.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "ferdi",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "angryMan": {
+              "at": [
+                0.45,
+                -1.7,
+                180
+              ],
+              "to": [
+                0.45,
+                -3.7
+              ],
+              "lift": 0,
+              "pose": "hold",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": "bandaged",
+              "wears": [
+                "bandage"
+              ]
+            },
+            "tolgaPorter": {
+              "at": [
+                0.05,
+                -4.75,
+                0
+              ],
+              "to": [
+                0.05,
+                -4.75
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "happy",
+              "look": "angryMan",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
     }
   },
   "forecourt": 6,
@@ -3468,6 +6064,11 @@
     },
     "crossing": {
       "models": []
+    },
+    "shop": {
+      "models": [],
+      "spot": "-278.85 390.33 -10.5",
+      "pavement": 0.12
     }
   },
   "camera": {
@@ -3538,6 +6139,65 @@
         6,
         1.3,
         6.2
+      ]
+    },
+    "shop": {
+      "counter": [
+        1.5,
+        1.431,
+        2.94
+      ],
+      "sauces": [
+        0.38,
+        1.5,
+        2.95
+      ],
+      "overCounter": [
+        1.25,
+        1.52,
+        3.4
+      ],
+      "handOver": [
+        0.6,
+        1.58,
+        2.62
+      ],
+      "takes": [
+        0.62,
+        1.5,
+        3.05
+      ],
+      "raised": [
+        1.13,
+        1.38,
+        3.72
+      ],
+      "stabIn": [
+        0.79,
+        1.12,
+        3.76
+      ],
+      "belly": [
+        0.6,
+        0.9,
+        4.1
+      ],
+      "shopBack": [
+        0.5,
+        1.6,
+        2.2
+      ],
+      "ahead": [
+        -7,
+        1.3,
+        8
+      ]
+    },
+    "hospital": {
+      "floor": [
+        0.1,
+        0.4,
+        -2.9
       ]
     }
   },
@@ -3633,8 +6293,62 @@
           0,
           0
         ]
+      },
+      "durum": {
+        "shift": [
+          0,
+          0,
+          0.025
+        ],
+        "turn": [
+          6,
+          0,
+          0
+        ]
+      },
+      "donerKnife": {
+        "shift": [
+          0,
+          0,
+          0
+        ],
+        "turn": [
+          0,
+          0,
+          0
+        ],
+        "lies": [
+          0,
+          -84,
+          90
+        ]
       }
-    }
+    },
+    "mouth": [
+      0.03,
+      -0.125,
+      0.15
+    ],
+    "wrapHeld": [
+      0.13,
+      1.1,
+      0.31
+    ],
+    "wrapShown": [
+      0.08,
+      1.3,
+      0.31
+    ],
+    "bandaged": [
+      -0.1,
+      1.22,
+      0.3
+    ],
+    "support": [
+      -0.42,
+      1.2,
+      -0.02
+    ]
   },
   "interior": {
     "scale": 1.18
@@ -3873,6 +6587,84 @@
           3.2
         ]
       }
+    },
+    "shop": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 38,
+        "position": [
+          -3.2,
+          4.4,
+          8.4
+        ],
+        "target": [
+          0.4,
+          1.1,
+          3.7
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 22,
+        "position": [
+          6.5,
+          4.0,
+          8.0
+        ],
+        "target": [
+          1.0,
+          1.2,
+          3.8
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 2.0,
+        "position": [
+          0.2,
+          2.7,
+          2.0
+        ]
+      }
+    },
+    "waitingRoom": {
+      "key": {
+        "color": "#eef4ff",
+        "strength": 20,
+        "position": [
+          -0.9,
+          2.6,
+          -6.3
+        ],
+        "target": [
+          0,
+          1.2,
+          -2.6
+        ]
+      },
+      "rim": {
+        "color": "#e4ecff",
+        "strength": 20,
+        "position": [
+          0.9,
+          2.6,
+          1.0
+        ],
+        "target": [
+          0,
+          1.2,
+          -3.4
+        ]
+      },
+      "fill": {
+        "color": "#e6f0ea",
+        "strength": 5,
+        "position": [
+          -0.3,
+          2.4,
+          -3.4
+        ]
+      }
     }
   },
   "colors": {
@@ -3922,6 +6714,11 @@
     "facade": "#c7c3b8",
     "facadeDark": "#6c7278",
     "windowLit": "#ffdf9e",
+    "wrapPaper": "#e9e2d0",
+    "wrapBread": "#d9b078",
+    "wrapMeat": "#7d4526",
+    "wrapSalad": "#7fa83f",
+    "wrapTomato": "#d0432e",
     "cardboard": "#b98d5e",
     "tape": "#e6d5a6",
     "label": "#f1ece2",

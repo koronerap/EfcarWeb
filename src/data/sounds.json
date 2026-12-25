@@ -52,9 +52,17 @@
       "pitch": 96,
       "formants": 0.92
     },
+    "ferdi": {
+      "pitch": 92,
+      "formants": 0.97
+    },
     "nazim": {
       "pitch": 104,
       "formants": 0.86
+    },
+    "angryMan": {
+      "pitch": 132,
+      "formants": 0.94
     }
   },
   "sea": {
@@ -72,6 +80,7 @@
     "beep": 0.1,
     "doors": 0.7,
     "message": 0.3,
-    "horn": 0.16
+    "horn": 0.16,
+    "tick": 0.55
   }
 }

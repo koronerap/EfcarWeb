@@ -332,10 +332,50 @@ def file(m):
     flat(parts, "file", 35)
 
 
+def durum(m):
+    """A wrap with one bite taken out of it. The hand holds it at the origin."""
+    a = circle(20)
+    ring = lambda y, r, bump=0.0: np.stack([np.cos(a) * r, np.full(20, y) + bump, np.sin(a) * r], 1)
+    # The paper ends in a torn edge and is twisted together at the bottom.
+    torn = 0.006 * np.sin(a * 5) + 0.003 * np.sin(a * 9 + 1)
+    paper = tube([ring(-0.105, 0.007), ring(-0.092, 0.006), ring(-0.078, 0.018), ring(-0.04, 0.0245), ring(0.02, 0.0285), ring(0.052, 0.0298, torn), ring(0.05, 0.0268, torn), ring(0.02, 0.0262)], m["wrapPaper"])
+    bitten = -0.016 * np.exp(-((np.cos(a) - 0.6) ** 2 + (np.sin(a) - 0.6) ** 2) / 0.5)
+    bread = tube([ring(-0.02, 0.024), ring(0.05, 0.0262), ring(0.1, 0.0272, bitten), ring(0.104, 0.0255, bitten), ring(0.098, 0.0222, bitten), ring(0.09, 0.02, bitten)], m["wrapBread"])
+    parts = [shade(paper, 40), shade(bread, 60)]
+    rng = np.random.default_rng(5)
+    for k in range(17):
+        t, r = k * 2.4, 0.0042 * np.sqrt(k)
+        at = np.array([np.cos(t) * r, 0.098 - 0.55 * max(0, np.cos(t) * r + np.sin(t) * r) + rng.uniform(0, 0.005), np.sin(t) * r])
+        parts.append(shade(ball(at, rng.uniform(0.005, 0.0075, 3), m[("wrapMeat", "wrapMeat", "wrapSalad", "wrapTomato")[k % 4]], 8, 6), 60))
+    for y in (-0.03, 0.0):
+        band = [ring(y + d, np.interp(y + d, [-0.04, 0.02, 0.052], [0.0245, 0.0285, 0.0298]) + o) for d, o in ((-0.004, 0.0003), (-0.004, 0.0012), (0.004, 0.0012), (0.004, 0.0003))]
+        parts.append(shade(tube(band, m["ribbon"]), 40))
+    flat(parts, "durum", 40)
+
+
+def doner_knife(m):
+    """The long knife of the kebab man. The hand holds it at the origin, the tip is at +z."""
+    blade_x = 0.0011
+    outline = [(0.055, 0.012), (0.2, 0.013), (0.33, 0.011), (0.375, 0.002), (0.385, -0.006), (0.34, -0.0145), (0.2, -0.017), (0.055, -0.017)]
+    rows = []
+    for z in np.linspace(0.055, 0.384, 28):
+        top = np.interp(z, [p[0] for p in outline[:5]], [p[1] for p in outline[:5]])
+        low = np.interp(z, [p[0] for p in outline[:3:-1]], [p[1] for p in outline[:3:-1]])
+        # The back is thick, the edge sharp.
+        rows.append(np.array([[-blade_x, top, z], [blade_x, top, z], [blade_x, (top + low) / 2, z], [0.0002, low, z], [-0.0002, low, z], [-blade_x, (top + low) / 2, z]]))
+    parts = [shade(tube(rows, m["steel"]), 25)]
+    grip = [[-0.062, 0.0085, 0.013], [-0.058, 0.0115, 0.017], [-0.03, 0.0105, 0.0145], [0.01, 0.0112, 0.0155], [0.045, 0.0105, 0.015], [0.052, 0.0085, 0.012]]
+    parts.append(move(loft(grip, m["wood"], 16, 2.6), lambda p: np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1)))
+    parts.append(box([0, -0.0015, 0.054], [0.019, 0.033, 0.006], m["metal"], 0.002))
+    for z in (-0.035, 0.0, 0.032):
+        parts.append(move(loft([[-0.0118, 0.0032, 0.0032], [0.0118, 0.0032, 0.0032]], m["metal"], 10), lambda p, z=z: np.stack([p[:, 1], p[:, 0], p[:, 2] + z], 1)))
+    flat(parts, "donerKnife", 35)
+
+
 INTERIOR_EXTRAS = {"wiperLeft": lambda m: wiper(m, "wiperLeft", -0.02), "wiperRight": lambda m: wiper(m, "wiperRight", -0.6), "phoneHolder": phone_holder}
 EXTRAS = {"interior": INTERIOR_EXTRAS}
 
-SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, **PLACES}
+SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, "durum": durum, "donerKnife": doner_knife, **PLACES}
 
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1 :]

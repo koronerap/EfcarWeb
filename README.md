@@ -53,6 +53,8 @@ The shapes live in `art/*.blend`. Edit them in Blender, save, then update the ga
 
 Keep the object, bone, material and shape key names, because the game finds the parts by name. `build_character.py` only makes the first version of a new character and refuses to replace an existing file.
 
+A tear in a shirt or a bandage is an extra, an object of its own made by `extras.py`. `build_character.py -- ferdi --add` adds the extras a file lacks and leaves the rest alone. `extras` in `src/data/characters.json` names them, and they stay hidden until a shot lists them in `wears`. With `model` a character uses the model of another one in its own colours.
+
 ## Car
 
 The car is `art/car.blend`, exported like the characters. Every object is called `<slot>_<variant>`, for example `hood_stock` and `hood_vented`. To add a part, model it in place on the car, give it the name of its slot and a new variant, then export. It appears in the lists on the Car tab of the F2 panel by itself. `parts` in `src/data/car.json` holds the parts the car wears.
@@ -102,6 +104,8 @@ The driver chooses between the `views` of `src/data/camera.json`, the Camera tab
 
 Every vehicle has a cockpit of its own for the driver's view, `art/cockpit_<vehicle>.blend`. Pillars, roof and windows follow the body of the vehicle. The place of the eyes, the kind of dials and the colours are in `src/data/interiors.json`, the Interiors tab. What all cockpits share is in `src/data/cockpit.json`, the Cockpit tab: how far the wheel turns, how long a shift takes, the light and the rain on the glass. The hands are `art/hands.blend`. The code in `src/cabin` closes their fingers around whatever they hold.
 
+Somebody can ride along on the seat beside the driver. `src/data/passengers.json`, the Passengers tab, says what they hold, where they sit in each vehicle, how far they sway, and what they say when the car slides near the wall, far from it or into it. `drivenWithin` and `leftWithin` keep a line to the first or last metres of an event, and `during` lists texts for one event only. An event gets a passenger with `"passenger": "ferdi"` in `events.json`, and `wears` lists the extras to be seen on them. The Passengers tab can also put one into any drive.
+
 The cockpits were built once by `scripts/blender/build_cockpits.py` and are changed by hand from then on. Save, then export only this file:
 
 `blender --background --python scripts/blender/export_models.py -- cockpit_coupe`
@@ -118,7 +122,7 @@ The game reads the name of the mesh, not of the object. A light in `map.json` be
 
 `build_coast.py` made the first version from the models in `town_kit.py` and refuses to replace the file without `--replace`. `-- --models bench lamp` makes only these models anew and keeps the placement.
 
-The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. The buildings of the centre are in `centre.blend` itself and were made by `centre_kit.py`. Those of the other regions are grey boxes for now, and places of the story are orange there. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`. In the canyon it also sets the guard rails, bend signs and boulders by the shape of the terrain, so build `hill` again after changing the heights there.
+The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. The buildings of the centre are in `centre.blend` itself and were made by `centre_kit.py`, and those of the old town came from `old_kit.py` in the same way. The buildings of the industry and the hill are grey boxes for now, and places of the story are orange there. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`. In the canyon it also sets the guard rails, bend signs and boulders by the shape of the terrain, so build `hill` again after changing the heights there.
 
 Stop lines and zebra crossings follow from the roads (`src/town/crossings.js`). A `trafficLight` or `trafficMast` belongs to the stop line beside it and takes turns with the others at its junction. How long each colour lasts is in `src/data/signals.json`, the Signals tab. `npm test` finds lights without a stop line, and streets of the centre without a light.
 
@@ -131,7 +135,7 @@ The cafe and the hospital are models of the story and are placed by `landmarks` 
 `src/data/events.json`, the Events tab of the F2 panel, holds the events and what they pay. An event has
 
 - a `type`: `points` until the finish, the longest `chain` in seconds, or seconds beside the wall (`nearWall`, counted from the step `timedFrom` in `scoring.json`),
-- a `route` such as `ring 425 1272`: the road in `map.json`, the metre it starts at and the metre it ends at. A smaller second number runs the other way,
+- a `route` such as `ring 425 1272`: the road in `map.json`, the metre it starts at and the metre it ends at. A smaller second number runs the other way. After a comma the route goes on along another road from where the last one ended, as in `stairStreet 20 336, wallStreet 399 79`, and `corner` in `road` says how many metres are rounded on each side of the turn,
 - three `goals` and the `money` for each. Goals reached before pay `repeatShare` of it.
 
 The name comes from the locale files (`eventSeafront` for `seafront`). On a closed road the numbers may lead around it several times, as in `plaza 200 -453`. Barriers close every side street, bay and lot along the route by themselves. `npm test` lets a self-driving car take every event, looks for gaps in the barriers and for things standing where the finish gate goes.
@@ -155,7 +159,7 @@ A saved game drives the car from `src/data/car.json` until the player enters a s
 - the drift event named in `event`, or
 - the arrival at a place in `goals`, named in `goal`. The scene then begins with a call that the player answers while driving. Until the arrival it rains by `mood` and the `messages` come in one by one. There is no time limit. `ending` is the last scene, `gift` the money it brings and `after` the messages that follow it.
 
-A chapter may also have a `meeting`, a scene shown at its goal, followed by its `event`. One star there leads to the `ending`. Until the meeting that event is not in the town. A goal with `stopSpeed` waits until the car stands still, and its traffic light stays red for a car within `redWithin` metres. `pace` gives the messages of one chapter their own times. `part` says when the parcel flies off the bonnet.
+A chapter may also have a `meeting`, a scene shown at its goal, followed by its `event`. One star there leads to the `ending`. Until the meeting that event is not in the town. Without an `event` the ending follows the meeting at once. `caller` is the locale name of whoever calls and writes, Efe's father if it is left out. `exit` names the goal where the car stands after the chapter. A goal with `stopSpeed` waits until the car stands still, and its traffic light stays red for a car within `redWithin` metres. `pace` gives the messages of one chapter their own times. A chapter with `part` has a parcel on the bonnet in its event, and the `part` of the whole file says when it flies off.
 
 `call` and `messages` hold the times. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
 
@@ -169,4 +173,4 @@ The drive behind the main menu and its camera shots are in `src/data/showcase.js
 
 Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. A scene with a `goal` plays where that goal of `missions.json` is: x is to the left of the waiting car and z ahead of it. `signal` sets its traffic light, `headlights` dims the car for people in front of it, and `props` says who holds what. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
 
-`places` lists the models of every place a shot can use as its `location`. The place `road` follows the player's own car along the `drive` of the scene, a route like those of the drift events. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.
+`places` lists the models of every place a shot can use as its `location`. The place `road` follows the player's own car along the `drive` of the scene, a route like those of the drift events. A place with a `spot` is a corner of the town itself, given as x, z and the direction it faces. `light` in a scene picks another light than that of its place. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.

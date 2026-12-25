@@ -8,6 +8,7 @@ import { addRim } from '../picture/rim.js';
 
 const EYE_HEIGHT = 0.17; // Metres above the head joint.
 const SMOOTH = { eyeWhite: 0.3, eyes: 0.3, pupil: 0.2, lips: 0.55, glasses: 0.35, hair: 0.6, skin: 0.72 }; // Roughness, 0.85 for the rest.
+const PALM = new THREE.Vector3(0, 0.062, 0); // In the hand.
 const euler = new THREE.Euler();
 const turned = (x, y, z, order) => new THREE.Quaternion().setFromEuler(euler.set(x, y, z, order));
 
@@ -35,7 +36,8 @@ function createJoint(bone, model) {
 }
 
 export async function createCharacter(name) {
-  const { model, paint } = await loadModel(name);
+  // Several people can share a model and differ in their colours.
+  const { model, paint } = await loadModel(data.characters.cast[name].model ?? name);
   const root = new THREE.Group();
   root.add(model);
   root.updateMatrixWorld(true);
@@ -60,6 +62,11 @@ export async function createCharacter(name) {
   onDataChange('characters', applyData);
 
   const node = (part) => model.getObjectByName(part);
+  // Shows only the named of the `extras` that this character can put on.
+  const wear = (worn = []) => {
+    for (const extra of data.characters.cast[name].extras ?? []) node(extra).visible = worn.includes(extra);
+  };
+  wear();
   const joint = (part) => createJoint(node(part), model);
   const [spine, chest, neck, head] = ['spine', 'chest', 'neck', 'head'].map(joint);
   const limb = (side, letter, upper, lower, end) => {
@@ -92,12 +99,21 @@ export async function createCharacter(name) {
       return [first, second];
     }
 
+    // The hand of the resting model: its palm, with the thumb forward and the fingers down.
+    const palm = node(`hand${letter}`).getWorldQuaternion(new THREE.Quaternion()).premultiply(model.getWorldQuaternion(new THREE.Quaternion()).invert()).invert().multiply(spread);
+
     let goal;
     let hold = 0; // 0 follows the pose, 1 reaches for the goal.
     return {
       which: side > 0 ? 'left' : 'right',
       side,
       hand: node(`hand${letter}`),
+      // `shift` in metres and `turn` in degrees: across the palm, up the arm, toward the thumb.
+      hold(object, [across, up, thumb], [x, y, z]) {
+        object.position.set(-side * across, up, thumb).applyQuaternion(palm).add(PALM);
+        object.quaternion.copy(palm).multiply(turned(radians(x), side * radians(y), side * radians(z)));
+        this.hand.add(object);
+      },
       elbow: middle.bone,
       reachFor(point) {
         if (point) goal = (goal ?? new THREE.Vector3()).copy(point);
@@ -135,6 +151,7 @@ export async function createCharacter(name) {
   const angles = structuredClone(poses.stand);
   const gaze = { pitch: 0, turn: 0 };
   const headTurn = { pitch: 0, turn: 0 };
+  const leaning = { ahead: 0, side: 0 };
   let target;
   let talking = false;
   let tapping = false;
@@ -193,6 +210,7 @@ export async function createCharacter(name) {
 
   return {
     root,
+    wear,
     // From the feet of the standing character.
     eyeHeight: (head.start.y / root.scale.x + EYE_HEIGHT) * root.scale.x,
     hideHead: () => (head.bone.visible = false),
@@ -209,6 +227,13 @@ export async function createCharacter(name) {
     },
     // Hands reach for a point in the world, or follow the pose without one.
     reach: (side, point) => arms[side === 'left' ? 0 : 1].reachFor(point),
+    // Keeps a thing in the hand, as `props` of characters.json says.
+    hold(side, object) {
+      const { shift, turn } = data.characters.props[object.name];
+      arms[side === 'left' ? 0 : 1].hold(object, shift, turn);
+    },
+    // Degrees the back bends on top of the pose. The head stays upright.
+    lean: (ahead, side) => Object.assign(leaning, { ahead, side }),
     hand: (side) => arms[side === 'left' ? 0 : 1].hand,
     headPosition: (into) => head.bone.getWorldPosition(into).add(new THREE.Vector3(0, EYE_HEIGHT, 0)),
     // A point beside the head, in the character's own coordinates.
@@ -259,18 +284,19 @@ export async function createCharacter(name) {
 
       // Half of every bend happens lower, so the back and the neck curve.
       const breath = Math.sin((time / motion.breathSeconds) * Math.PI * 2) * radians(motion.breathing);
-      const [lean, turn, tilt] = angles.spine.map((angle) => radians(angle) / 2);
+      const [bent, turn, aside] = angles.spine;
+      const [lean, twist, tilt] = [bent + leaning.ahead, turn, aside + leaning.side].map((angle) => radians(angle) / 2);
       stride = ease(stride, walking > 0.05 ? 1 : 0, 8, dt);
       step += (walking / motion.strideMetres) * Math.PI * dt;
       const swing = Math.sin(step) * stride;
       model.position.y = -Math.abs(Math.sin(step)) * 0.022 * stride;
-      const lowerBack = turned(lean, turn + swing * 0.05, tilt);
-      const upperBack = turned(lean - breath, turn - swing * 0.1, tilt);
+      const lowerBack = turned(lean, twist + swing * 0.05, tilt);
+      const upperBack = turned(lean - breath, twist - swing * 0.1, tilt);
       spine.turn(lowerBack);
       chest.turn(upperBack);
       const carried = lowerBack.multiply(upperBack);
       chest.bone.updateWorldMatrix(true, true);
-      const [nod, side, slant] = angles.head.map(radians);
+      const [nod, side, slant] = [angles.head[0] - leaning.ahead / 2, angles.head[1], angles.head[2] - leaning.side / 2].map(radians);
       const chatter = talking ? Math.sin(time * 5.3) * 0.035 : 0;
       const pitch = (nod + headTurn.pitch + chatter + breath) / 2;
       const yaw = (side + headTurn.turn) / 2;

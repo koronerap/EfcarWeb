@@ -32,25 +32,61 @@ function spotOn({ samples, step, length, closed }, along) {
   return { x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share };
 }
 
+// One street after the other as a single line. `corner` metres before and after the
+// place where two of them meet are left out and rounded.
+function joinRoads(parts, { before, after, corner }) {
+  const points = [];
+  parts.forEach(({ road, from, to, way }, i) => {
+    const last = i === parts.length - 1;
+    const first = from + way * (i ? corner : -before);
+    const count = Math.ceil((way * (to - first) + (last ? after : -corner)) / LOOK);
+    const line = Array.from({ length: count + 1 }, (_, k) => spotOn(road, first + way * k * LOOK));
+    if (i) {
+      const [a, b] = [points.at(-1), line[0]];
+      const middle = spotOn(parts[i - 1].road, parts[i - 1].to);
+      const steps = Math.ceil((corner * 2) / LOOK);
+      for (let k = 1; k < steps; k++) {
+        const share = k / steps;
+        const mix = (axis) => a[axis] * (1 - share) ** 2 + middle[axis] * 2 * share * (1 - share) + b[axis] * share ** 2;
+        points.push({ x: mix('x'), z: mix('z') });
+      }
+    }
+    points.push(...line);
+  });
+  let length = 0;
+  const along = points.map(({ x, z }, i) => (length += i ? Math.hypot(x - points[i - 1].x, z - points[i - 1].z) : 0));
+  const at = (distance) => {
+    const index = Math.max(0, Math.min(points.length - 2, along.findLastIndex((place) => place <= distance)));
+    const share = (distance - along[index]) / (along[index + 1] - along[index]);
+    const [a, b] = [points[index], points[index + 1]];
+    return { x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share };
+  };
+  return { distance: length - before - after, at: (distance) => at(distance + before) };
+}
+
 // The road of an event as a track. "ring 120 700" starts 120 metres along the
-// ring and ends at 700. A smaller second number runs the other way.
+// ring and ends at 700. A smaller second number runs the other way. After a comma
+// the route goes on along another road, which begins where the last one ended.
 // `before` metres lie behind the start and `after` metres past the finish. On a closed
 // road the numbers may lead around it several times.
-export function createRoute(town, { route }, { before, after }) {
-  const [name, from, to] = route.trim().split(/\s+/).map((part, i) => (i ? Number(part) : part));
-  const road = town.roads.find((item) => item.name === name);
-  const distance = Math.abs(to - from);
-  if (!road || !(distance > 0)) throw new Error(`Unknown route "${route}"`);
-  const way = Math.sign(to - from);
+export function createRoute(town, { route }, { before, after, corner }) {
+  const parts = route.split(',').map((part) => {
+    const [name, from, to] = part.trim().split(/\s+/).map((word, i) => (i ? Number(word) : word));
+    const road = town.roads.find((item) => item.name === name);
+    if (!road || !(Math.abs(to - from) > 0)) throw new Error(`Unknown route "${part}"`);
+    return { road, from, to, way: Math.sign(to - from) };
+  });
+  const [{ road, from, to, way }] = parts;
+  const { distance, at } = parts.length > 1 ? joinRoads(parts, { before, after, corner }) : { distance: Math.abs(to - from), at: (along) => spotOn(road, from + way * along) };
   const count = Math.floor((before + distance + after) / STEP) + 1;
-  const spots = Array.from({ length: count + 2 }, (_, i) => spotOn(road, from + way * ((i - 1) * STEP - before)));
+  const spots = Array.from({ length: count + 2 }, (_, i) => at((i - 1) * STEP - before));
   const samples = spots.slice(1, -1).map(({ x, z }, i) => ({ x, z, heading: Math.atan2(spots[i + 2].x - spots[i].x, spots[i + 2].z - spots[i].z) }));
   samples.forEach((sample, i) => {
     const [a, b] = [samples[Math.max(0, i - SMOOTH)], samples[Math.min(count - 1, i + SMOOTH)]];
     const turn = b.heading - a.heading;
     sample.curvature = Math.atan2(Math.sin(turn), Math.cos(turn)) / ((Math.min(count - 1, i + SMOOTH) - Math.max(0, i - SMOOTH)) * STEP);
   });
-  return { samples, width: road.width, length: (count - 1) * STEP, start: before, finish: before + distance, lap: road.closed && distance >= road.length ? road.length : 0 };
+  return { samples, width: Math.min(...parts.map((part) => part.road.width)), length: (count - 1) * STEP, start: before, finish: before + distance, lap: parts.length === 1 && road.closed && distance >= road.length ? road.length : 0 };
 }
 
 // Lines of barriers: across both ends and along every side street, bay and lot

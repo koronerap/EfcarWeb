@@ -9,6 +9,14 @@ import { createCharacter } from './character.js';
 const WHEEL_TURN = 1.1; // Radians the hands go with the steering wheel, down on the side of the corner.
 const TURN_RATE = 9;
 
+// Under a low roof people slide down in the seat: by how much, for eyes that high.
+export function underRoof(model, [x, y, z], eyeHeight) {
+  const { headRoom } = data.cockpit.driver;
+  // An open car has nothing above them.
+  const roofs = [-0.1, 0, 0.1].map((off) => model.roofOver(x, z + off)).filter(Number.isFinite);
+  return roofs.length ? Math.max(0, y + eyeHeight + headRoom - Math.min(...roofs)) : 0;
+}
+
 export function createDriver(model, cabin) {
   const holder = new THREE.Group(); // Leans with the car.
   const point = new THREE.Vector3();
@@ -40,10 +48,7 @@ export function createDriver(model, cabin) {
       if (!place) {
         holder.scale.setScalar(1);
         const { at, left, right } = cabin.seat(character.eyeHeight);
-        // Under a low roof he slides down in the seat.
-        const { headRoom } = data.cockpit.driver;
-        const tall = at[1] + character.eyeHeight + headRoom - Math.min(...[-0.1, 0, 0.1].map((off) => model.roofOver(at[0], at[2] + off)));
-        holder.position.set(at[0], at[1] - Math.max(0, tall), at[2]);
+        holder.position.set(at[0], at[1] - underRoof(model, at, character.eyeHeight), at[2]);
         character.reach('left', model.body.localToWorld(left));
         character.reach('right', model.body.localToWorld(right));
         return character.update(dt);

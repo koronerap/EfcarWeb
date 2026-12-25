@@ -49,7 +49,8 @@ import { createSettingsScreen } from './settings-screen.js';
 import { createCutscene } from './story/cutscene.js';
 import { createDriver } from './story/driver.js';
 import { createLoosePart } from './story/loose-part.js';
-import { chapterOfScene, createMission, hiddenEvents, plan } from './story/mission.js';
+import { chapterOfScene, conversation, createMission, hiddenEvents, plan } from './story/mission.js';
+import { createPassenger } from './story/passenger.js';
 import { createSaves, nextChapter } from './story/saves.js';
 import { chainPay, closeRoads, createRoute, eventPay, goalsReached, measures, nearestSpot } from './town/events.js';
 import { createGuide } from './town/guide.js';
@@ -101,11 +102,12 @@ async function start() {
   const weather = createWeather();
   const lightning = createLightning();
   const dark = { flash: 0 };
-  const preview = { mood: null }; // The developer panel can hold the weather here.
+  const preview = { mood: null, passenger: '' }; // The developer panel can hold the weather here, and offer somebody a lift.
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
   const cabin = createCabin({ renderer, picture, model, world, getPaint });
   const driver = createDriver(model, cabin);
+  const passenger = createPassenger({ model, cabin, sounds, ui });
   const loosePart = createLoosePart(world.scene, model);
   const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, car, calm, getTown: () => getTown(), getPaint });
   const showcase = createShowcaseCamera({ calm });
@@ -275,7 +277,7 @@ async function start() {
     }
     const { ringing } = mission.phone;
     music.setRadio(ringing ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
-    phone.update({ ringing, read: save.read }, dt);
+    phone.update({ ringing, ...(ringing ? { caller: mission.caller, read: [] } : conversation(save.read, data.missions)) }, dt);
     if (!mission.goal) return;
     const spot = goalPlace();
     const { near, stopSpeed, redWithin } = data.missions.goals[mission.goal];
@@ -347,18 +349,20 @@ async function start() {
 
   // The car reached the goal: the end of the chapter, or a meeting before its event.
   function reachGoal() {
-    const { meeting, event: next } = data.missions.chapters[mission.chapter];
-    if (!meeting) return endChapter(mission.chapter);
+    const { chapter } = mission;
+    const { meeting, event: next } = data.missions.chapters[chapter];
+    if (!meeting) return endChapter(chapter);
     film(meeting, () => {
       saves.markSeen(slot, meeting);
-      play(next);
+      if (next) play(next);
+      else endChapter(chapter);
     }, { card: false });
   }
 
   // The last scene of the chapter, and what it brought.
   function endChapter(name) {
-    const { ending, goal, gift = 0 } = data.missions.chapters[name];
-    const spot = goalPlace('exit', goal);
+    const { ending, goal, exit = goal, gift = 0 } = data.missions.chapters[name];
+    const spot = goalPlace('exit', exit);
     film(ending, () => {
       saves.markSeen(slot, ending);
       saves.earn(slot, gift);
@@ -431,17 +435,21 @@ async function start() {
     else showStarts();
     setEvent(name);
     world.holdSignal();
-    loosePart.show(Boolean(event && data.missions.chapters[chapterOf(name)]?.meeting));
+    loosePart.show(Boolean(event && data.missions.chapters[chapterOf(name)]?.part));
     reset(event ? pointAt(event.route, event.route.start) : spot);
     sounds.start();
     openDrive(isNew);
   }
 
+  // Who rides along in this event.
+  const guest = () => preview.passenger || event?.tuning.passenger;
+
   // The cockpit of another vehicle arrives and is drawn once behind the loading screen.
   let drawnCockpit;
   async function openDrive(isNew) {
-    await cabin.load().catch(console.error);
-    if (isNew || (cabin.ready && drawnCockpit !== vehicle.name)) warmUp();
+    const { name: before } = passenger;
+    await Promise.all([cabin.load(), passenger.invite(guest(), event?.tuning.wears)].map((arriving) => arriving.catch(console.error)));
+    if (isNew || (cabin.ready && drawnCockpit !== vehicle.name) || passenger.name !== before) warmUp();
     loading.reveal();
   }
 
@@ -513,9 +521,11 @@ async function start() {
     goTo(undefined, { x, z, heading: (degrees * Math.PI) / 180 });
   }
 
+  let between = false; // A scene may follow right after another.
+
   // Shows a story scene and continues with `next`, still in the dark.
   async function film(name, next, options = {}) {
-    if (mode === 'film') return;
+    if (mode === 'film' && !between) return;
     setMode('film');
     sounds.start();
     const { card = true } = options;
@@ -541,7 +551,9 @@ async function start() {
       world.holdSignal();
       world.setTrack(track, townKit);
       music.setRadio();
+      between = true;
       next();
+      between = false;
     };
     try {
       await Promise.all([cutscene.load(name), prepareTown()]);
@@ -863,6 +875,9 @@ async function start() {
     if (mode === 'drive') {
       updateMission(dt / pace);
       updateGuide(dt / pace);
+      if (guest() !== passenger.name) passenger.invite(guest(), event?.tuning.wears).catch(console.error);
+      const way = event && { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along };
+      passenger.listen({ hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, ...way }, dt / pace);
     }
     sounds.update({ car, input, weather, dt, pace, scraping: place?.gap === 0 });
   }
@@ -903,6 +918,7 @@ async function start() {
     const culled = []; // Parts behind the camera are drawn as well.
     if (withCockpit) cabin.update(car, idleInput, weather, 0);
     driver.update(car, idleInput, true, 0); // Now the cockpit is seen from outside.
+    passenger.update(car, { shown: true }, 0);
     for (const scene of withCockpit ? [world.scene, cabin.scene] : [world.scene]) {
       scene.traverse((object) => {
         if (object.frustumCulled) culled.push(object);
@@ -918,6 +934,7 @@ async function start() {
       inside: withCockpit
         ? (road) => {
             cabin.update(car, idleInput, weather, 0);
+            passenger.update(car, { inside: true }, 0);
             cabin.render(camera, road);
           }
         : undefined,
@@ -939,6 +956,7 @@ async function start() {
     const { camera, car, input } = cutscene;
     const listening = !document.hidden;
     model.update(car, input, dt);
+    passenger.leave();
     driver.update(car, input, cutscene.driverSeen, dt);
     updateWeather(weather, cutscene.weather.mood, data.atmosphere, dt);
     music.setDrift(listening ? cutscene.music.slow : 0);
@@ -1010,7 +1028,7 @@ async function start() {
       photos.work();
     } else {
       chase.use(wantedView(), car);
-      chase.update(car, dt);
+      chase.update(car, dt, mode === 'drive' ? passenger.glance : 0);
     }
     const inside = isInside() && !fixedView;
     model.cutAway(inside);
@@ -1032,7 +1050,9 @@ async function start() {
     rain.update(camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
     model.wet(weather, dt);
     drawAround(camera, weather, car);
+    if (!isDriving()) passenger.leave();
     if (inside) cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
+    if (isDriving()) passenger.update(car, { inside, shown: true }, mode === 'pause' ? 0 : dt);
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),
       blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, chase.focus, dt) : undefined,
@@ -1076,6 +1096,7 @@ async function start() {
       vehicle,
       model,
       cabin,
+      passenger,
       state: () => ({ mode, slot, level, track, place, run, tutorial, event, starts, nearby, mission }),
       play,
       film: (name) => film(name, showTitle),

@@ -16,7 +16,13 @@ for (const name of Object.keys(map.regions)) {
   regions[name] = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
 }
 const town = createTown(map);
-const models = Object.values(regions).flatMap(({ nodes, meshes }) => nodes.filter((node) => node.mesh !== undefined).map(({ mesh, translation: [x, y, z] = [0, 0, 0] }) => ({ name: meshes[mesh].name, x, y, z })));
+const models = Object.values(regions).flatMap(({ nodes, meshes }) => nodes.filter((node) => node.mesh !== undefined).map(({ mesh, translation: [x, y, z] = [0, 0, 0], rotation: [, turn, , turnW] = [0, 0, 0, 1] }) => ({ name: meshes[mesh].name, x, y, z, heading: 2 * Math.atan2(turn, turnW) })));
+
+// Washing hangs across the street, so only its two posts stand somewhere.
+const { meshes, accessors } = regions.oldTown;
+const washing = meshes.find(({ name }) => name === 'washingLine');
+const post = Math.max(...washing.primitives.map(({ attributes }) => accessors[attributes.POSITION].max[0]));
+const feet = ({ name, x, z, heading }) => (name === 'washingLine' ? [-post, post].map((side) => ({ name, x: x + Math.cos(heading) * side, z: z - Math.sin(heading) * side })) : [{ name, x, z }]);
 
 // The corners of the kerb by place, since the town has thousands.
 const CELL = 8;
@@ -123,7 +129,7 @@ test('outside of events a wall does not turn the car', () => {
 // The placement is edited by hand in Blender.
 test('nothing stands on the road', () => {
   assert.ok(models.length > 1000);
-  for (const { name, x, z } of models) {
+  for (const { name, x, z } of models.flatMap(feet)) {
     if (town.distance(x, z) > 4) continue; // Metres to the kerb, or a little less near a corner.
     let onRoad = false;
     let gap = Infinity;

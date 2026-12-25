@@ -14,15 +14,17 @@ test('every shot refers to things that exist', () => {
     for (const [shotName, shot] of Object.entries(shots)) {
       const where = `${name}.${shotName}`;
       location = shot.location ?? location;
-      // `ear` and the handles are parts of a character and of the stretcher.
+      // `ear`, `mouth` and the handles are parts of a character and of the stretcher.
       const places = { ...characters.cast, ...story.points[location], ...story.held.props, flowers: 1, phone: 1, page: 1, camera: 1, handleLeft: 1, handleRight: 1 };
+      const known = (point) => places[point] || (characters.cast[point.split(' ')[0]] && ['left', 'right'].includes(point.split(' ')[1]));
       assert.ok(story.places[location] && (shot.location !== 'hospital' || shot.stretcher), where);
       assert.ok(shot.seconds > 0 && shot.camera, where);
       for (const [who, actor] of Object.entries(shot.actors ?? {})) {
         assert.ok(characters.cast[who], `${where} ${who}`);
         assert.ok(characters.poses[actor.pose], `${where} ${actor.pose}`);
         assert.ok(characters.expressions[actor.expression], `${where} ${actor.expression}`);
-        assert.ok(!actor.look || places[actor.look], `${where} looks at ${actor.look}`);
+        assert.ok(!actor.look || known(actor.look), `${where} looks at ${actor.look}`);
+        for (const extra of actor.wears ?? []) assert.ok(characters.cast[who].extras?.includes(extra), `${where} ${who} wears ${extra}`);
         for (const hand of [actor.leftHand, actor.rightHand]) assert.ok(!hand || places[hand] || story.held[hand], `${where} reaches for ${hand}`);
       }
       if (shot.line) {
@@ -35,7 +37,7 @@ test('every shot refers to things that exist', () => {
       }
       for (const [prop, place] of Object.entries(shot.props ?? {})) {
         const [who, side] = place.split(' ');
-        assert.ok(story.held.props[prop] && (['', 'bonnet'].includes(place) || (characters.cast[who] && ['left', 'right'].includes(side))), `${where} ${prop} at ${place}`);
+        assert.ok(story.held.props[prop] && (['', 'bonnet'].includes(place) || (story.points[location]?.[place] && story.held.props[prop].lies) || (characters.cast[who] && ['left', 'right'].includes(side))), `${where} ${prop} at ${place}`);
       }
       if (shot.cue) assert.ok(shot.cue.name in sounds.cues, `${where} ${shot.cue.name}`);
     }

@@ -2,18 +2,28 @@
 // phone rings until somebody answers it, or messages arrive one after another.
 export const chapterOfScene = (chapters, scene) => Object.keys(chapters).find((name) => [chapters[name].scene, chapters[name].meeting, chapters[name].ending].includes(scene));
 
+// Who calls and writes in a chapter, by the text of the name.
+export const callerIn = (chapter) => chapter?.caller ?? 'callerDad';
+
+// Whoever wrote last, with everything this person has written so far.
+export function conversation(read, { chapters }) {
+  const writer = (text) => callerIn(Object.values(chapters).find(({ messages = [], after = [] }) => [...messages, ...after].includes(text)));
+  const caller = writer(read.at(-1));
+  return { caller, read: read.filter((text) => writer(text) === caller) };
+}
+
 // What the running chapter still wants from a saved game: `call` while the phone
 // has to be answered, `goal` once there is a place to drive to, `event` when a drift
 // event comes next, `ending` when only the last scene is left, and the messages that
 // were not read yet. A chapter with a `meeting` shows that scene at its goal and goes
-// on with its event, which needs one star.
+// on with its event, which needs one star. Without an event its last scene follows.
 export function plan(save, { chapters }) {
   const names = Object.keys(chapters);
   const next = names.find((name) => !save.done.includes(name));
   const chapter = chapters[next];
   const answered = Boolean(chapter?.goal && save.seen.includes(chapter.scene));
   const met = Boolean(answered && chapter.meeting && save.seen.includes(chapter.meeting));
-  const won = met && save.events?.[chapter.event]?.reached > 0;
+  const won = met && (!chapter.event || save.events?.[chapter.event]?.reached > 0);
   const onTheWay = answered && !met;
   const texts = [...names.filter((name) => save.done.includes(name)).flatMap((name) => chapters[name].after ?? []), ...(onTheWay ? chapter.messages : [])];
   return {
@@ -22,6 +32,7 @@ export function plan(save, { chapters }) {
     goal: onTheWay ? chapter.goal : undefined,
     event: chapter?.goal && (!met || won) ? undefined : chapter?.event,
     ending: won ? chapter.ending : undefined,
+    caller: callerIn(chapter),
     messages: texts.filter((text) => !save.read.includes(text)),
     pace: onTheWay ? chapter.pace : undefined,
   };
@@ -29,7 +40,7 @@ export function plan(save, { chapters }) {
 
 // Events of a chapter that the player has not come to yet.
 export const hiddenEvents = (save, { chapters }) =>
-  Object.values(chapters).filter(({ meeting }) => meeting && !save.seen.includes(meeting)).map(({ event }) => event);
+  Object.values(chapters).filter(({ meeting, event }) => meeting && event && !save.seen.includes(meeting)).map(({ event }) => event);
 
 export function createMission({ call, messages: texts, pace }, { call: phone, messages: usual }) {
   const messages = pace ?? usual;

@@ -7,6 +7,7 @@ const [WIDTH, HEIGHT] = [345, 745];
 const font = (size, weight = 400) => `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
 
 export function createPhoneProp(model) {
+  let caller; // The name on the screen.
   const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
   const c = canvas.getContext('2d');
   const map = new THREE.CanvasTexture(canvas);
@@ -27,9 +28,10 @@ export function createPhoneProp(model) {
 
   return {
     model,
+    setCaller: (name) => (caller = name),
     // Shows a message that arrived.
     showText(text) {
-      const state = `${t('callerDad')}: ${text}`;
+      const state = `${t(caller)}: ${text}`;
       if (state === shown) return;
       shown = state;
       fillBack();
@@ -40,7 +42,7 @@ export function createPhoneProp(model) {
       c.textAlign = 'left';
       c.fillStyle = '#5a6c82';
       c.font = font(36, 600);
-      c.fillText(t('callerDad'), 52, 312, WIDTH - 104);
+      c.fillText(t(caller), 52, 312, WIDTH - 104);
       c.fillStyle = '#17273a';
       c.font = font(58, 700);
       c.fillText(text, 52, 392, WIDTH - 104);
@@ -50,7 +52,7 @@ export function createPhoneProp(model) {
     show(ringing, seconds) {
       const clock = `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
       const line = ringing ? t('isCalling') : clock;
-      const state = `${t('callerDad')} ${line}`;
+      const state = `${t(caller)} ${line}`;
       if (state === shown) return;
       shown = state;
       fillBack();
@@ -68,7 +70,7 @@ export function createPhoneProp(model) {
       c.textAlign = 'center';
       c.fillStyle = '#ffffff';
       c.font = font(62, 700);
-      c.fillText(t('callerDad'), WIDTH / 2, 392, WIDTH - 40);
+      c.fillText(t(caller), WIDTH / 2, 392, WIDTH - 40);
       c.fillStyle = '#b8c8da';
       c.font = font(38);
       c.fillText(line, WIDTH / 2, 448, WIDTH - 40);

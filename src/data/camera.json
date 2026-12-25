@@ -30,7 +30,8 @@
       "sway": 0,
       "nod": 0,
       "widening": 0.8,
-      "shaking": 0.7
+      "shaking": 0.7,
+      "glance": 0
     },
     "driver": {
       "fromEyes": true,
@@ -44,7 +45,8 @@
       "sway": 0.05,
       "nod": 0.05,
       "widening": 0.35,
-      "shaking": 0.45
+      "shaking": 0.45,
+      "glance": 24
     }
   },
   "followRate": 8,

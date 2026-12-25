@@ -29,6 +29,19 @@ test('every event is complete', async () => {
   assert.throws(() => createRoute(town, { route: 'nowhere 1 2' }, events.road), /nowhere/);
 });
 
+test('a route turns from one street into the next without a jump', () => {
+  const { samples, start, finish, width } = routes.oldStreets;
+  const steps = samples.slice(1).map(({ x, z }, i) => Math.hypot(x - samples[i].x, z - samples[i].z));
+  assert.ok(Math.min(...steps) > 1.8 && Math.max(...steps) < 2.05, `${Math.min(...steps)} to ${Math.max(...steps)}`);
+  assert.ok(Math.max(...samples.map(({ curvature }) => Math.abs(curvature))) < 2 / width);
+  const [from, to] = events.list.oldStreets.route.split(', ').map((part) => part.split(' '));
+  const roads = [from, to].map(([name]) => town.roads.find((road) => road.name === name));
+  [[start, roads[0], from[1]], [finish, roads[1], to[2]]].forEach(([along, road, metre]) => {
+    const [a, b] = [pointAt(routes.oldStreets, along), road.samples[Math.round(metre / road.step)]];
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 2.5, road.name);
+  });
+});
+
 test('starts keep away from each other', () => {
   const starts = names.map((name) => pointAt(routes[name], routes[name].start));
   starts.forEach((a, i) => starts.slice(i + 1).forEach((b, k) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > events.startNear * 2, `${names[i]} and ${names[i + 1 + k]}`)));

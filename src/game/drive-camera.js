@@ -30,6 +30,7 @@ export function createDriveCamera({ body, calm = false }) {
   const fov = createSpring(views[name].fov);
   let time = 0;
   let jolt = 0;
+  let glance = 0;
 
   function follow(car, view, tuning, corner, dt) {
     // Looking partly along the path shows the car from the side in a drift.
@@ -58,7 +59,7 @@ export function createDriveCamera({ body, calm = false }) {
     // The head leans out of the corner and forward under braking.
     sway.step(-corner * view.sway, tuning.swayRate, 0.75, dt);
     distance.step(clamp(car.acceleration / vehicle.driving.engine.braking, -1, 1) * view.nod, tuning.pullRate, 0.8, dt);
-    gaze.step(-driftAngle(car) * view.lookIntoDrift, tuning.followRate, 1, dt);
+    gaze.step(-driftAngle(car) * view.lookIntoDrift - radians(view.glance) * glance, tuning.followRate, 1, dt);
     body.updateWorldMatrix(true, false);
     body.localToWorld(camera.position.set(x + view.aside + sway.value, y + view.above, z + view.ahead - distance.value));
 
@@ -95,7 +96,9 @@ export function createDriveCamera({ body, calm = false }) {
       name = next;
       snap(car);
     },
-    update(car, dt) {
+    // With `beside` the driver turns to whoever sits there, from 0 to 1.
+    update(car, dt, beside = 0) {
+      glance = calm ? 0 : beside;
       const { shake, ...tuning } = data.camera;
       const view = views[name];
       const speed = clamp(Math.abs(car.speed) / vehicle.driving.engine.maxSpeed, 0, 1.4);

@@ -332,6 +332,69 @@ def slick_hair(material):
     return shade(lighten(hair, 4500), 50)
 
 
+def cropped_hair(material):
+    """Clipped short, with the corners of the forehead already bare."""
+    def line(a):
+        away = from_front(a)
+        return np.interp(away, [0, 0.22, 0.55, 0.8, 1.05, 1.3, 1.36, 1.75, 1.95, 2.4, np.pi], [0.219, 0.222, 0.24, 0.222, 0.17, 0.122, 0.122, 0.165, 0.125, 0.09, 0.084])
+
+    hair = shell(line, 0.0085, 0, 132, groove=0.0008, volume=0.004)
+    hair.data.materials.append(material)
+    modify(hair, "REMESH", mode="VOXEL", voxel_size=0.0031)
+    smooth(hair, 2)
+    return shade(lighten(hair, 4200), 50)
+
+
+def receding_hair(material):
+    """Short and thin, with two deep bare corners beside the middle of the forehead."""
+    def line(a):
+        away = from_front(a)
+        return np.interp(away, [0, 0.2, 0.5, 0.78, 1.0, 1.25, 1.36, 1.75, 1.95, 2.4, np.pi], [0.232, 0.24, 0.263, 0.255, 0.2, 0.125, 0.122, 0.165, 0.105, 0.065, 0.06])
+
+    hair = shell(line, 0.0088, 0, 132, groove=0.0022, volume=0.004)
+    hair.data.materials.append(material)
+    modify(hair, "REMESH", mode="VOXEL", voxel_size=0.0031)
+    smooth(hair, 2)
+    return shade(lighten(hair, 4200), 50)
+
+
+def bun_hair(material):
+    """Combed back and tied in a knot."""
+    def line(a):
+        away = from_front(a)
+        return np.interp(away, [0, 0.35, 0.75, 1.0, 1.25, 1.36, 1.75, 1.95, 2.4, np.pi], [0.226, 0.23, 0.222, 0.19, 0.13, 0.125, 0.165, 0.085, 0.05, 0.045])
+
+    hair = shell(line, 0.0095, 0, 132, groove=0.002, volume=0.012)
+    hair.data.materials.append(material)
+    modify(hair, "REMESH", mode="VOXEL", voxel_size=0.0032)
+    smooth(hair, 2)
+    knot = [ball([0, 0.281, -0.082], [0.043, 0.04, 0.036], None, 18, 12)]
+    for k in range(5):
+        a = k * np.pi * 2 / 5
+        knot.append(lock([np.cos(a) * 0.012, 0.281 + np.sin(a) * 0.012, -0.116], [np.cos(a + 0.7) * 0.036, 0.281 + np.sin(a + 0.7) * 0.034, -0.104], [np.cos(a + 1.5) * 0.04, 0.281 + np.sin(a + 1.5) * 0.037, -0.078], 0.012, 0.7))
+    return join([shade(lighten(hair, 4500), 50), shade(lighten(fuse(knot, 0.003, material, 2), 1500), 50)], "hair")
+
+
+def flat_cap(material):
+    """Lies on the head and hangs over a short brim."""
+    a = circle(40)
+    front = np.maximum(0, np.sin(a))
+    ring = lambda y, out, forward=0.0: HEAD.point(a, y, out) + np.stack([np.zeros(40), forward * front * -0.35, forward * front], 1)
+    rows = [ring(0.205, 0.004), ring(0.203, 0.013), ring(0.215, 0.02, 0.012), ring(0.232, 0.026, 0.026), ring(0.246, 0.03, 0.026)]
+    # Above the widest ring it closes over the crown.
+    widest = rows[-1]
+    for share, y in ((0.93, 0.262), (0.8, 0.277), (0.58, 0.289), (0.3, 0.296), (0.05, 0.298)):
+        center = np.array([0, 0, 0.004])
+        rows.append(np.stack([widest[:, 0] * share, np.full(40, y) + (widest[:, 1] - 0.246) * share, center[2] + (widest[:, 2] - center[2]) * share], 1))
+    crown = tube(rows, material)
+    wide = np.linspace(-1.0, 1.0, 21) + FRONT
+    edge = np.cos(np.linspace(-1, 1, 21) * np.pi / 2) ** 0.6
+    brim = [HEAD.point(wide, y, 0.006 + reach * edge) - np.stack([np.zeros(21), 0.016 * reach / 0.05 * edge, np.zeros(21)], 1) for y, reach in ((0.21, 0.0), (0.212, 0.05), (0.207, 0.05), (0.204, 0.0))]
+    peak = tube([np.array([row[i] for row in brim]) for i in range(21)], material)
+    button = ball([0, 0.2985, 0.004], [0.009, 0.004, 0.009], material, 12, 6)
+    return join([shade(crown, 60), shade(peak, 40), shade(button, 60)], "hat")
+
+
 def balding_hair(material):
     """A bald crown with hair around it, and a few long strands combed over."""
     a = np.linspace(1.16, np.pi * 2 - 1.16, 97) + FRONT
@@ -384,7 +447,7 @@ def moustache(material, size=1.0):
     return join(parts, "moustache")
 
 
-HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "balding": balding_hair}
+HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "cropped": cropped_hair, "receding": receding_hair, "bun": bun_hair, "balding": balding_hair}
 
 
 def cap(radius, spread_, material):

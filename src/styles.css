@@ -188,7 +188,7 @@ th { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { #loadingWheel { animation: glow 1.6s ease-in-out infinite alternate; } }
 @keyframes glow { from { filter: brightness(0.5); } }
 @keyframes appear { from { opacity: 0; } }
-#subtitle {
+#subtitle, #talk {
   position: absolute;
   left: 50%;
   bottom: 9%;
@@ -202,7 +202,7 @@ th { color: var(--muted); }
   line-height: 1.35;
   text-align: center;
 }
-#subtitle b { margin-right: 0.6em; color: var(--accent); font-weight: 600; }
+#subtitle b, #talk b { margin-right: 0.6em; color: var(--accent); font-weight: 600; }
 #skipScene { position: absolute; top: 16px; right: 16px; padding: 10px; line-height: 0; background: var(--panel); }
 
 #hud { --gauge: clamp(110px, 22vmin, 190px); position: fixed; inset: 0; pointer-events: none; }

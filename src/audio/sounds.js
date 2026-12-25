@@ -135,6 +135,11 @@ export async function createSoundEngine(context, output) {
       burst({ type: 'bandpass', from: 3400, to: 2600, seconds: 0.05, volume, Q: 3 });
       setTimeout(() => burst({ type: 'bandpass', from: 1900, to: 1500, seconds: 0.07, volume, Q: 4 }), 90);
     },
+    // Something small that should not have happened.
+    tick: (volume) => {
+      burst({ type: 'bandpass', from: 2300, to: 1500, seconds: 0.03, volume, Q: 2.2 });
+      burst({ type: 'lowpass', from: 340, to: 120, seconds: 0.07, volume: volume * 0.9 });
+    },
     // Two small bells.
     money: (volume) => bells([1319, 1976], 0.08, volume),
     message: (volume) => bells([784, 1175, 1568], 0.09, volume),

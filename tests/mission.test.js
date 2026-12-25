@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { chapterOfScene, createMission, hiddenEvents, plan } from '../src/story/mission.js';
+import { callerIn, chapterOfScene, conversation, createMission, hiddenEvents, plan } from '../src/story/mission.js';
 import { findCrossings, findStops } from '../src/town/crossings.js';
 import { createTown } from '../src/town/roads.js';
 import { planStops, stopOf } from '../src/town/signals.js';
@@ -47,8 +47,31 @@ test('the third chapter meets at the light, needs one star and then ends', () =>
   }
   const won = plan(save({ ...met, events: { [event]: { best: 9, reached: 1 } } }), missions);
   assert.deepEqual([won.event, won.ending], [undefined, ending]);
-  assert.deepEqual(hiddenEvents(save(before), missions), [event]);
-  assert.deepEqual(hiddenEvents(save(met), missions), []);
+  assert.ok(hiddenEvents(save(before), missions).includes(event));
+  assert.ok(!hiddenEvents(save(met), missions).includes(event));
+});
+
+test('the fourth chapter goes from the shop to its event and then to the hospital', () => {
+  const { scene, meeting, event, ending } = chapters.fourth;
+  const met = { done: ['first', 'second', 'third'], seen: [scene, meeting] };
+  assert.deepEqual([plan(save(met), missions).event, plan(save(met), missions).ending], [event, undefined]);
+  assert.equal(plan(save({ ...met, events: { [event]: { best: 9, reached: 1 } } }), missions).ending, ending);
+  assert.ok(hiddenEvents(save({ ...met, seen: [scene] }), missions).includes(event));
+  assert.equal(events.list[event].passenger, 'ferdi');
+});
+
+test('a chapter without an event goes from its meeting to its ending', () => {
+  const chapter = { scene: 'call', goal: 'place', meeting: 'meet', ending: 'end', messages: [] };
+  const next = plan(save({ seen: ['call', 'meet'] }), { chapters: { only: chapter } });
+  assert.deepEqual([next.goal, next.event, next.ending], [undefined, undefined, 'end']);
+  assert.deepEqual(hiddenEvents(save({}), { chapters: { only: chapter } }), []);
+});
+
+test('the phone shows only what the last writer wrote', () => {
+  const [dad, ferdi] = [chapters.second.messages, chapters.fourth.messages];
+  assert.deepEqual(conversation([...dad, ferdi[0]], missions), { caller: 'callerFerdi', read: [ferdi[0]] });
+  assert.deepEqual(conversation(dad, missions), { caller: 'callerDad', read: dad });
+  assert.deepEqual(conversation([], missions).read, []);
 });
 
 test('the red light of the story is the one at its stop line', () => {
@@ -90,7 +113,9 @@ test('every chapter refers to things that exist', () => {
   for (const [name, chapter] of Object.entries(chapters)) {
     assert.ok(story.scenes[chapter.scene], name);
     assert.ok(chapter.event ? events.list[chapter.event] : missions.goals[chapter.goal] && story.scenes[chapter.ending], name);
-    if (chapter.meeting) assert.ok(story.scenes[chapter.meeting] && events.list[chapter.event] && chapter.goal, name);
+    if (chapter.meeting) assert.ok(story.scenes[chapter.meeting] && missions.goals[chapter.goal], name);
+    if (chapter.exit) assert.ok(missions.goals[chapter.exit].exit, name);
+    assert.ok(en[callerIn(chapter)] && tr[callerIn(chapter)], name);
     for (const scene of [chapter.scene, chapter.meeting, chapter.ending]) if (scene) assert.equal(chapterOfScene(chapters, scene), name);
     for (const text of [...(chapter.messages ?? []), ...(chapter.after ?? [])]) assert.ok(en[text] && tr[text], text);
   }

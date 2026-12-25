@@ -1,5 +1,6 @@
 // Developer panel, only present while running `npm start`. F2 opens it.
 // Every value found in src/data gets a control, so new settings appear by themselves.
+import { vehicle } from '../game/vehicles.js';
 import './panel.css';
 import { data, notifyDataChange } from '../data/index.js';
 
@@ -175,7 +176,18 @@ export function createPanel({ renderer, preview, first = 'driving', readLines, s
     return [...pickedFields('map', 'Road', roads, ['roads']), ...build('map', rest, [])];
   }
 
-  const special = { camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, map: mapFields };
+  // Somebody on the seat beside the driver, in any drive. Never saved.
+  function passengerFields() {
+    const { list, vehicles, ...rest } = data.passengers;
+    // Only the seat of the vehicle being driven.
+    const seat = build('passengers', vehicles, ['vehicles'])[Object.keys(vehicles).indexOf(vehicle.name)];
+    const choice = element('select', {}, element('option', { value: '', textContent: 'Nobody' }), ...Object.keys(list).map((name) => element('option', { value: name, textContent: label(name) })));
+    choice.value = preview.passenger;
+    choice.addEventListener('change', () => (preview.passenger = choice.value));
+    return [element('label', {}, element('span', { textContent: 'Preview passenger' }), choice), element('h3', { textContent: 'Shift in this vehicle' }), seat, ...pickedFields('passengers', 'Passenger', list, ['list']), ...build('passengers', rest, [])];
+  }
+
+  const special = { passengers: preview && passengerFields, camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, map: mapFields };
   function show(file) {
     for (const tab of tabs.children) tab.ariaPressed = String(tab.dataset.file === file);
     fields.replaceChildren(...(['atmosphere', 'effects'].includes(file) && preview ? weatherPreview() : []), ...(special[file]?.() ?? build(file, data[file], [])));

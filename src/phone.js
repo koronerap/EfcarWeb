@@ -20,17 +20,17 @@ export function createPhone(ui) {
     hide() {
       readingLeft = 0;
     },
-    // `read` are all messages so far, the newest last.
-    update({ ringing, read }, dt) {
+    // `read` are the messages of the `caller` so far, the newest last.
+    update({ ringing, caller, read }, dt) {
       readingLeft = Math.max(0, readingLeft - dt);
       const kind = ringing ? 'call' : readingLeft > 0 ? 'messages' : '';
-      const state = kind && [kind, read.length, currentDevice(), language].join();
+      const state = kind && [kind, caller, read.length, currentDevice(), language].join();
       if (state === shown) return;
       shown = state;
       ui.phone.hidden = !kind;
       if (!kind) return;
       ui.phone.dataset.kind = kind;
-      ui.phoneName.textContent = t('callerDad');
+      ui.phoneName.textContent = t(caller);
       ui.phoneState.textContent = ringing ? t('isCalling') : '';
       ui.phoneTexts.replaceChildren(...(ringing ? [] : read.slice(-data.missions.messages.onScreen)).map((text) => Object.assign(document.createElement('li'), { textContent: t(text) })));
       ui.phoneAnswer.hidden = !ringing;

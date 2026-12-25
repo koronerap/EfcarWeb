@@ -18,15 +18,29 @@
       "pace": { "firstAfter": 5, "every": 13 },
       "meeting": "thirdLight",
       "event": "square",
+      "part": true,
       "ending": "thirdEnd"
+    },
+    "fourth": {
+      "scene": "fourth",
+      "caller": "callerFerdi",
+      "goal": "kebabShop",
+      "mood": 0.1,
+      "messages": ["messageSpicy", "messageOrdered", "messageTense"],
+      "pace": { "firstAfter": 6, "every": 16 },
+      "meeting": "fourthShop",
+      "event": "oldStreets",
+      "ending": "fourthEnd",
+      "exit": "hospital"
     }
   },
-  "coming": "fourth",
+  "coming": "fifth",
   "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "driveOnSpeed": 12 },
   "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },
   "part": { "slideSeconds": 0.7, "hitSpeed": 4, "up": 3.2, "outward": 2.5 },
   "goals": {
     "hospital": { "at": "-60 233", "near": 7, "exit": "-60 229 180", "color": "#ff6b7a" },
-    "redLight": { "at": "25.7 347.9 -1", "near": 9, "exit": "25.7 347.9 -1", "color": "#ff4a38", "stopSpeed": 0.6, "redWithin": 70 }
+    "redLight": { "at": "25.7 347.9 -1", "near": 9, "exit": "25.7 347.9 -1", "color": "#ff4a38", "stopSpeed": 0.6, "redWithin": 70 },
+    "kebabShop": { "at": "-275.5 400.1 -100.5", "near": 8, "exit": "-275.5 400.1 -100.5", "color": "#ff8a4a" }
   }
 }

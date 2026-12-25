@@ -191,8 +191,8 @@ def arc_band(surface, low, high, start, thickness, lean, material, ribs=0):
     a = np.linspace(start, np.pi * 2 - start, 72) + np.pi / 2
     rows = []
     for i, angle in enumerate(a):
-        # Rounded ends that stay rooted in the jacket.
-        end = np.sin(min(1, (min(i, 71 - i) + 1.5) / 7) * np.pi / 2)
+        # Rounded ends that stay rooted in the jacket. A closed band has none.
+        end = np.sin(min(1, (min(i, 71 - i) + 1.5) / 7) * np.pi / 2) if start else 1
         groove = 0.0016 * (i % 2) * ribs
         tall = (high - low) / 2 * end
         middle = low + tall
@@ -421,6 +421,50 @@ def scrubs(look, m):
     return parts
 
 
+def camp(look, m):
+    """A short-sleeved shirt worn open at the neck, with a gold chain below it."""
+    shirt = torso_surface(look, 0.01)
+    ys = np.array([-0.19, -0.18, -0.1, -0.03, 0.06, 0.15, 0.22, 0.27, 0.31, 0.36, 0.4, 0.43, 0.45]) + SPINE
+    hull = tube([shirt.point(circle(40), y, p) for y, p in zip(ys, [0.01, 0.017, 0.012, 0.006, 0.003] + [0] * 8)])
+    body = fuse([hull, short_sleeve(look, 1, 0.23, 1.08), short_sleeve(look, -1, 0.23, 1.08)], 0.008, m["jacket"], 4)
+    folds(body, look, 0.007)
+    low = SPINE + 0.25
+    opening = lambda y: float(np.interp(y, [low, SPINE + 0.38, SPINE + 0.47], [0.0008, 0.058, 0.072]))
+    trim_neck(body, 1.388)
+    cut(body, wedge(low, SPINE + 0.5, opening, 0.03))
+    open_sleeves(body, look, 0.23, 1.06)
+    lighten(body, 6500)
+    parts = [body]
+    # The seam with its buttons, and a pocket.
+    seam = [on_front(body, 0.012, y, 0.0004) for y in np.linspace(SPINE - 0.165, low - 0.004, 16)]
+    parts.append(shade(along(seam, [0.0024] * 16, m["cuffs"], 6), 30))
+    for y in (-0.12, -0.03, 0.06, 0.15, 0.225):
+        parts.append(shade(ball(on_front(body, 0.0, SPINE + y, 0.001), [0.0062, 0.0062, 0.0034], m["buttons"], 12, 6), 180))
+    parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.2, 0.034, 0.07, m["jacket"]))
+    parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.262, 0.036, 0.012, m["cuffs"], 0.003))
+    # The collar lies open on the chest and goes around the neck.
+    for side in (1, -1):
+        rows = []
+        for y in np.linspace(low + 0.012, SPINE + 0.392, 14):
+            t = (y - low) / (SPINE + 0.392 - low)
+            width = np.interp(t, [0, 0.42, 0.56, 1], [0.004, 0.044, 0.05, 0.03])
+            top = np.array([on_front(body, side * (opening(y) + 0.001 + width * u), y, 0) for u in np.linspace(0, 1, 5)])
+            out = np.array([0.0025, 0.0085, 0.0085, 0.0075, 0.0055])[:, None] * [0, 0, 1]
+            rows.append(np.concatenate([top + out, top[::-1] - [0, 0, 0.004]]))
+        parts.append(shade(tube(rows, m["collar"]), 30))
+    parts += bare_arms(look, m)
+    collar = Surface([[1.3, 0.106, 0.096, -0.008], [1.37, 0.092, 0.088, -0.012], [1.44, 0.07, 0.069, -0.012]])
+    parts.append(arc_band(collar, 1.352, 1.398, 0.9, 0.0055, 0.0, m["collar"]))
+    return parts
+
+
+def neck_chain(shirt, m):
+    """Lies on the shirt. Its ends go under the collar."""
+    x = np.linspace(-0.058, 0.058, 60)
+    path = [on_front(shirt, u, 1.31 + 0.06 * (abs(u) / 0.058) ** 1.7, 0.0022) for u in x]
+    return shade(along(path, [0.0024 + 0.001 * (k % 2) for k in range(60)], m["chain"], 6), 60)
+
+
 GOWN_HEM = 0.5
 
 
@@ -456,7 +500,7 @@ def gown_weights(points, look):
 
 
 FRONT = np.pi / 2
-JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "workwear": workwear, "scrubs": scrubs, "gown": gown}
+JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "workwear": workwear, "scrubs": scrubs, "camp": camp, "gown": gown}
 
 
 def hand(look, side, material):
@@ -537,21 +581,22 @@ def create_body(look, m):
         return finish_body(look, {**m, "trousers": m["skin"]}, parts)
     shirt_surface = torso_surface(look, -0.004)
     shirt = tube([shirt_surface.point(circle(40), y) for y in np.linspace(SPINE - 0.12, SPINE + (0.44 if look["jacket"] == "blazer" else 0.418), 26)], m["shirt"])
-    if look["jacket"] in ("bomber", "workwear", "scrubs"):
+    if look["jacket"] in ("bomber", "workwear", "scrubs", "camp"):
         move(shirt, lambda p: p + np.stack([np.zeros(len(p)), np.zeros(len(p)), 0.004 * wrinkle(p, (12, 16, 6), 2) * smoothstep(1.36, 1.25, p[:, 1])], 1))
         band = Surface([[1.36, 0.066, 0.064, -0.01], [1.4, 0.0585, 0.058, -0.011]])
         neckband = arc_band(band, 1.372, 1.391, 0.0, 0.004, 0, m["shirt"])
         parts.append((neckband, "arm"))
     # Narrow shoulders keep the shirt inside the jacket when an arm is raised.
     move(shirt, lambda p: p * np.stack([1 - 0.24 * smoothstep(0.98, 1.08, p[:, 1]) * smoothstep(1.4, 1.34, p[:, 1]), np.ones(len(p)), np.ones(len(p))], 1))
-    if look["jacket"] in ("workwear", "scrubs"):
+    if look["jacket"] in ("workwear", "scrubs", "camp"):
         # Only the part behind the open neck shows. Keep the rest away from the armpits.
         move(shirt, lambda p: p * np.stack([1 - 0.36 * smoothstep(1.35, 1.28, p[:, 1]), np.ones(len(p)), np.ones(len(p))], 1))
     parts.append((shade(shirt, 180), "torso"))
+    chain = [(neck_chain(shirt, m), "torso")] if "chain" in m else []
     for item in JACKETS[look["jacket"]](look, m):
         parts.append((item, "arm"))
     shade(parts[-len(parts) + (1 if look["jacket"] == "blazer" else 2)][0], 32)
-    return finish_body(look, m, parts)
+    return finish_body(look, m, parts + chain)
 
 
 def finish_body(look, m, parts):

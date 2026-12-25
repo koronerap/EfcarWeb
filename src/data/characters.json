@@ -52,6 +52,28 @@
         "soles": "#0f0f11"
       }
     },
+    "ferdi": {
+      "height": 1.03,
+      "extras": [
+        "tear"
+      ],
+      "colors": {
+        "hair": "#211a18",
+        "skin": "#cf9169",
+        "eyes": "#5a3a22",
+        "brows": "#1d1614",
+        "lips": "#ab6854",
+        "jacket": "#a8482f",
+        "cuffs": "#7d3222",
+        "collar": "#a8482f",
+        "buttons": "#eadfca",
+        "shirt": "#eceae4",
+        "chain": "#d8ac3c",
+        "trousers": "#2c3444",
+        "shoes": "#23262c",
+        "soles": "#d8d4ca"
+      }
+    },
     "nazim": {
       "height": 0.99,
       "colors": {
@@ -91,6 +113,115 @@
         "badge": "#f2f4f5",
         "shoes": "#e8ebec",
         "soles": "#9aa5a8"
+      }
+    },
+    "angryMan": {
+      "height": 1.04,
+      "extras": [
+        "bandage"
+      ],
+      "colors": {
+        "hair": "#4a4442",
+        "skin": "#cf9a78",
+        "eyes": "#3c4a52",
+        "brows": "#2f2927",
+        "lips": "#a5604e",
+        "jacket": "#6b5138",
+        "cuffs": "#584230",
+        "shirt": "#3d5348",
+        "collar": "#3d5348",
+        "glasses": "#2c2119",
+        "trousers": "#3a3a3e",
+        "shoes": "#2b1d16",
+        "soles": "#130e0b",
+        "bandage": "#f3efe4",
+        "watchStrap": "#3a2418",
+        "watchCase": "#c9a54e",
+        "watchFace": "#f4f1e6"
+      }
+    },
+    "queueUncle": {
+      "height": 0.96,
+      "colors": {
+        "hair": "#c9c5bd",
+        "skin": "#c98d68",
+        "eyes": "#4a3524",
+        "brows": "#b3aea6",
+        "lips": "#a8654f",
+        "hat": "#5a5b50",
+        "jacket": "#8d9a7a",
+        "cuffs": "#717d60",
+        "collar": "#8d9a7a",
+        "buttons": "#e8e0cc",
+        "shirt": "#efece4",
+        "trousers": "#4c4238",
+        "shoes": "#33251c",
+        "soles": "#15100d"
+      }
+    },
+    "queueWoman": {
+      "height": 0.93,
+      "colors": {
+        "hair": "#3a2520",
+        "skin": "#e0a583",
+        "eyes": "#5a3a22",
+        "brows": "#33211b",
+        "lips": "#b04a48",
+        "jacket": "#c98a2e",
+        "cuffs": "#a86f22",
+        "shirt": "#f3e9dc",
+        "collar": "#f3e9dc",
+        "glasses": "#5c3a16",
+        "trousers": "#3b2f4a",
+        "shoes": "#5a2a2a",
+        "soles": "#251614"
+      }
+    },
+    "queueBoy": {
+      "height": 0.97,
+      "colors": {
+        "hair": "#6a4526",
+        "skin": "#e2ad8a",
+        "eyes": "#3f6b52",
+        "brows": "#5a3a20",
+        "lips": "#b5705a",
+        "jacket": "#3f6fae",
+        "cuffs": "#e8b23c",
+        "shirt": "#f1efe8",
+        "collar": "#e8b23c",
+        "glasses": "#20242c",
+        "trousers": "#51545c",
+        "shoes": "#d8483c",
+        "soles": "#f0ece4"
+      }
+    },
+    "queueWomanB": {
+      "as": "queueWoman",
+      "model": "queueWoman",
+      "height": 0.97,
+      "colors": {
+        "hair": "#8a5a34",
+        "skin": "#cf9068",
+        "jacket": "#7a4a78",
+        "cuffs": "#623a60",
+        "shirt": "#e4d8ea",
+        "collar": "#e4d8ea",
+        "trousers": "#2c3038"
+      }
+    },
+    "queueBoyB": {
+      "as": "queueBoy",
+      "model": "queueBoy",
+      "height": 1.02,
+      "colors": {
+        "hair": "#1f1a1b",
+        "skin": "#b97b56",
+        "brows": "#1a1516",
+        "jacket": "#4a4e55",
+        "cuffs": "#c8452f",
+        "collar": "#c8452f",
+        "trousers": "#2a3450",
+        "shoes": "#e6e4de"
       }
     }
   },
@@ -789,6 +920,424 @@
       "rightKnee": 2,
       "leftGrip": 14,
       "rightGrip": 14
+    },
+    "ride": {
+      "spine": [
+        -9,
+        0,
+        0
+      ],
+      "head": [
+        6,
+        0,
+        0
+      ],
+      "leftArm": [
+        22,
+        2,
+        18
+      ],
+      "leftElbow": 100,
+      "rightArm": [
+        30,
+        0,
+        -34
+      ],
+      "rightElbow": 84,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 62,
+      "rightGrip": 40
+    },
+    "ridePoint": {
+      "spine": [
+        16,
+        -8,
+        0
+      ],
+      "head": [
+        -8,
+        0,
+        0
+      ],
+      "leftArm": [
+        36,
+        8,
+        14
+      ],
+      "leftElbow": 120,
+      "rightArm": [
+        30,
+        0,
+        -34
+      ],
+      "rightElbow": 84,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 62,
+      "rightGrip": 40
+    },
+    "rideGuard": {
+      "spine": [
+        6,
+        0,
+        0
+      ],
+      "head": [
+        10,
+        0,
+        0
+      ],
+      "leftArm": [
+        34,
+        6,
+        16
+      ],
+      "leftElbow": 122,
+      "rightArm": [
+        40,
+        0,
+        -50
+      ],
+      "rightElbow": 92,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 62,
+      "rightGrip": 30
+    },
+    "rideBite": {
+      "spine": [
+        -6,
+        0,
+        0
+      ],
+      "head": [
+        8,
+        0,
+        0
+      ],
+      "leftArm": [
+        52,
+        -4,
+        46
+      ],
+      "leftElbow": 128,
+      "rightArm": [
+        30,
+        0,
+        -34
+      ],
+      "rightElbow": 84,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 62,
+      "rightGrip": 40
+    },
+    "ridePeek": {
+      "spine": [
+        25,
+        -12,
+        0
+      ],
+      "head": [
+        -11,
+        0,
+        0
+      ],
+      "leftArm": [
+        20,
+        2,
+        34
+      ],
+      "leftElbow": 104,
+      "rightArm": [
+        44,
+        0,
+        -24
+      ],
+      "rightElbow": 70,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 62,
+      "rightGrip": 20
+    },
+    "watch": {
+      "spine": [
+        4,
+        0,
+        0
+      ],
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "leftArm": [
+        38,
+        6,
+        48
+      ],
+      "leftElbow": 104,
+      "rightArm": [
+        2,
+        14,
+        0
+      ],
+      "rightElbow": 10,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 40,
+      "rightGrip": 14
+    },
+    "wave": {
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "leftArm": [
+        24,
+        78,
+        20
+      ],
+      "leftElbow": 72,
+      "rightArm": [
+        8,
+        10,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 2,
+      "rightGrip": 14
+    },
+    "holdBoth": {
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "leftArm": [
+        34,
+        4,
+        0
+      ],
+      "leftElbow": 80,
+      "rightArm": [
+        8,
+        10,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 72,
+      "rightGrip": 14
+    },
+    "stabbed": {
+      "spine": [
+        -7,
+        4,
+        -5
+      ],
+      "head": [
+        -4,
+        0,
+        0
+      ],
+      "leftArm": [
+        34,
+        16,
+        0
+      ],
+      "leftElbow": 84,
+      "rightArm": [
+        -6,
+        48,
+        0
+      ],
+      "rightElbow": 46,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 72,
+      "rightGrip": 0
+    },
+    "grip": {
+      "spine": [
+        7,
+        0,
+        0
+      ],
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "leftArm": [
+        4,
+        9,
+        0
+      ],
+      "leftElbow": 14,
+      "rightArm": [
+        4,
+        9,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 14,
+      "rightGrip": 74
+    },
+    "leanHold": {
+      "spine": [
+        24,
+        0,
+        0
+      ],
+      "head": [
+        -10,
+        0,
+        0
+      ],
+      "leftArm": [
+        34,
+        4,
+        0
+      ],
+      "leftElbow": 80,
+      "rightArm": [
+        8,
+        10,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 72,
+      "rightGrip": 14
     }
   },
   "motion": {
@@ -825,6 +1374,20 @@
         -2,
         2.6,
         -2.2
+      ]
+    }
+  },
+  "props": {
+    "durum": {
+      "shift": [
+        0.03,
+        0.0,
+        0.03
+      ],
+      "turn": [
+        90,
+        0,
+        0
       ]
     }
   }

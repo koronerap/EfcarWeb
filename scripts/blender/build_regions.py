@@ -1,8 +1,8 @@
 """Makes art/<region>.blend for the regions behind the coast: a first placement
 around their roads in src/data/map.json. Lamps, trees and street furniture are
-links to the models of art/coast.blend. The centre has its buildings from centre_kit.py.
-Those of the other regions are plain grey boxes until they get models of their own, and
-places of the story are orange there.
+links to the models of art/coast.blend. The centre has its buildings from centre_kit.py
+and the old town from old_kit.py. Those of the other regions are plain grey boxes until
+they get models of their own, and places of the story are orange there.
 
 From then on things are moved by hand in Blender, so an existing file is never
 touched without --replace. A region is read from its own roads only.
@@ -18,18 +18,20 @@ sys.path.append(str(Path(__file__).parent))
 from build_character import paint_materials
 from build_coast import LAND, MAP, PAVEMENT, ROOT, TARGET, TREES, Town, distance, facing, walk
 from centre_kit import CENTRE
+from old_kit import DEPTH, OLD_TOWN
 from town_kit import KIT, TAU, Model
 
 REGIONS = [name for name in MAP["regions"] if name != "coast"]
 FRONT = 1.0  # Metres between a pavement and the houses.
 WIDE = 14  # Metres. Streets from this width on get lights above the lane.
+GAP = 0.17  # Metres between a pavement and the houses of the old town.
 DROP = 2.5  # Metres the ground falls away behind a guard rail.
 PINES = ("pineA", "pineB", "cypress")
 
 # Buildings along the streets, most wanted first, and the gap between them.
 STREETS = {
     "centre": dict(houses=("centreFlatA", "shopHouse", "officeBlock", "cornerFlat", "arcade", "centreFlatB", "shopHouse", "cornerFlat", "officeBlock"), gap=1.4, lamps=26, along=9, trees=("treeA", "treeB", "treeA", "cypress"), density=0.010, hedge=0.35),
-    "oldTown": dict(houses=("greyHouse", "greyHouseTall", "greyHouse", "greyShop"), gap=0.8, lamps=24, along=14, trees=("treeA", "cypress", "treeB"), density=0.009, hedge=0.3),
+    "oldTown": dict(houses=("timberHouseA", "stoneHouseB", "timberHouseC", "stoneHouseA", "grocery", "timberHouseB", "timberHouseA", "stoneHouseB", "bakery", "timberHouseC", "stoneHouseA", "timberHouseB", "tailor"), gap=0.15, lamps=24, along=5, trees=("treeA", "cypress", "treeB"), density=0.009, hedge=0),
     "industry": dict(houses=("greyHall", "greyDepot", "greyDepot"), gap=5.0, lamps=30, along=26, trees=("treeB", "pineB", "cypress"), density=0.006, hedge=0.25),
     "hill": dict(houses=(), gap=0.0, lamps=48, along=0, trees=PINES + ("pineA", "pineB"), density=0.022, hedge=0.12),
 }
@@ -37,7 +39,7 @@ STREETS = {
 # Places of the story: near which spot they stand, on the closest pavement.
 PLACES = {
     "centre": {"officeTower": (-6, 446), "townHall": (68, 446), "bank": (-8, 354), "hotel": (68, 354)},
-    "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-309, 358)},
+    "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-280, 396), "mosque": (-250, 392), "streetFountain": (-340, 291), "bakery": (-338, 383), "tailor": (-344, 431)},
     "industry": {"oilShop": (210, 446)},
     "hill": {"teaHouse": (34, 1063)},
 }
@@ -112,16 +114,12 @@ GREY = {
     "bouldersB": lambda: boulders(8),
     "guardRail": guard_rail,
     "chevron": chevron,
-    "greyShop": lambda: grey(11, 10, 2, 3.6),
-    "greyHouse": lambda: grey(9, 8, 2),
-    "greyHouseTall": lambda: grey(7.5, 8.5, 3),
     "greyHall": lambda: grey(27, 17, 1, 8.5, spread=5.4),
     "greyDepot": lambda: grey(17, 13, 1, 6.5, spread=4.2),
-    "homeFlat": lambda: grey(11, 8, 3, wall="greyPlace"),
-    "kebabShop": lambda: grey(6.5, 6, 1, 3.6, wall="greyPlace"),
     "oilShop": lambda: grey(16, 11, 1, 6, wall="greyPlace"),
     "teaHouse": lambda: grey(15, 8, 1, 4, wall="greyPlace"),
     **CENTRE,
+    **OLD_TOWN,
 }
 
 
@@ -242,6 +240,59 @@ def place_signals(town):
             print("NO LIGHT", stop)
 
 
+def front_of(kind):
+    return 3.25 if kind == "kebabShop" else DEPTH / 2
+
+
+def at_street(town, kind):
+    """The houses of the old town stand right behind the pavement, and only their
+    roofs and bays lean over it. Returns the bounds that need free ground: they end
+    before the wall, as the picture of the pavement is only half a metre fine."""
+    x0, x1, z0, _ = town.bounds[kind]
+    return (x0, x1, z0, front_of(kind) - 0.55)
+
+
+def keep_door_free(town, kind, x, z, turn):
+    """Steps and goods in front of a house reach onto the pavement."""
+    x0, x1 = town.bounds[kind][:2]
+    town.reserve(town.corners(np.array((x0, x1, front_of(kind) - 0.6, front_of(kind) + 0.1)), x, z, turn, 0))
+    points = np.array([(p.co.x, p.co.z, -p.co.y) for p in town.meshes[kind].vertices])
+    if kind == "kebabShop":
+        # People queue here.
+        town.reserve(town.corners(np.array((-3.3, 3.3, 3.2, 5.9)), x, z, turn, 0))
+        return
+    low = points[(points[:, 1] < 2) & (points[:, 2] > DEPTH / 2 + 0.2)]
+    if len(low):
+        (left, _, back), (right, _, front) = low.min(0), low.max(0)
+        town.reserve(town.corners(np.array((left, right, back, front)), x, z, turn, 0.15))
+
+
+def place_washing(town, step=46):
+    """Lines across the narrow streets, wherever both posts find a pavement."""
+    half = 5.5
+    for road in (road for road in town.roads if road["region"] == town.name):
+        line = np.array(road["samples"])
+        metres = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+        wanted = step / 2
+        for k in range(2, len(line) - 2):
+            if metres[k] < wanted:
+                continue
+            ahead = (line[k + 1] - line[k - 1]) / np.linalg.norm(line[k + 1] - line[k - 1])
+            side = np.array([ahead[1], -ahead[0]])
+            posts = np.array([line[k] + side * half * s for s in (1, -1)])
+            # The street has to be a plain one some way before and behind the line.
+            around = np.concatenate([posts + ahead * shift for shift in (-5, 0, 5)])
+            if town.inside(town.on_road, around).any() or not town.inside(town.on_pavement, around).all():
+                continue
+            boxes = [town.corners(np.array((-0.2, 0.2, -0.4, 0.4)), *post, facing(ahead), 0.1) for post in posts]
+            if any(town.hits(box) for box in boxes):
+                continue
+            town.put("washingLine", *line[k], facing(ahead), PAVEMENT, check=None)
+            for box in boxes:
+                town.reserve(box)
+            wanted = metres[k] + step
+
+
 def place_canyon(town, rng, spots, kerbs):
     """Rails where the ground falls away, signs in sharp bends, rocks below the walls."""
     points = [(point, way) for _, point, way in spots(kerbs, 3.94)]
@@ -306,12 +357,20 @@ def place_everything(town, name):
 
     for place, wanted in PLACES[name].items():
         choices = sorted(((np.hypot(*(point - wanted)), k, point, way) for k, (_, point, way) in enumerate(spots(backs, 1.6))), key=lambda c: c[:2])
-        depth = town.bounds[place][3]
-        if not any(put(place, *(point + way * (depth + 0.6)), facing(-way), margin=0.5) for _, _, point, way in choices[:40]):
+        own = at_street(town, place) if place in OLD_TOWN and place not in ("mosque", "homeFlat", "streetFountain") else None
+        depth = front_of(place) + GAP if own else town.bounds[place][3] + 0.6
+        for _, _, point, way in choices[:60]:
+            if put(place, *(point + way * depth), facing(-way), margin=0 if own else 0.5, bounds=own):
+                if own:
+                    keep_door_free(town, place, *(point + way * depth), facing(-way))
+                break
+        else:
             sys.exit(f"No room for {place}")
 
     if name == "centre":
         place_signals(town)
+    if name == "oldTown":
+        place_washing(town)
 
     for _, point, way in spots(kerbs, plan["lamps"]):
         # In the canyon they stand behind the guard rail.
@@ -341,7 +400,14 @@ def place_everything(town, name):
                 kind = kinds[(turn_ + k) % len(kinds)]
                 x0, x1, _, z1 = town.bounds[kind]
                 middle, out = at(along + (x1 - x0) / 2)
-                if put(kind, *(middle + out * (z1 + FRONT)), facing(-out), margin=0.35):
+                if name == "oldTown":
+                    spot = middle + out * (front_of(kind) + GAP)
+                    placed = put(kind, *spot, facing(-out), margin=0, bounds=at_street(town, kind))
+                    if placed:
+                        keep_door_free(town, kind, *spot, facing(-out))
+                else:
+                    placed = put(kind, *(middle + out * (z1 + FRONT)), facing(-out), margin=0.35)
+                if placed:
                     along += x1 - x0 + plan["gap"] + rng.uniform(0, 1.5)
                     turn_ += k + 1
                     break
@@ -351,7 +417,12 @@ def place_everything(town, name):
     # On the pavements.
     for _, point, way in spots(kerbs, plan["along"], 6) if plan["along"] else ():
         pick = rng.random()
-        if pick < 0.5:
+        if name == "oldTown":
+            # No trees here, the roofs lean over the pavement.
+            thing, away = ("pots", 2.85) if pick < 0.4 else ("doorChairs", 2.7) if pick < 0.62 else ("bin", 0.9) if pick < 0.68 else ("powerBox", 2.75) if pick < 0.72 else (None, 0)
+            if thing:
+                put(thing, *(point + way * away), facing(-way), PAVEMENT, check="street", margin=0.05)
+        elif pick < 0.5:
             put("treeA", *(point + way * 1.5), rng.uniform(0, TAU), PAVEMENT, rng.uniform(0.75, 0.95), check="street", margin=0, bounds=(-1.25, 1.25, -1.0, 1.0))
         elif pick < 0.62:
             put("bench", *(point + way * 2.3), facing(-way), PAVEMENT, check="street")
@@ -364,6 +435,13 @@ def place_everything(town, name):
     for _, point, way in spots(backs, 2.75, 1.5):
         if rng.random() < plan["hedge"]:
             put("hedge", *(point + way * 0.75), facing(-way), LAND, margin=0.02)
+
+    if name == "oldTown":
+        # Garden walls close the gaps between the houses.
+        kinds = ("gardenWall", "gardenWallCat", "gardenWall", "gardenWallTabby", "gardenWall")
+        for k, point, way in spots(backs, 2.95):
+            if rng.random() < 0.85:
+                put(kinds[int(rng.integers(5))], *(point + way * 0.85), facing(-way), LAND, margin=0.01)
 
     # Trees everywhere else, thinner away from the streets.
     own = town.samples[town.owner == name]
