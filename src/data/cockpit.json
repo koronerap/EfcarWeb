@@ -2,7 +2,8 @@
   "driver": {
     "forward": 0.13,
     "up": -0.02,
-    "pose": "sit"
+    "pose": "sit",
+    "headRoom": 0.21
   },
   "wheel": {
     "degrees": 90,

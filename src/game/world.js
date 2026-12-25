@@ -13,6 +13,7 @@ import { createAsphalt, createLot } from './ground.js';
 import { mix } from './math.js';
 import { createReflection } from './reflection.js';
 import { createSkyline } from './skyline.js';
+import { createSurroundings } from './surroundings.js';
 import { createTownStage } from '../town/stage.js';
 
 function createSky() {
@@ -62,6 +63,7 @@ export function createWorld(renderer) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2();
   const reflection = createReflection(renderer);
+  const surroundings = createSurroundings(renderer);
   const asphalt = createAsphalt(renderer.capabilities.getMaxAnisotropy(), reflection);
   const lot = createLot(asphalt.materials.lot);
   const lotGroup = new THREE.Group();
@@ -205,6 +207,13 @@ export function createWorld(renderer) {
     scenery: (weather, terrain) => ({ terrain, moon, fog: scene.fog, storm: weather.storm }),
     // For the inside of the car, which is a scene of its own.
     lights: { ambient, moon, lamp: lampLight },
+    // What paint and glass mirror.
+    renderSurroundings(car, hidden, all) {
+      const draw = () => surroundings.render(scene, car, hidden, all);
+      if (stage) stage.within(data.effects.surroundings.range, draw);
+      else draw();
+    },
+    withoutSurroundings: surroundings.without,
     // Dry ground needs no mirror image.
     renderReflection(camera, weather, hidden, car) {
       if (weather.wet > 0) reflection.render(scene, camera, [lot.mesh, ...(stage?.below ?? []), ...hidden], car);

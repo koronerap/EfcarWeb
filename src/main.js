@@ -85,7 +85,6 @@ async function start() {
   const car = createCarState();
   const world = createWorld(renderer);
   const model = await createCarModel();
-  const driver = createDriver(model);
   const tyres = createTyreEffects(world.scene);
   // Players who ask their system for less motion get no shake or blur.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,6 +101,7 @@ async function start() {
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
   const cabin = createCabin({ renderer, picture, model, world, getPaint });
+  const driver = createDriver(model, cabin);
   const cutscene = createCutscene({ scene: world.scene, ui, sounds, music, carModel: model.root, car, calm, getTown: () => getTown(), getPaint });
   const showcase = createShowcaseCamera({ calm });
   const garageCamera = createGarageCamera({ calm });
@@ -685,7 +685,7 @@ async function start() {
   });
 
   // The other vehicles arrive while the title is on the screen.
-  const photos = createPhotos({ renderer, picture, model, world: world.scene });
+  const photos = createPhotos({ renderer, picture, model, world });
   let garage;
   let garageScreen;
   let opening;
@@ -798,9 +798,8 @@ async function start() {
       place = { ...(route && locate(route, car.x, car.z, place)), gap };
     }
     settle(car, vehicle.body, dt);
-    tyres.update(car, input, dt);
+    tyres.update(car, input, weather.wet, dt);
     model.update(car, input, dt);
-    driver.update(car, input, isDriving() && !isInside(), dt);
   }
 
   function drive(input, dt, pace) {
@@ -850,12 +849,19 @@ async function start() {
     showcase.update(car, tour, place, dt);
   }
 
+  // What the car and the wet road mirror.
+  function drawAround(camera, weather, car, all) {
+    world.renderSurroundings(car, [...model.shapes, model.neon, rain.mesh, ...tyres.clouds], all);
+    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
+  }
+
   // Draws everything once, hidden parts included. Otherwise the first rain, nitro
   // or look at the cockpit stalls the game while the graphics card prepares it.
   function drawEverything(camera, withCockpit = false) {
     const hidden = [];
     const culled = []; // Parts behind the camera are drawn as well.
     if (withCockpit) cabin.update(car, idleInput, weather, 0);
+    driver.update(car, idleInput, true, 0); // Now the cockpit is seen from outside.
     for (const scene of withCockpit ? [world.scene, cabin.scene] : [world.scene]) {
       scene.traverse((object) => {
         if (object.frustumCulled) culled.push(object);
@@ -864,11 +870,16 @@ async function start() {
         object.visible = true;
       });
     }
-    world.renderReflection(camera, { wet: 1 }, [tyres.groundMarks, model.neon, rain.mesh], car);
+    drawAround(camera, { wet: 1 }, car, true);
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),
       blur: { ...speedBlur.update(car, camera, chase.focus, 0), amount: 1 },
-      inside: withCockpit ? (road) => cabin.render(camera, road) : undefined,
+      inside: withCockpit
+        ? (road) => {
+            cabin.update(car, idleInput, weather, 0);
+            cabin.render(camera, road);
+          }
+        : undefined,
     });
     hidden.forEach((object) => (object.visible = false));
     culled.forEach((object) => (object.frustumCulled = true));
@@ -895,7 +906,8 @@ async function start() {
     sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
     world.update(car, camera, weather, dt);
     rain.update(camera, weather.rain, dt, cutscene.rainGap);
-    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
+    model.wet(weather, dt);
+    drawAround(camera, weather, car);
     // No mist in rooms.
     picture.draw(world.scene, camera, { scenery: cutscene.rainGap ? undefined : world.scenery(weather, getTown().terrain), dt });
   }
@@ -952,7 +964,6 @@ async function start() {
       if (Math.abs(stick) > data.controls.gamepad.deadzone) garageCamera.turn(stick * data.garage.camera.stickRate * realDt);
       garageCamera.update(realDt, car);
       model.update(car, idleInput, dt);
-      driver.update(car, idleInput, false, dt);
       if (visited) sounds.update({ car, input: idleInput, weather, dt, pace: 1, scraping: false, engineOn: 0 });
       photos.work();
     } else {
@@ -961,6 +972,8 @@ async function start() {
     }
     const inside = isInside() && !fixedView;
     model.cutAway(inside);
+    if (inside) driver.leave();
+    else driver.update(car, driverInput, mode !== 'garage', dt);
     if (fixedView) {
       chase.camera.position.set(...fixedView.slice(0, 3));
       chase.camera.lookAt(...fixedView.slice(3));
@@ -971,7 +984,8 @@ async function start() {
     else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
     world.update(car, camera, weather, dt);
     rain.update(camera, weather.rain, dt, inside && !cabin.open ? data.cockpit.rain.gap : 0);
-    world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
+    model.wet(weather, dt);
+    drawAround(camera, weather, car);
     if (inside) cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),

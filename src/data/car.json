@@ -49,6 +49,9 @@
       "metalness": 0.15
     }
   },
+  "windows": {
+    "opacity": 0.45
+  },
   "weave": 60,
   "pattern": "none",
   "plate": "",
@@ -67,12 +70,12 @@
     ]
   },
   "headlight": {
-    "strength": 16,
+    "strength": 30,
     "range": 60,
-    "fade": 0.4,
-    "spread": 17,
+    "fade": 0.5,
+    "spread": 24,
     "softness": 1,
-    "dip": 0.18,
+    "dip": 0.09,
     "outward": 0.08
   },
   "taillight": {

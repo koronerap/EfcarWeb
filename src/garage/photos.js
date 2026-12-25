@@ -38,7 +38,7 @@ export function createPhotos({ renderer, picture, model, world }) {
   function shoot(object, view) {
     const { width, height, background, skyLight, lampLight, fill } = data.garage.photo;
     scene.background = new THREE.Color(background);
-    scene.environment = world.environment;
+    scene.environment = world.scene.environment;
     sky.intensity = skyLight;
     lamp.intensity = lampLight;
     scene.add(object);
@@ -87,7 +87,9 @@ export function createPhotos({ renderer, picture, model, world }) {
         model.dress(look);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;
-        const picture = shoot(root, viewOf('overview'));
+        model.closeWindows(true);
+        const picture = world.withoutSurroundings(() => shoot(root, viewOf('overview')));
+        model.closeWindows(false);
         parent.add(root);
         root.position.copy(place[0]);
         root.rotation.y = place[1];

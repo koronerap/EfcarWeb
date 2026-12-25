@@ -32,5 +32,21 @@
     "blur": 3,
     "ripples": 0.02
   },
+  "spray": {
+    "color": "#c3cedf",
+    "opacity": 0.2,
+    "perSecond": 150,
+    "lifeSeconds": 0.8,
+    "startSize": 0.3,
+    "endSize": 2.2,
+    "maxPuffs": 130,
+    "rise": 1.9,
+    "carried": 0.55,
+    "spread": 0.9,
+    "weight": 2.5,
+    "from": 5,
+    "full": 17,
+    "lessSmoke": 0.5
+  },
   "reflectionScale": 0.5
 }

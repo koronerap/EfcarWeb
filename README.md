@@ -27,8 +27,13 @@ The default keys are in `src/data/controls.json`. What a player changes in the s
 - `bloom` lets everything brighter than `threshold` glow.
 - `caustics` is the net of light on shallow water and on the quay, up to `reach` metres from the shore.
 - `sorrow` takes the colours away between `startsAt` and `fullAt` of the drift mood.
+- `headlightShadow` belongs to the two headlights, which draw their shadows in turns.
+- `surroundings` is what paint, glass and metal mirror: a cube of six pictures around the car, redrawn one side per frame with everything within `range` metres.
+- `beads` are the rain drops standing on the car. The water its tyres throw up is `spray` in `src/data/atmosphere.json`.
 
-`src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, and 0 turns them off. Without `townShadows` only the car and people throw shadows.
+The cockpit of the vehicle is also what one sees through its windows, with Efe at the wheel. `windows.opacity` in `src/data/car.json` says how dark the glass is. The painted shell goes on under the windows, so `src/game/open-cabin.js` takes that lid off when a vehicle is loaded.
+
+`src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, `surroundings` sides of the cube per frame and `headlightShadows` the size of their pictures. 0 turns each of them off. Without `townShadows` only the car and people throw shadows.
 
 Materials work with light, not with screen colours. Sky and fog are the exception: their data has the colour seen on the screen, and `src/picture/tone.js` finds the light for it.
 

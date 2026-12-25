@@ -56,6 +56,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
     group,
     below,
     events,
+    within: kit.within,
     // A story scene shows its own model of a place, and no events.
     hide(name) {
       kit.hide(name);

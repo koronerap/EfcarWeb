@@ -8,17 +8,21 @@ import { addRim } from '../picture/rim.js';
 import { createBodyMotion } from './body-motion.js';
 import { createCarLamps, findLamp } from './car-lamps.js';
 import { addPattern, addWeave } from './car-paint.js';
+import { addBeads, addClearGlass, wetCar } from './car-surface.js';
 import { driftAngle } from './driving.js';
 import { radians } from './math.js';
 import { stand } from './footing.js';
+import { openCabin } from './open-cabin.js';
 import { NEON_HEIGHT, createNeon } from './neon.js';
 import { createNumberPlate } from './number-plate.js';
+import { addSurroundings } from './surroundings.js';
 import { STORY_VEHICLE, setVehicle, vehicle } from './vehicles.js';
 
 const WHEEL = { radius: 0.32, width: 0.22 }; // As modelled.
 const UNCUT = 1e4; // Metres below the road, where the cut takes nothing away.
 const NONE = 'none'; // Slots that may stay empty offer this as well.
 const OPTIONAL = ['spoiler', 'fenders', 'roof'];
+const MIRRORING = ['paint', 'glass', 'rim', 'carbon', 'metal', 'trim', 'pipe', 'plate'];
 export const rearWheels = [{}, {}]; // Left and right, on the car.
 
 function createMaterials() {
@@ -64,6 +68,9 @@ export async function createCarModel() {
   const setPattern = addPattern(materials.paint);
   const setWeave = [materials, plain, inside].map((set) => addWeave(set.carbon));
   for (const material of Object.values(materials)) if (material.isMeshStandardMaterial) addRim(material, 'car');
+  for (const name of MIRRORING) addSurroundings(materials[name]);
+  for (const name of ['paint', 'glass', 'carbon']) addBeads(materials[name]);
+  addClearGlass(materials.glass).transparent = true;
   const neon = createNeon();
 
   const root = new THREE.Group();
@@ -102,7 +109,9 @@ export async function createCarModel() {
       slots[variant] = objects;
     }
     const lamps = { head: findLamp(variants.headlights.stock[0], 'headlight'), tail: findLamp(variants.taillights.stock[0], 'taillight') };
-    bodies[name] = { group, variants, lamps, setPlate: createNumberPlate(variants.plate.stock[0]) };
+    const shell = Object.fromEntries(variants.body.stock[0].children.map((mesh) => [mesh.material.name, mesh]));
+    const top = openCabin(shell.paint, shell.glass);
+    bodies[name] = { group, variants, lamps, top, setPlate: createNumberPlate(variants.plate.stock[0]) };
   }
   await addVehicle(STORY_VEHICLE);
   const variantsOf = (name, slot) => shared[slot] ?? bodies[name].variants[slot];
@@ -142,6 +151,16 @@ export async function createCarModel() {
     [tips.at(0), tips.at(-1)].forEach((tip, i) => pipes[i].copy(tip.position).add(exhaust.position).add(exhausts.position));
   }
 
+  // One can only look inside where there is something to see.
+  let seats;
+  let closed = false;
+  function glaze() {
+    const { glass } = materials;
+    const clear = !closed && (seats || data.vehicles[vehicle.name].driver);
+    glass.opacity = clear ? data.car.windows.opacity : 1;
+    glass.depthWrite = !clear;
+  }
+
   let design; // A car from the garage. Without one it is the car of the story.
   let stance;
   let flameColor;
@@ -169,6 +188,7 @@ export async function createCarModel() {
     materials.core.color.set(car.flame.core);
     wear({ ...car.parts, ...design?.parts });
     findPipes();
+    glaze();
 
     // The tops of leaning wheels point inward and their lower edge stays on the road.
     stance = { ...car.stance, ...design?.stance };
@@ -209,6 +229,26 @@ export async function createCarModel() {
       body.updateWorldMatrix(true, false);
       cut.setComponents(0, 0, 1, -vehicle.body.windscreen.front).applyMatrix4(body.matrixWorld);
     },
+    // Everything of the car that can be seen, without its lights.
+    get shapes() {
+      return [...body.children, ...wheels.map(({ mount }) => mount)].filter((object) => !object.isLight);
+    },
+    // How high the roof is over a place of the car.
+    roofOver: (x, z) => bodies[vehicle.name].top(x, z),
+    // The cockpit seen through the windows, or nothing while it is not there.
+    setSeats(cockpit) {
+      if (cockpit) body.add(cockpit);
+      if (seats === cockpit) return;
+      seats = cockpit;
+      glaze();
+    },
+    // Dark windows, for a photo of a car whose cockpit was never loaded.
+    closeWindows(shut) {
+      closed = shut;
+      if (seats) seats.visible = !shut;
+      glaze();
+    },
+    wet: (weather, dt) => wetCar(weather.rain, data.effects.beads, dt),
     neon: neon.mesh, // Lies on the road, so it is not part of the car.
     get design() {
       return design;

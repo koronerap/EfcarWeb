@@ -10,6 +10,26 @@
     "softness": 2.6,
     "bias": 0.035
   },
+  "headlightShadow": {
+    "near": 0.4,
+    "range": 45,
+    "softness": 2.5,
+    "bias": 0.03
+  },
+  "surroundings": {
+    "size": 256,
+    "strength": 1,
+    "height": 0.9,
+    "range": 60
+  },
+  "beads": {
+    "size": 0.022,
+    "large": 0.05,
+    "bend": 0.6,
+    "seconds": 9,
+    "soakSeconds": 1.5,
+    "drySeconds": 4
+  },
   "rim": {
     "color": "#9fb8ee",
     "car": 0.8,

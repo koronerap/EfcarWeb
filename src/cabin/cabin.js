@@ -46,6 +46,8 @@ async function loadCockpit(name) {
     wheel: { object: wheel, rest: wheel.quaternion.clone(), ...part('rim').userData },
     lever: stick('lever', 'leverKnob', 'leverGrip'),
     handbrake: stick('handbrake', 'handbrakeGrip'),
+    onlyInside: ['ledge', 'wiper0', 'wiper1', 'wiper2'].map(part).filter(Boolean), // The car has its own.
+    panes: ['paneFront', 'paneLeft', 'paneRight'].map(part),
     roof: part('roof'),
     charm: part('charm'),
     dials: createDials(model, name),
@@ -218,8 +220,41 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     cockpit.charm?.rotation.set(swing.ahead.value, 0, -swing.side.value);
   }
 
+  // The cockpit stands in the scene of the driver, or in the car for those who look in
+  // through its windows. Cars with a `driver` in vehicles.json have seats of their own.
+  let outside;
+  function place(out) {
+    if (!cockpit) return;
+    const shown = out && cockpit.name === vehicle.name && !data.vehicles[vehicle.name].driver;
+    for (const part of cockpit.onlyInside) part.visible = !shown;
+    if (shown) for (const part of cockpit.panes) part.visible = false;
+    const next = shown ? cockpit : undefined;
+    if (outside === next && cockpit.model.parent) return;
+    outside = next;
+    model.setSeats(outside?.model);
+    if (!shown) scene.add(cockpit.model);
+    cockpit.model.traverse((object) => (object.receiveShadow = shown));
+  }
+  const turnWheel = () => cockpit.wheel.object.quaternion.copy(cockpit.wheel.rest).multiply(turned.setFromAxisAngle(FORWARD, -radians(data.cockpit.wheel.degrees) * model.steering));
+
   return {
     scene,
+    // Shows the cockpit through the windows of the car. True while it is there.
+    showOutside() {
+      const { ready } = this;
+      place(ready);
+      if (!outside) return false;
+      paint();
+      if (cockpit.roof) cockpit.roof.visible = true;
+      turnWheel();
+      return true;
+    },
+    // Where a driver `eyeHeight` tall sits, and the two places on the wheel he holds.
+    seat(eyeHeight) {
+      const { driver: seat } = data.cockpit;
+      const [x, y, z] = data.interiors[cockpit.name].eyes;
+      return { at: [x, y - eyeHeight + seat.up, z + seat.forward], left: onWheel(1).at, right: onWheel(-1).at };
+    },
     // False until the cockpit of this vehicle is there. It comes by itself after the first `load`.
     get ready() {
       if (cockpit?.name === vehicle.name && !coming) return true;
@@ -233,15 +268,16 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     },
     load,
     update(car, input, weather, dt) {
-      const { driver: seat, wheel } = data.cockpit;
+      const { driver: seat } = data.cockpit;
       const { efe } = driver;
+      place(false);
       const { open } = this;
       model.body.updateWorldMatrix(true, false);
       toCar.copy(model.body.matrixWorld).invert();
       paint();
       showMirrors();
       if (cockpit.roof) cockpit.roof.visible = !open;
-      cockpit.wheel.object.quaternion.copy(cockpit.wheel.rest).multiply(turned.setFromAxisAngle(FORWARD, -radians(wheel.degrees) * model.steering));
+      turnWheel();
       cockpit.dials.update(car, car.boosting ? 1 : input.throttle, dt);
 
       const [x, y, z] = data.interiors[cockpit.name].eyes;

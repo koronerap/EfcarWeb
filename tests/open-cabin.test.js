@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createSkylight, withoutLid } from '../src/game/open-cabin.js';
+
+// A level square of one metre at a height, seen from above, as two triangles.
+const square = (y, x = 0) => [
+  [[x, y, 0], [x, y, 1], [x + 1, y, 1]],
+  [[x, y, 0], [x + 1, y, 1], [x + 1, y, 0]],
+];
+
+test('only the paint under the roof goes away', () => {
+  const [lid, hood, roof] = [square(0.9), square(0.9, 1.5), square(1.3)];
+  const shell = [...lid, ...hood, ...roof];
+  assert.deepEqual(withoutLid(shell, createSkylight(shell)), [...hood, ...roof]);
+});
+
+test('what looks down or lies close to the glass stays', () => {
+  const [[a, b, c]] = square(0.9);
+  assert.equal(withoutLid([[a, c, b]], createSkylight(square(1.3))).length, 1);
+  assert.equal(withoutLid(square(0.9), createSkylight(square(0.92))).length, 2);
+});
+
+test('a triangle on the edge of the roof is cut near the edge', () => {
+  const kept = withoutLid(square(0.9), createSkylight(square(1.3, 0.3)));
+  const reach = Math.max(...kept.flat().map(([x]) => x));
+  assert.ok(reach > 0.25 && reach < 0.45, `${reach}`);
+});

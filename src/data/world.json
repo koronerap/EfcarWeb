@@ -52,7 +52,11 @@
     "lifeSeconds": 1.5,
     "startSize": 0.5,
     "endSize": 3.2,
-    "maxPuffs": 260
+    "maxPuffs": 260,
+    "rise": 0.85,
+    "carried": 0.25,
+    "spread": 1.4,
+    "weight": 0
   },
   "maxPixelRatio": 2
 }

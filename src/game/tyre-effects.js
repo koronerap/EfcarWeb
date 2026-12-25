@@ -99,7 +99,8 @@ function createSkidMarks() {
   };
 }
 
-function createSmoke() {
+// Smoke, or the water that wet tyres throw up. `getTuning` gives its values.
+function createPuffs(getTuning) {
   const uniforms = { color: { value: new THREE.Color() }, opacity: { value: 0 }, fogDensity: { value: 0 } };
   const material = new THREE.ShaderMaterial({
     uniforms,
@@ -135,7 +136,7 @@ function createSmoke() {
   let tint; // Set by a car with its own smoke.
 
   function applyData() {
-    const { smoke } = data.world;
+    const smoke = getTuning();
     uniforms.color.value.set(tint ?? smoke.color);
     uniforms.opacity.value = smoke.opacity;
     const count = Math.max(1, Math.round(smoke.maxPuffs));
@@ -155,6 +156,7 @@ function createSmoke() {
   }
   applyData();
   onDataChange('world', applyData);
+  onDataChange('atmosphere', applyData);
 
   return {
     mesh,
@@ -167,19 +169,19 @@ function createSmoke() {
     },
     update(car, wheels, amount, fogDensity, dt) {
       uniforms.fogDensity.value = fogDensity;
-      const { smoke } = data.world;
+      const smoke = getTuning();
       owed += amount * smoke.perSecond * dt;
       for (; owed >= 1; owed--) {
         const wheel = wheels[next % 2];
-        const drift = () => (Math.random() - 0.5) * 1.4;
+        const drift = () => (Math.random() - 0.5) * smoke.spread;
         Object.assign(puffs[next], {
           age: Math.random() * dt,
           x: wheel.x,
           y: ground.height(wheel.x, wheel.z) + 0.25,
           z: wheel.z,
-          vx: Math.sin(car.travel) * car.speed * 0.25 + drift(),
-          vy: 0.5 + Math.random() * 0.7,
-          vz: Math.cos(car.travel) * car.speed * 0.25 + drift(),
+          vx: Math.sin(car.travel) * car.speed * smoke.carried + drift(),
+          vy: smoke.rise * (0.6 + Math.random() * 0.8),
+          vz: Math.cos(car.travel) * car.speed * smoke.carried + drift(),
           strength: amount,
           spin: Math.random() * Math.PI * 2,
         });
@@ -197,6 +199,7 @@ function createSmoke() {
         const slow = Math.exp(-1.8 * dt);
         item.vx *= slow;
         item.vz *= slow;
+        item.vy -= smoke.weight * dt;
         item.x += item.vx * dt;
         item.y += item.vy * dt;
         item.z += item.vz * dt;
@@ -212,21 +215,26 @@ function createSmoke() {
 
 export function createTyreEffects(scene) {
   const skids = createSkidMarks();
-  const smoke = createSmoke();
-  scene.add(skids.mesh, smoke.mesh);
+  const smoke = createPuffs(() => data.world.smoke);
+  const spray = createPuffs(() => data.atmosphere.spray);
+  scene.add(skids.mesh, smoke.mesh, spray.mesh);
   return {
     // Marks lie on the ground and must not appear in its reflection.
     groundMarks: skids.mesh,
+    clouds: [smoke.mesh, spray.mesh],
     dyeSmoke: smoke.dye,
     clear() {
       skids.clear();
       smoke.clear();
+      spray.clear();
     },
-    update(car, input, dt) {
+    update(car, input, wet, dt) {
       const amount = slideAmount(car, input);
       const wheels = wheelPositions(car);
       skids.update(car, wheels, amount);
-      smoke.update(car, wheels, amount, scene.fog.density, dt);
+      smoke.update(car, wheels, amount * (1 - wet * data.atmosphere.spray.lessSmoke), scene.fog.density, dt);
+      const { from, full } = data.atmosphere.spray;
+      spray.update(car, wheels, wet * clamp((Math.abs(car.speed) - from) / (full - from), 0, 1), scene.fog.density, dt);
     },
   };
 }

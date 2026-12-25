@@ -30,7 +30,9 @@ export function addRim(material, kind) {
         float edge = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
         // The sky reaches what looks up, the ground only gives back a little.
         float sky = 0.55 + 0.45 * inverseTransformDirection(normal, viewMatrix).y;
-        outgoingLight += rimColor * pow(edge, rimPower) * sky * rimSky * rimStrength * (0.35 + 0.65 * sqrt(max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));
+        // Colours in the corners of a triangle can end up below 0 on its edge.
+        float bright = max(0.0, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));
+        outgoingLight += rimColor * pow(edge, rimPower) * sky * rimSky * rimStrength * (0.35 + 0.65 * sqrt(bright));
       }
       #include <opaque_fragment>`,
     );

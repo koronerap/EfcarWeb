@@ -1,6 +1,8 @@
 // The lamps of the car. Every headlight and every tail light throws its own light, from
 // where the model of the vehicle has it.
 import * as THREE from 'three';
+import { data, onDataChange } from '../data/index.js';
+import { onSettingsChange, settings } from '../settings.js';
 
 const AHEAD = 0.12; // Metres from the lens to where the light starts, so it misses the car.
 const HAZE_DIP = 0.04; // Rain and mist shine higher up than the road, metres down per metre.
@@ -48,6 +50,30 @@ export function createCarLamps(root, body) {
   const front = pair(body, []);
   const rear = pair(root, [6, 1.1, 1, 1.5]);
   const side = (i) => (i ? -1 : 1);
+  function applyShadows() {
+    const { near, range, softness, bias } = data.effects.headlightShadow;
+    const size = Math.round(settings.graphics.headlightShadows);
+    for (const light of front) {
+      const { shadow } = light;
+      shadow.autoUpdate = false;
+      light.castShadow = size > 0;
+      shadow.camera.near = near;
+      shadow.camera.far = range;
+      shadow.radius = softness;
+      shadow.normalBias = bias;
+      if (!size || shadow.mapSize.x === size) continue;
+      shadow.mapSize.setScalar(size);
+      shadow.map?.depthTexture?.dispose();
+      shadow.map?.dispose();
+      shadow.map = null;
+    }
+  }
+  applyShadows();
+  onDataChange('effects', applyShadows);
+  onDataChange('graphics', applyShadows);
+  onSettingsChange(applyShadows);
+
+  let turn = 0;
   let tail = new THREE.Vector3();
   let head = new THREE.Vector3();
 
@@ -79,6 +105,9 @@ export function createCarLamps(root, body) {
       });
     },
     update() {
+      // The two take turns to draw their shadows, which nobody can see and saves half.
+      turn = 1 - turn;
+      front[turn].shadow.needsUpdate = true;
       root.updateWorldMatrix(true, false);
       const { beamPositions, beamDirection } = beamUniforms;
       beamPositions.value.forEach((at, i) => root.localToWorld(at.set(side(i) * head.x, head.y, head.z + AHEAD)));

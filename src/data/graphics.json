@@ -10,7 +10,9 @@
     "mist": 22,
     "bloom": true,
     "shadowSize": 2048,
-    "townShadows": true
+    "townShadows": true,
+    "surroundings": 1,
+    "headlightShadows": 1024
   },
   "medium": {
     "resolution": 0.8,
@@ -23,7 +25,9 @@
     "mist": 12,
     "bloom": true,
     "shadowSize": 1024,
-    "townShadows": true
+    "townShadows": true,
+    "surroundings": 1,
+    "headlightShadows": 512
   },
   "low": {
     "resolution": 0.6,
@@ -36,6 +40,8 @@
     "mist": 0,
     "bloom": true,
     "shadowSize": 1024,
-    "townShadows": false
+    "townShadows": false,
+    "surroundings": 0,
+    "headlightShadows": 0
   }
 }

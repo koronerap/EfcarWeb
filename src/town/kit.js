@@ -208,7 +208,8 @@ export function createKit(kinds, map, material, terrain) {
     let shown;
     mesh.onBeforeShadow = (_, __, ___, light) => {
       shown = mesh.count;
-      const reach = Math.min(light.right * 2, data.effects.shadow.range) + SHADOW_LENGTH;
+      const { shadow, headlightShadow } = data.effects;
+      const reach = light.isPerspectiveCamera ? headlightShadow.range + REFRESH : Math.min(light.right * 2, shadow.range) + SHADOW_LENGTH;
       const beyond = kindOf.away.findIndex((metres) => metres > reach);
       mesh.count = !settings.graphics.townShadows ? 0 : beyond < 0 ? shown : beyond;
     };
@@ -229,6 +230,16 @@ export function createKit(kinds, map, material, terrain) {
   let hidden;
   return {
     group,
+    // Leaves out what stands further away than this, for as long as `draw` takes.
+    within(metres, draw) {
+      const counts = drawn.map(({ mesh }) => mesh.count);
+      for (const { mesh, kindOf } of drawn) {
+        const beyond = kindOf.away.findIndex((away) => away > metres + REFRESH);
+        if (beyond >= 0) mesh.count = beyond;
+      }
+      draw();
+      drawn.forEach(({ mesh }, i) => (mesh.count = counts[i]));
+    },
     places: (name) => drawn.find(({ mesh }) => mesh.name === name)?.spots ?? [],
     // A story scene brings its own model of the place it plays at.
     hide(name) {
