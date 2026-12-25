@@ -30,20 +30,27 @@ function step(car, input, { engine, nitro, grip, drift, steering, slope, score, 
   const angle = driftAngle(car);
   const fastEnough = car.speed > drift.minSpeed;
   const sliding = car.looseness > 0.2 && Math.abs(angle) > radians(drift.exitAngle);
-  const loosen = fastEnough && (input.handbrake || sliding);
+  // A slide starts at speed only, but it lives on when the car slows down in a bend.
+  const loosen = fastEnough ? input.handbrake || sliding : sliding && car.speed > drift.endSpeed;
   car.looseness = approach(car.looseness, loosen ? 1 : 0, (loosen ? drift.looseningRate : drift.recoveryRate) * dt);
 
   // With grip, steering sets the turning circle and travel follows the nose.
   const speed = Math.abs(car.speed);
-  const gripTurn = car.steer * Math.min(speed / grip.turnRadius, grip.corneringForce / Math.max(speed, 1)) * Math.sign(car.speed);
+  // Slow cars turn a little tighter.
+  const pace = Math.min(1, speed / drift.minSpeed);
+  const gripTurn = car.steer * Math.min(speed / mix(grip.slowTurnRadius, grip.turnRadius, pace), grip.corneringForce / Math.max(speed, 1)) * Math.sign(car.speed);
 
   // While loose, the slide itself curves the path and steering changes the angle.
-  const slideTurn = (drift.corneringForce * Math.sin(angle)) / Math.max(speed, drift.minSpeed);
+  // Below the speed where slides start, the car turns less the slower it rolls, so it
+  // follows a tight bend and never spins on the spot.
+  // Nitro pushes where the nose points, which bends the path further into the turn.
+  const push = car.boosting ? nitro.acceleration * nitro.driftTurn : 0;
+  const slideTurn = (pace * (drift.corneringForce + push) * Math.sin(angle)) / Math.max(speed, drift.minSpeed);
   const maxAngle = radians(drift.maxAngle);
   const deeper = car.steer * angle > 0;
   const room = deeper ? clamp(1 - Math.abs(angle) / maxAngle, 0, 1) : 1;
   const align = mix(drift.alignWithoutThrottle, drift.alignWithThrottle, input.throttle);
-  const angleRate = car.steer * radians(drift.steerRate) * room - angle * align;
+  const angleRate = car.steer * radians(drift.steerRate) * room * pace - angle * align;
 
   // The body needs a moment to follow, so entering and leaving a drift flows.
   const loose = car.looseness * car.looseness * (3 - 2 * car.looseness);
@@ -87,7 +94,11 @@ function updateSpeed(car, input, engine, nitro, slope, dt) {
   const before = car.speed;
   const power = updateGear(car, engine, dt);
   const maxSpeed = car.boosting ? nitro.maxSpeed : engine.maxSpeed;
-  if (car.boosting) car.speed += nitro.acceleration * (1 - car.speed / maxSpeed) * dt;
+  if (car.boosting) {
+    // In a slide only a part of the push goes the way the car slides.
+    const share = mix(1, nitro.driftPush, car.looseness * clamp(Math.abs(Math.sin(driftAngle(car))) * 2, 0, 1));
+    car.speed += nitro.acceleration * share * (1 - car.speed / maxSpeed) * dt;
+  }
   if (input.throttle > 0) {
     if (car.speed < 0) car.speed = Math.min(0, car.speed + engine.braking * input.throttle * dt);
     else car.speed += engine.acceleration * power * input.throttle * (1 - car.speed / maxSpeed) * dt;

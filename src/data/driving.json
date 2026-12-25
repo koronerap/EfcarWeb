@@ -17,6 +17,8 @@
   "nitro": {
     "acceleration": 15,
     "maxSpeed": 56,
+    "driftTurn": 1,
+    "driftPush": 0.3,
     "burnSeconds": 2.5,
     "driftFillSeconds": 6,
     "refillSeconds": 40,
@@ -24,12 +26,14 @@
   },
   "grip": {
     "turnRadius": 7,
+    "slowTurnRadius": 5,
     "corneringForce": 17,
     "alignRate": 5,
     "yawResponse": 16
   },
   "drift": {
     "minSpeed": 8,
+    "endSpeed": 3.5,
     "looseningRate": 6,
     "recoveryRate": 1.7,
     "exitAngle": 7,

@@ -12,7 +12,7 @@ export function tuneDriving({ engine, nitro, grip, drift, ...shared }, by) {
       handbrakeBraking: engine.handbrakeBraking * by.braking,
     },
     nitro: { ...nitro, maxSpeed: nitro.maxSpeed * by.topSpeed, acceleration: nitro.acceleration * by.nitro },
-    grip: { ...grip, turnRadius: grip.turnRadius * by.turningCircle, corneringForce: grip.corneringForce * by.grip, yawResponse: grip.yawResponse * by.agility },
+    grip: { ...grip, turnRadius: grip.turnRadius * by.turningCircle, slowTurnRadius: grip.slowTurnRadius * by.turningCircle, corneringForce: grip.corneringForce * by.grip, yawResponse: grip.yawResponse * by.agility },
     drift: {
       ...drift,
       maxAngle: drift.maxAngle * by.driftAngle,

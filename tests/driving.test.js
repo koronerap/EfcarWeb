@@ -91,3 +91,34 @@ test('hills pull at the car, but it pulls away uphill and stands still by itself
   assert.ok(up > 10 && up < flat && flat < down, `${up} ${flat} ${down}`);
   for (const slope of [0.22, -0.22]) assert.equal(drive(slope, {}, 3), 0);
 });
+
+test('a slide that slows down in a bend goes on when the throttle comes back', () => {
+  const car = Object.assign(createCarState(), { speed: 12 });
+  drive(car, 1, { steer: 1, handbrake: true });
+  assert.ok(car.speed < tuning.drift.minSpeed && degrees(car) > 15, `${car.speed} m/s, angle ${degrees(car)}`);
+  drive(car, 1.5, { throttle: 1, steer: 1 });
+  assert.ok(car.speed > tuning.drift.minSpeed && degrees(car) > 30, `${car.speed} m/s, angle ${degrees(car)}`);
+});
+
+test('a car pulling away grips the road and never turns on the spot', () => {
+  const car = createCarState();
+  while (car.speed < tuning.drift.minSpeed - 0.5) {
+    drive(car, 1 / 60, { throttle: 1, steer: 1, handbrake: true });
+    assert.equal(car.looseness, 0);
+    assert.ok(Math.abs(car.turnRate) * tuning.grip.slowTurnRadius <= car.speed + 0.1);
+  }
+});
+
+test('nitro bends a slide further into the turn and keeps its angle', () => {
+  const [plain, boosted] = [false, true].map((nitro) => {
+    const car = startDrift();
+    drive(car, 0.5, { throttle: 1, steer: 0.6 });
+    car.nitro = 1;
+    const from = car.travel;
+    drive(car, 1.5, { throttle: 1, steer: 0.6, nitro });
+    return { turned: car.travel - from, angle: degrees(car), speed: car.speed };
+  });
+  assert.ok(boosted.turned > plain.turned * 1.15, `${boosted.turned} and ${plain.turned}`);
+  assert.ok(boosted.speed > plain.speed);
+  assert.ok(Math.abs(boosted.angle - plain.angle) < 4);
+});
