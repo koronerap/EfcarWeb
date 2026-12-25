@@ -9,12 +9,24 @@
       "ending": "secondEnd",
       "gift": 500,
       "after": ["messageGift"]
+    },
+    "third": {
+      "scene": "third",
+      "goal": "redLight",
+      "mood": 0.1,
+      "messages": ["messageRed", "messageYellow", "messagePart"],
+      "pace": { "firstAfter": 5, "every": 13 },
+      "meeting": "thirdLight",
+      "event": "square",
+      "ending": "thirdEnd"
     }
   },
-  "coming": "third",
+  "coming": "fourth",
   "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "driveOnSpeed": 12 },
   "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },
+  "part": { "slideSeconds": 0.7, "hitSpeed": 4, "up": 3.2, "outward": 2.5 },
   "goals": {
-    "hospital": { "at": "-60 233", "near": 7, "exit": "-60 229 180", "color": "#ff6b7a" }
+    "hospital": { "at": "-60 233", "near": 7, "exit": "-60 229 180", "color": "#ff6b7a" },
+    "redLight": { "at": "25.7 347.9 -1", "near": 9, "exit": "25.7 347.9 -1", "color": "#ff4a38", "stopSpeed": 0.6, "redWithin": 70 }
   }
 }

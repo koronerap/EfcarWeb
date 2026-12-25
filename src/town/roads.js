@@ -200,7 +200,7 @@ export function createTown(map) {
   const edge = outline(field, 0, shape.step);
   const [x, z, heading] = numbers(map.spawn);
   const shore = smoothLine(map.shore.map(numbers), false, 2);
-  const terrain = createTerrain(map.terrain, roads, Object.values(lots), shore);
+  const terrain = createTerrain(map.terrain, roads, lots, shore);
   return {
     terrain,
     height: terrain.height,

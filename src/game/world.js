@@ -196,6 +196,7 @@ export function createWorld(renderer) {
     },
     // Leaves out one place of the town, while a story scene shows its own.
     hidePlace: (name) => town.stage?.hide(name),
+    holdSignal: (at, colour) => town.stage?.signals.hold(at, colour),
     // Lights up the sky and the town for a moment.
     strike(strike, camera) {
       flash = strike.flash;

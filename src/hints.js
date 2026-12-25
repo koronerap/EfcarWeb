@@ -5,7 +5,7 @@ import { currentDevice } from './game/input.js';
 import { language, t } from './i18n.js';
 import { onSettingsChange } from './settings.js';
 
-const actions = { throttle: ['throttle'], drift: ['steer', 'handbrake'], chain: ['throttle', 'steer'], nearWall: [], nitro: ['nitro'], map: ['map'], view: ['view'] };
+const actions = { throttle: ['throttle'], drift: ['steer', 'handbrake'], chain: ['throttle', 'steer'], nearWall: [], nitro: ['nitro'], map: ['map'], view: ['view'], stop: ['brake'] };
 const gauges = { nearWall: 'nearWall', nitro: 'nitroGauge', map: 'map' }; // What a hint talks about.
 
 export function createHints(ui) {

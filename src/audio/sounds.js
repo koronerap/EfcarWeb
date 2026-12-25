@@ -10,6 +10,7 @@ import { engineRpm } from './engine-speed.js';
 
 const HIT_PAUSE = 0.18; // Seconds between two crash sounds.
 const RING = [1047, 1319]; // The two notes of the phone.
+const HORNS = [[0, 0.12, 392, 0.8], [0.5, 0.7, 330, 1], [0.95, 0.16, 440, 0.6], [1.3, 1.1, 294, 0.8]]; // Start, seconds, lower note and share of the volume.
 
 function noiseBuffer(context, seconds = 3) {
   const buffer = context.createBuffer(1, Math.round(seconds * context.sampleRate), context.sampleRate);
@@ -158,6 +159,25 @@ export async function createSoundEngine(context, output) {
       burst({ type: 'lowpass', from: 260, to: 90, seconds: 0.09, volume: volume * 1.4 });
     },
     beep: (volume) => bells([1480], 0, volume),
+    // The cars behind: each has two notes of its own and less patience than the last.
+    horn: (volume) => {
+      for (const [start, seconds, low, share] of HORNS) {
+        const now = context.currentTime + start;
+        const gain = new GainNode(context, { gain: 0 });
+        const mouth = new BiquadFilterNode(context, { type: 'lowpass', frequency: 1900, Q: 0.8 });
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(volume * share, now + 0.015);
+        gain.gain.setValueAtTime(volume * share, now + seconds);
+        gain.gain.linearRampToValueAtTime(0, now + seconds + 0.05);
+        mouth.connect(gain).connect(bus);
+        for (const note of [low, low * 1.25]) {
+          const tone = new OscillatorNode(context, { type: 'sawtooth', frequency: note });
+          tone.connect(mouth);
+          tone.start(now);
+          tone.stop(now + seconds + 0.06);
+        }
+      }
+    },
     // Wheels and doors on a hospital floor.
     doors: (volume) => {
       burst({ type: 'lowpass', from: 420, to: 80, seconds: 0.35, volume });

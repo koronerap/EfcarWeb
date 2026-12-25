@@ -17,8 +17,35 @@ export function createPhoneProp(model) {
   screen.material = new THREE.MeshBasicMaterial({ map, toneMapped: false });
   let shown;
 
+  function fillBack() {
+    const back = c.createLinearGradient(0, 0, 0, HEIGHT);
+    back.addColorStop(0, '#24405e');
+    back.addColorStop(1, '#0c141f');
+    c.fillStyle = back;
+    c.fillRect(0, 0, WIDTH, HEIGHT);
+  }
+
   return {
     model,
+    // Shows a message that arrived.
+    showText(text) {
+      const state = `${t('callerDad')}: ${text}`;
+      if (state === shown) return;
+      shown = state;
+      fillBack();
+      c.fillStyle = '#f1f5fa';
+      c.beginPath();
+      c.roundRect(24, 250, WIDTH - 48, 190, 30);
+      c.fill();
+      c.textAlign = 'left';
+      c.fillStyle = '#5a6c82';
+      c.font = font(36, 600);
+      c.fillText(t('callerDad'), 52, 312, WIDTH - 104);
+      c.fillStyle = '#17273a';
+      c.font = font(58, 700);
+      c.fillText(text, 52, 392, WIDTH - 104);
+      map.needsUpdate = true;
+    },
     // Shows an incoming call, or a call that lasts for some seconds already.
     show(ringing, seconds) {
       const clock = `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
@@ -26,11 +53,7 @@ export function createPhoneProp(model) {
       const state = `${t('callerDad')} ${line}`;
       if (state === shown) return;
       shown = state;
-      const back = c.createLinearGradient(0, 0, 0, HEIGHT);
-      back.addColorStop(0, '#24405e');
-      back.addColorStop(1, '#0c141f');
-      c.fillStyle = back;
-      c.fillRect(0, 0, WIDTH, HEIGHT);
+      fillBack();
       c.fillStyle = '#9fb4cc';
       c.beginPath();
       c.arc(WIDTH / 2, 215, 78, 0, Math.PI * 2);

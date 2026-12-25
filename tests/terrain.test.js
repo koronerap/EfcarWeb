@@ -43,6 +43,23 @@ test('all layers of the ground lie on the terrain, so none cuts through another'
   }
 });
 
+test('no grass comes through the floor of an open hall', async () => {
+  const glb = await readFile(new URL('../src/assets/sets/coast.glb', import.meta.url));
+  const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  for (const name of Object.keys(map.terrain.halls)) {
+    const { translation: [x, y, z], mesh } = nodes.find((node) => node.name === name);
+    // The base is the first thing of a hall. Both halls look straight at the coast road.
+    const { min, max } = accessors[meshes[mesh].primitives[0].attributes.POSITION];
+    const floor = y + terrain.height(x, z - max[2]) + max[1];
+    for (let aside = min[0]; aside <= max[0]; aside += 0.5) {
+      for (let ahead = min[2]; ahead <= max[2]; ahead += 0.5) {
+        const land = terrain.height(x + aside, z + ahead) + 0.1;
+        assert.ok(floor - land > 0.05, `${name}: ${(floor - land).toFixed(2)} m at ${aside} ${ahead}`);
+      }
+    }
+  }
+});
+
 test('the car stands on its wheels on a slope', () => {
   standOn({ height: (x, z) => 0.1 * z + 0.05 * x, normal: () => [0, 1, 0] });
   const body = { frontAxle: 1.3, rearAxle: -1.25, frontWheelX: 0.75 };

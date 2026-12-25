@@ -137,6 +137,7 @@ export async function createCharacter(name) {
   const headTurn = { pitch: 0, turn: 0 };
   let target;
   let talking = false;
+  let tapping = false;
   let onSyllable;
   let syllableIn = 0;
   let syllable = 0;
@@ -217,6 +218,8 @@ export async function createCharacter(name) {
     },
     // Metres per second, moves the legs. The root is moved by the caller.
     setWalking: (speed) => (walking = speed),
+    // The fingers of the right hand beat time.
+    setTapping: (next) => (tapping = next),
     // Jumps to the current expression and pose, for a cut in a scene.
     settle() {
       const { expressions, poses } = data.characters;
@@ -276,7 +279,8 @@ export async function createCharacter(name) {
       for (const arm of arms) {
         const [forward, out, twist] = angles[`${arm.which}Arm`];
         arm.pose([forward - arm.side * swing * 24, out, twist], -radians(angles[`${arm.which}Elbow`]), carried, motion.poseRate, dt);
-        arm.grip(angles[`${arm.which}Grip`]);
+        const beat = tapping && arm.side < 0 ? Math.max(0, Math.sin(time * motion.tapsPerSecond * Math.PI * 2)) * motion.tapDegrees : 0;
+        arm.grip(angles[`${arm.which}Grip`] - beat);
       }
       for (const leg of legs) {
         const [forward, out, twist] = angles[`${leg.which}Leg`];

@@ -10,7 +10,10 @@ import { WALLS } from './facades.js';
 
 const LOW = 2.2; // Metres. Lower things lean with the ground.
 const BASE = 7; // Metres a house reaches into the ground.
-const WALL = 0.6; // The base is as wide as the house is below this height.
+const WALL = 0.2; // The base is as wide as the lowest part of a house, up to this height.
+// The lamps of traffic lights, below the numbers of the walls.
+const LAMPS = { lightStop: -3, lightReady: -4, lightGo: -5 };
+export const signalUniforms = { darkLamp: { value: 0.1 } }; // How bright a lamp is that is off.
 const SHADOW_LENGTH = 30; // Metres a shadow may reach into the picture from outside.
 const REFRESH = 10; // Metres driven before the list of near things is made again.
 
@@ -55,7 +58,7 @@ export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
     for (let i = 0; i < count; i++) {
       color.toArray(tint, i * 3);
       part[i * 3] = glow[name] ?? 0;
-      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : (WALLS[name] ?? 0);
+      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : (WALLS[name] ?? LAMPS[name] ?? 0);
       part[i * 3 + 2] = tinted.includes(name) ? 1 : 0;
     }
     piece.setAttribute('color', new THREE.BufferAttribute(tint, 3));
@@ -191,7 +194,8 @@ function onGround(matrix, box, { height }) {
 
 const isHouse = ({ min, max }) => max.y > 3 && max.x - min.x > 4 && max.z - min.z > 4 && min.y > -1;
 
-// The base of a house, a little smaller than its walls, so that no faces meet.
+// The base of a house, a little smaller than its walls, so that no faces meet. Steps
+// and what stands at the door end higher than the walls and do not count.
 function baseOf({ min, max }, parts) {
   const walls = new THREE.Box3();
   for (const { geometry, matrix } of parts) {
@@ -200,7 +204,7 @@ function baseOf({ min, max }, parts) {
     for (let i = 0; i < position.count; i++) {
       at.fromBufferAttribute(position, i);
       if (matrix) at.applyMatrix4(matrix);
-      if (at.y < WALL) walls.expandByPoint(at);
+      if (at.y < min.y + WALL) walls.expandByPoint(at);
     }
   }
   if (walls.isEmpty()) walls.set(min, max);
@@ -230,7 +234,7 @@ export function createKit(kinds, map, material, terrain) {
     mesh.count = 0;
     mesh.castShadow = mesh.receiveShadow = true;
     // Only what stands near enough throws its shadow into the picture.
-    const kindOf = { away: [] };
+    const kindOf = { away: [], near: [] };
     let shown;
     mesh.onBeforeShadow = (_, __, ___, light) => {
       shown = mesh.count;
@@ -267,6 +271,15 @@ export function createKit(kinds, map, material, terrain) {
       drawn.forEach(({ mesh }, i) => (mesh.count = counts[i]));
     },
     places: (name) => drawn.find(({ mesh }) => mesh.name === name)?.spots ?? [],
+    // Changes which lamps of a traffic light are on.
+    light(name, spot, lamps) {
+      const { own, kindOf } = drawn.find(({ mesh }) => mesh.name === name);
+      spot.color.setRGB(lamps, 0, 0, THREE.LinearSRGBColorSpace);
+      const i = kindOf.near.indexOf(spot);
+      if (i < 0) return;
+      own.setX(i, lamps);
+      own.needsUpdate = true;
+    },
     // A story scene brings its own model of the place it plays at.
     hide(name) {
       hidden = name;
@@ -281,6 +294,7 @@ export function createKit(kinds, map, material, terrain) {
         for (const spot of spots) spot.away = Math.hypot(spot.x - x, spot.z - z) - spot.size;
         const near = spots.filter(({ away }) => away <= Math.min(range, view) + REFRESH).sort((a, b) => a.away - b.away);
         kindOf.away = near.map(({ away }) => away);
+        kindOf.near = near;
         for (const spot of near) {
           mesh.setMatrixAt(count, spot.matrix);
           spot.color.toArray(own.array, count * 4);

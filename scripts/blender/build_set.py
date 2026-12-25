@@ -311,10 +311,31 @@ def phone_holder(m):
     seat.rotation_mode = "XYZ"
 
 
+def part_box(m):
+    """A small parcel. It stands on the origin."""
+    parts = [box([0, 0.06, 0], [0.2, 0.12, 0.15], m["cardboard"], 0.004)]
+    # The tape goes around it, a little proud of the cardboard.
+    parts.append(box([0, 0.06, 0], [0.034, 0.123, 0.153], m["tape"], 0.003))
+    parts.append(box([0.062, 0.1205, 0.02], [0.052, 0.003, 0.07], m["label"], 0.001))
+    flat(parts, "partBox", 35)
+
+
+def file(m):
+    """An open folder with papers, seen by whoever stands behind -z. Held at the origin."""
+    parts = []
+    for side in (1, -1):
+        turn = side * np.radians(9)
+        lean = lambda p, t=turn: np.stack([p[:, 0] * np.cos(t), p[:, 1] + np.abs(p[:, 0]) * np.sin(abs(t)), p[:, 2]], 1)
+        parts.append(move(box([side * 0.115, 0.0, 0.0], [0.224, 0.005, 0.31], m["file"], 0.002), lean))
+        parts.append(move(box([side * 0.112, 0.006, 0.0], [0.2, 0.006, 0.285], m["sheet"], 0.001), lean))
+    parts.append(box([0, -0.001, 0], [0.012, 0.007, 0.31], m["file"], 0.002))
+    flat(parts, "file", 35)
+
+
 INTERIOR_EXTRAS = {"wiperLeft": lambda m: wiper(m, "wiperLeft", -0.02), "wiperRight": lambda m: wiper(m, "wiperRight", -0.6), "phoneHolder": phone_holder}
 EXTRAS = {"interior": INTERIOR_EXTRAS}
 
-SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, **PLACES}
+SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, **PLACES}
 
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1 :]

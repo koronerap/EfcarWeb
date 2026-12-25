@@ -1,0 +1,7 @@
+{
+  "greenSeconds": 9,
+  "yellowSeconds": 2,
+  "clearSeconds": 2,
+  "readySeconds": 1.2,
+  "dark": 0.1
+}

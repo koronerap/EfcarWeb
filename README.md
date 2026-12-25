@@ -108,7 +108,7 @@ The cockpits were built once by `scripts/blender/build_cockpits.py` and are chan
 
 The speedometer and the nitro gauge around it are in `src/data/hud.json`, the Hud tab. `refillSeconds` in `src/data/driving.json` says how long an empty nitro tank takes to fill by itself.
 
-Free driving happens in the town by the sea. `src/data/map.json`, the Map tab of the F2 panel, holds the roads as points (`x z`), the open lots, the coast, colours, lights and which windows are lit. The asphalt, kerbs, pavements, walls and both maps follow from it by themselves. The heights are there as well: `terrain.spots` are `x z height`, and a smooth surface runs through them. Roads and lots lie on it level from side to side (`src/town/terrain.js`). Everything in Blender stands on flat ground and the game lifts it onto the terrain, so a changed height needs no new export. Roads with `canyon` are cut into the mountain, with rock on the upper side and a drop on the lower one (`terrain.canyon`). Every road belongs to one of the `regions`, whose names are written on the big map at the given spot (`regionCoast` in the locale files).
+Free driving happens in the town by the sea. `src/data/map.json`, the Map tab of the F2 panel, holds the roads as points (`x z`), the open lots, the coast, colours, lights and which windows are lit. The asphalt, kerbs, pavements, walls and both maps follow from it by themselves. The heights are there as well: `terrain.spots` are `x z height`, and a smooth surface runs through them. `terrain.halls` are buildings with an open floor, whose ground is as high as the lot in front of them. Roads and lots lie on it level from side to side (`src/town/terrain.js`). Everything in Blender stands on flat ground and the game lifts it onto the terrain, so a changed height needs no new export. Roads with `canyon` are cut into the mountain, with rock on the upper side and a drop on the lower one (`terrain.canyon`). Every road belongs to one of the `regions`, whose names are written on the big map at the given spot (`regionCoast` in the locale files).
 
 Buildings, trees and street furniture are `art/coast.blend`. They were placed once by a script and are moved by hand from then on. Copies share their mesh, so a change to one bench changes all of them. Use Alt+D for another copy. Save, then export only this file:
 
@@ -118,7 +118,9 @@ The game reads the name of the mesh, not of the object. A light in `map.json` be
 
 `build_coast.py` made the first version from the models in `town_kit.py` and refuses to replace the file without `--replace`. `-- --models bench lamp` makes only these models anew and keeps the placement.
 
-The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. Their buildings are grey boxes for now, and places of the story are orange. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`. In the canyon it also sets the guard rails, bend signs and boulders by the shape of the terrain, so build `hill` again after changing the heights there.
+The other regions are files of their own: `art/centre.blend`, `oldTown.blend`, `industry.blend` and `hill.blend`. Their trees, lamps and street furniture are links to the models of `coast.blend`, so a changed bench changes everywhere, and only their places are exported. Keep the files in the same folder. The buildings of the centre are in `centre.blend` itself and were made by `centre_kit.py`. Those of the other regions are grey boxes for now, and places of the story are orange there. `build_regions.py -- centre` made the first placement and refuses to replace a file without `--replace`. In the canyon it also sets the guard rails, bend signs and boulders by the shape of the terrain, so build `hill` again after changing the heights there.
+
+Stop lines and zebra crossings follow from the roads (`src/town/crossings.js`). A `trafficLight` or `trafficMast` belongs to the stop line beside it and takes turns with the others at its junction. How long each colour lasts is in `src/data/signals.json`, the Signals tab. `npm test` finds lights without a stop line, and streets of the centre without a light.
 
 After moving a road that meets the coast, run `make_way.py`. It moves what stands on the new road to the scene "Made way" of `coast.blend`, deletes nothing, and brings things back when a road leaves their place.
 
@@ -132,7 +134,7 @@ The cafe and the hospital are models of the story and are placed by `landmarks` 
 - a `route` such as `ring 425 1272`: the road in `map.json`, the metre it starts at and the metre it ends at. A smaller second number runs the other way,
 - three `goals` and the `money` for each. Goals reached before pay `repeatShare` of it.
 
-The name comes from the locale files (`eventSeafront` for `seafront`). Barriers close every side street, bay and lot along the route by themselves. `npm test` lets a self-driving car take every event, looks for gaps in the barriers and for things standing where the finish gate goes.
+The name comes from the locale files (`eventSeafront` for `seafront`). On a closed road the numbers may lead around it several times, as in `plaza 200 -453`. Barriers close every side street, bay and lot along the route by themselves. `npm test` lets a self-driving car take every event, looks for gaps in the barriers and for things standing where the finish gate goes.
 
 `freeDrift` is the pay for a chain outside of events. A crash loses it. Money and results belong to a saved game. Free driving with the cars of the garage pays nothing.
 
@@ -153,6 +155,8 @@ A saved game drives the car from `src/data/car.json` until the player enters a s
 - the drift event named in `event`, or
 - the arrival at a place in `goals`, named in `goal`. The scene then begins with a call that the player answers while driving. Until the arrival it rains by `mood` and the `messages` come in one by one. There is no time limit. `ending` is the last scene, `gift` the money it brings and `after` the messages that follow it.
 
+A chapter may also have a `meeting`, a scene shown at its goal, followed by its `event`. One star there leads to the `ending`. Until the meeting that event is not in the town. A goal with `stopSpeed` waits until the car stands still, and its traffic light stays red for a car within `redWithin` metres. `pace` gives the messages of one chapter their own times. `part` says when the parcel flies off the bonnet.
+
 `call` and `messages` hold the times. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.
 
 ## Story scenes
@@ -163,6 +167,6 @@ The first chapter teaches the moves while the player drives. When each hint appe
 
 The drive behind the main menu and its camera shots are in `src/data/showcase.json`. `routes` lists the roads of the town it takes in turn, written like those of the drift events.
 
-Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
+Scenes are described shot by shot: length, camera, who stands where, poses, spoken line, music and weather. Whatever a shot leaves out stays as it was in the shot before. A scene with a `goal` plays where that goal of `missions.json` is: x is to the left of the waiting car and z ahead of it. `signal` sets its traffic light, `headlights` dims the car for people in front of it, and `props` says who holds what. On the Story tab of the F2 panel you can choose a shot, repeat it and change it while it plays. Spoken lines are in `src/locales`.
 
 `places` lists the models of every place a shot can use as its `location`. The place `road` follows the player's own car along the `drive` of the scene, a route like those of the drift events. The models are in `art` and exported like the characters. `build_set.py` made the first versions. `-- --add interior` only adds what a file lacks.

@@ -165,7 +165,7 @@ export const facadePaint = `
           float wallBlur = fwidth(onWall.x) + fwidth(onWall.y);
           float paneBlur = fwidth(onPane.x) + fwidth(onPane.y);
           float seed = floor(vOwn.a * 997.0);
-          if (vPart.y < -0.5 && abs(vFace.y) < 0.5) {
+          if (vPart.y < -0.5 && vPart.y > -2.5 && abs(vFace.y) < 0.5) {
             float share = smoothstep(wallRange, wallRange * 0.6, seen);
             if (share > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, wallAt(diffuseColor.rgb, vPart.y, seed, onWall, wallBlur, bump), share);
             bump *= share;

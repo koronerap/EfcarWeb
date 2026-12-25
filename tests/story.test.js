@@ -15,7 +15,7 @@ test('every shot refers to things that exist', () => {
       const where = `${name}.${shotName}`;
       location = shot.location ?? location;
       // `ear` and the handles are parts of a character and of the stretcher.
-      const places = { ...characters.cast, ...story.points[location], flowers: 1, phone: 1, page: 1, camera: 1, handleLeft: 1, handleRight: 1 };
+      const places = { ...characters.cast, ...story.points[location], ...story.held.props, flowers: 1, phone: 1, page: 1, camera: 1, handleLeft: 1, handleRight: 1 };
       assert.ok(story.places[location] && (shot.location !== 'hospital' || shot.stretcher), where);
       assert.ok(shot.seconds > 0 && shot.camera, where);
       for (const [who, actor] of Object.entries(shot.actors ?? {})) {
@@ -32,6 +32,10 @@ test('every shot refers to things that exist', () => {
         const name = shot.line.name ?? `name${person[0].toUpperCase()}${person.slice(1)}`;
         assert.ok(en[name] && tr[name], `${where} ${name}`);
         assert.ok(shot.line.after < shot.seconds, `${where} speaks too late`);
+      }
+      for (const [prop, place] of Object.entries(shot.props ?? {})) {
+        const [who, side] = place.split(' ');
+        assert.ok(story.held.props[prop] && (['', 'bonnet'].includes(place) || (characters.cast[who] && ['left', 'right'].includes(side))), `${where} ${prop} at ${place}`);
       }
       if (shot.cue) assert.ok(shot.cue.name in sounds.cues, `${where} ${shot.cue.name}`);
     }

@@ -72,9 +72,10 @@ function evenOut(heights, step, reach, closed) {
   });
 }
 
-// `roads` have samples, `lots` are [x, z, width, depth, radius] and `shore` is the line
-// of the sea from one side to the other.
-export function createTerrain({ spots, cell, even, level, spread, soften, bank, canyon }, roads, lots, shore) {
+// `roads` have samples, `lots` are [x, z, width, depth, radius] by name and `shore` is the line
+// of the sea from one side to the other. `halls` are [x, z, width, depth] of buildings
+// with an open floor, by the lot in front of them, whose height they share.
+export function createTerrain({ spots, cell, even, level, spread, soften, bank, canyon, halls = {} }, roads, lots, shore) {
   const plate = createPlate(spots.map(numbers));
   // Over the last `bank` metres the land comes down to the sea.
   const shoreAt = (x) => {
@@ -87,7 +88,9 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
     const y = plate(x, z);
     return z < bank * 4 ? y * ramp(z - shoreAt(x), 0, bank) : y;
   };
-  const places = lots.map(([x, z, width, depth]) => ({ y: natural(x, z), away: (px, pz) => Math.hypot(Math.max(0, Math.abs(px - x) - width / 2), Math.max(0, Math.abs(pz - z) - depth / 2)) }));
+  const place = ([x, z, width, depth], y) => ({ x, z, width, depth, y, away: (px, pz) => Math.hypot(Math.max(0, Math.abs(px - x) - width / 2), Math.max(0, Math.abs(pz - z) - depth / 2)) });
+  const places = Object.values(lots).map((lot) => place(lot, natural(lot[0], lot[1])));
+  const floors = Object.entries(halls).map(([name, text]) => place(numbers(text), natural(lots[name][0], lots[name][1])));
   // Lots are level, so a road is already at their height when it reaches them.
   const planned = ({ x, z }) => places.reduce((y, place) => y + (place.y - y) * (1 - smooth(clamp(place.away(x, z) / even, 0, 1))), natural(x, z));
   const profiles = roads.map(({ samples, step, closed }) => evenOut(samples.map(planned), step, even, closed));
@@ -147,8 +150,7 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
       best[i] = Infinity;
     }
   });
-  lots.forEach(([x, z, width, depth], n) => {
-    const { y, away } = places[n];
+  [...places, ...floors].forEach(({ x, z, width, depth, y, away }) => {
     visit(x - width / 2 - reach, x + width / 2 + reach, z - depth / 2 - reach, z + depth / 2 + reach, (i, px, pz) => away(px, pz) < reach && count(i, away(px, pz), y));
   });
   // Toward other roads and lots the rocks end, so that streets meet in the open.

@@ -675,6 +675,120 @@
       "rightKnee": 6,
       "leftGrip": 20,
       "rightGrip": 58
+    },
+    "walkHold": {
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "head": [
+        0,
+        0,
+        0
+      ],
+      "leftArm": [
+        4,
+        9,
+        0
+      ],
+      "leftElbow": 14,
+      "rightArm": [
+        4,
+        9,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 48,
+      "rightGrip": 48
+    },
+    "offer": {
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "head": [
+        -3,
+        0,
+        5
+      ],
+      "leftArm": [
+        6,
+        8,
+        0
+      ],
+      "leftElbow": 14,
+      "rightArm": [
+        30,
+        22,
+        20
+      ],
+      "rightElbow": 128,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        0,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 40,
+      "rightGrip": 20
+    },
+    "leanOver": {
+      "spine": [
+        34,
+        0,
+        0
+      ],
+      "head": [
+        -6,
+        0,
+        0
+      ],
+      "leftArm": [
+        4,
+        9,
+        0
+      ],
+      "leftElbow": 14,
+      "rightArm": [
+        4,
+        9,
+        0
+      ],
+      "rightElbow": 14,
+      "leftLeg": [
+        -4,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        -4,
+        4,
+        6
+      ],
+      "rightKnee": 2,
+      "leftGrip": 14,
+      "rightGrip": 14
     }
   },
   "motion": {
@@ -690,7 +804,9 @@
     "breathSeconds": 3.4,
     "talkOpen": 0.8,
     "syllableSeconds": 0.15,
-    "strideMetres": 0.72
+    "strideMetres": 0.72,
+    "tapsPerSecond": 2,
+    "tapDegrees": 34
   },
   "light": {
     "key": {

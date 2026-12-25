@@ -53,13 +53,13 @@ for (const name of names) {
   });
 
   test(`${name}: the finish gate and the barriers have room`, async () => {
-    const coast = await readModels('coast');
+    const region = await readModels(map.roads[events.list[name].route.split(' ')[0]].region);
     const { route, closed } = driveEvent(name, { seconds: 0 });
     const legs = [1, -1].map((side) => pointAt(route, route.finish, side * (route.width / 2 + events.gate.beside)));
-    for (const node of coast.nodes) {
+    for (const node of region.nodes) {
       if (node.mesh === undefined) continue;
       const [x, , z] = node.translation;
-      for (const leg of legs) assert.ok(Math.hypot(leg.x - x, leg.z - z) > 1.9, `${coast.meshes[node.mesh].name} at the gate`);
+      for (const leg of legs) assert.ok(Math.hypot(leg.x - x, leg.z - z) > 1.9, `${region.meshes[node.mesh].name} at the gate`);
     }
     closed.barriers.forEach((a, i) => closed.barriers.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 1.7, `barriers at ${a.x.toFixed()} ${a.z.toFixed()}`)));
   });
@@ -92,8 +92,17 @@ test('no gap in the barriers is wide enough for a car', () => {
       }
     }
     const reached = seen.size * CELL ** 2;
-    const most = route.length * route.width;
+    const most = (route.lap || route.length) * route.width;
     assert.ok(reached > most * 0.7 && reached < most * 1.03, `${name}: ${reached.toFixed()} of ${most.toFixed()} square metres`);
+  }
+});
+
+test('laps around a closed road have no barrier across them', () => {
+  const { route, closed } = driveEvent('square', { seconds: 0 });
+  assert.ok(route.lap > 0 && route.finish - route.start > route.lap * 2);
+  for (const { x, z } of closed.barriers) {
+    const nearest = Math.min(...route.samples.map((sample) => Math.hypot(sample.x - x, sample.z - z)));
+    assert.ok(nearest > route.width / 2 - 1, `barrier at ${x.toFixed()} ${z.toFixed()}`);
   }
 });
 

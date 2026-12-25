@@ -249,6 +249,7 @@ export async function createCarModel() {
       glaze();
     },
     wet: (weather, dt) => wetCar(weather.rain, data.effects.beads, dt),
+    dimHeadlights: lamps.dim,
     neon: neon.mesh, // Lies on the road, so it is not part of the car.
     get design() {
       return design;

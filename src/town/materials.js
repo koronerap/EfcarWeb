@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { addRim } from '../picture/rim.js';
 import { causticUniforms, caustics } from './caustics.js';
 import { facadeBend, facadeCode, facadePaint, facadeUniforms, facadeVertex } from './facades.js';
+import { signalUniforms } from './kit.js';
 import { SHORE_RANGE, lightUniforms, readLight } from './light-map.js';
 
 export const hash = `
@@ -108,19 +109,20 @@ export function createTownMaterials(wetness, map) {
     shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', declare: caustics, uniforms: causticUniforms, glow: 'outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
     barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),
     // `part`: how strongly it glows, a number for windows that are lit by chance or one
-    // below 0 for walls, and how much of the building's own colour it takes.
+    // below 0 for walls and the lamps of traffic lights, and how much of the building's own
+    // colour it takes. Traffic lights keep there which of their lamps are on.
     kit: addRim(lit(standard({ vertexColors: true }), wetness, {
       key: 'kit',
       vertex: 'attribute vec3 part;\nattribute vec4 own;\nvarying vec3 vPart;\nvarying vec4 vOwn;\n' + facadeVertex.declare,
       assign: 'vPart = part;\nvOwn = own;\n' + facadeVertex.assign,
-      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows;' + facadeCode + caustics,
-      uniforms: { litWindows: { value: map.litWindows ?? 0.4 }, ...causticUniforms, ...facadeUniforms },
-      paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);' + facadePaint,
+      declare: 'varying vec3 vPart;\nvarying vec4 vOwn;\nuniform float litWindows, darkLamp;' + facadeCode + caustics,
+      uniforms: { darkLamp: signalUniforms.darkLamp, litWindows: { value: map.litWindows ?? 0.4 }, ...causticUniforms, ...facadeUniforms },
+      paint: 'diffuseColor.rgb *= mix(vec3(1.0), vOwn.rgb, vPart.z);\nfloat lamp = vPart.y < -2.5 ? mod(floor((vOwn.r + 0.25) / exp2(-3.0 - floor(vPart.y + 0.5))), 2.0) : 1.0;\ndiffuseColor.rgb *= mix(darkLamp, 1.0, lamp);' + facadePaint,
       bend: facadeBend,
       rough: 'roughnessFactor = mix(roughnessFactor, 0.12, glass);',
       glow: `
         float chance = hash(vec2(floor(vPart.y + 0.5), floor(vOwn.a * 997.0)));
-        float on = vPart.y < 0.5 ? 1.0 : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
+        float on = vPart.y < 0.5 ? lamp : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
         outgoingLight += mix(diffuseColor.rgb, room, glass) * vPart.x * on;
         if (spot.a * ${SHORE_RANGE.toFixed(1)} < 8.0) outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));`,
     }), 'town'),

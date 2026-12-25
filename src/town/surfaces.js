@@ -2,6 +2,7 @@
 // pavement, land and shore. Neighbours share their edge, so none overlap.
 import * as THREE from 'three';
 import { clamp } from '../game/math.js';
+import { findCrossings, placesOn } from './crossings.js';
 import { fill } from './fill.js';
 
 const PAVEMENT_Y = 0.12;
@@ -124,59 +125,22 @@ function stripe(from, to, width) {
 }
 
 function paint(town, map) {
-  const { dash, gap, line, crossing } = map.paint;
+  const { dash, gap, line: thin, crossing } = map.paint;
   const pieces = [];
-  const lots = Object.values(town.lots);
-  const inLot = (x, z, margin) => lots.some(([cx, cz, w, d]) => Math.abs(x - cx) < w / 2 + margin && Math.abs(z - cz) < d / 2 + margin);
-  // Another road is near its edge. The samples are kept by place, to find them quickly.
-  const beside = crossing + 4.5;
-  const reach = beside + Math.max(...town.roads.map(({ width }) => width)) / 2;
-  const cells = new Map();
-  for (const road of town.roads) {
-    for (const { x, z } of road.samples) {
-      const key = `${Math.floor(x / reach)},${Math.floor(z / reach)}`;
-      if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push({ x, z, road });
-    }
-  }
-  const meets = (own, x, z) => {
-    const [i, k] = [Math.floor(x / reach), Math.floor(z / reach)];
-    for (let di = -1; di <= 1; di++) {
-      for (let dk = -1; dk <= 1; dk++) {
-        for (const { x: sx, z: sz, road } of cells.get(`${i + di},${k + dk}`) ?? []) if (road !== own && Math.hypot(sx - x, sz - z) - road.width / 2 <= beside) return true;
-      }
-    }
-    return false;
-  };
-
-  for (const road of town.roads) {
-    const at = (along) => {
-      const place = clamp(along / road.step, 0, road.samples.length - 1.001);
-      const [a, b] = [road.samples[Math.floor(place)], road.samples[Math.floor(place) + 1]];
-      const t = place - Math.floor(place);
-      return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, heading: Math.atan2(b.x - a.x, b.z - a.z) };
-    };
-    const side = ({ x, z, heading }, lateral, ahead = 0) => [x + Math.cos(heading) * lateral + Math.sin(heading) * ahead, z - Math.sin(heading) * lateral + Math.cos(heading) * ahead];
-    const free = [];
-    for (let along = 0; along < road.length; along += 1) {
-      const { x, z } = at(along);
-      free.push(!meets(road, x, z) && !(road.closed && inLot(x, z, 9)));
-    }
+  for (const { road, free, places } of findCrossings(town, map)) {
+    const { at, side } = placesOn(road);
     for (let along = 0; along + dash < road.length; along += dash + gap) {
       const [a, b] = [Math.floor(along), Math.floor(along + dash)];
       if (!free[a] || !free[b]) continue;
       const [from, to] = [at(along), at(along + dash)];
-      pieces.push(stripe([from.x, from.z], [to.x, to.z], line));
+      pieces.push(stripe([from.x, from.z], [to.x, to.z], thin));
     }
     // Zebra crossings where a street leaves or meets another one.
-    if (road.closed) continue;
-    for (let along = 1; along < road.length - 1; along++) {
-      if (free[along] === free[along - 1]) continue;
-      const leaving = free[along];
+    for (const { along, leaving, stop: line } of places) {
       const middle = at(along + (leaving ? -crossing / 2 - 1 : crossing / 2 + 1));
       const half = road.width / 2 - 1.1;
       for (let lateral = -half; lateral <= half + 0.01; lateral += (half * 2) / Math.round(half * 2)) pieces.push(stripe(side(middle, lateral, -crossing / 2), side(middle, lateral, crossing / 2), 0.5));
-      const stop = at(along + (leaving ? 0.9 : -0.9));
+      const stop = at(line);
       const right = leaving ? 1 : -1;
       pieces.push(stripe(side(stop, right * 0.5), side(stop, right * (road.width / 2 - 0.6)), 0.35));
     }
@@ -187,7 +151,7 @@ function paint(town, map) {
     const heading = (degrees * Math.PI) / 180;
     for (let i = 0; i <= count; i++) {
       const start = [x + i * 2.9, z];
-      pieces.push(stripe(start, [start[0] + Math.sin(heading) * 5, start[1] + Math.cos(heading) * 5], line));
+      pieces.push(stripe(start, [start[0] + Math.sin(heading) * 5, start[1] + Math.cos(heading) * 5], thin));
     }
   }
   return pieces;

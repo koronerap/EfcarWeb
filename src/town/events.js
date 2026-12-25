@@ -34,7 +34,8 @@ function spotOn({ samples, step, length, closed }, along) {
 
 // The road of an event as a track. "ring 120 700" starts 120 metres along the
 // ring and ends at 700. A smaller second number runs the other way.
-// `before` metres lie behind the start and `after` metres past the finish.
+// `before` metres lie behind the start and `after` metres past the finish. On a closed
+// road the numbers may lead around it several times.
 export function createRoute(town, { route }, { before, after }) {
   const [name, from, to] = route.trim().split(/\s+/).map((part, i) => (i ? Number(part) : part));
   const road = town.roads.find((item) => item.name === name);
@@ -49,7 +50,7 @@ export function createRoute(town, { route }, { before, after }) {
     const turn = b.heading - a.heading;
     sample.curvature = Math.atan2(Math.sin(turn), Math.cos(turn)) / ((Math.min(count - 1, i + SMOOTH) - Math.max(0, i - SMOOTH)) * STEP);
   });
-  return { samples, width: road.width, length: (count - 1) * STEP, start: before, finish: before + distance };
+  return { samples, width: road.width, length: (count - 1) * STEP, start: before, finish: before + distance, lap: road.closed && distance >= road.length ? road.length : 0 };
 }
 
 // Lines of barriers: across both ends and along every side street, bay and lot
@@ -61,7 +62,8 @@ function openLines(town, route, depth) {
     const { x, z } = pointAt(route, along, side * (route.width / 2 + out));
     return [x, z];
   };
-  const lines = [[edge(0, -1), edge(0, 1)], [edge(route.length, 1), edge(route.length, -1)]];
+  // Laps have no ends to close.
+  const lines = route.lap ? [] : [[edge(0, -1), edge(0, 1)], [edge(route.length, 1), edge(route.length, -1)]];
   for (const side of [1, -1]) {
     let line = [];
     const finish = () => {
@@ -70,8 +72,12 @@ function openLines(town, route, depth) {
       if (thin.length > 1) lines.push(side > 0 ? thin : thin.reverse());
       line = [];
     };
-    for (let along = 0; along <= route.length; along += LOOK) {
-      if (town.distance(...edge(along, side, depth + ROOM)) < 0) line.push(edge(along, side));
+    const isOpen = (along) => town.distance(...edge(along, side, depth + ROOM)) < 0;
+    let from = 0;
+    // One lap, begun beside a kerb so that no line is cut in two.
+    if (route.lap) while (isOpen(from) && from < route.lap) from += LOOK;
+    for (let along = from; along <= from + (route.lap || route.length); along += LOOK) {
+      if (isOpen(along)) line.push(edge(along, side));
       else finish();
     }
     finish();

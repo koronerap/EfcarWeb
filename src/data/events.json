@@ -4,7 +4,8 @@
     "northRoad": { "type": "chain", "route": "ring 1040 1880", "goals": [7, 13, 20], "money": [150, 250, 400], "mood": 0.1 },
     "westShore": { "type": "nearWall", "route": "ring 330 -524", "goals": [4, 8, 14], "money": [150, 250, 400], "mood": 0.1 },
     "harbour": { "type": "chain", "route": "ring 880 96", "goals": [6, 11, 17], "money": [150, 250, 400], "mood": 0.35 },
-    "coastTour": { "type": "points", "route": "ring 1290 -496", "goals": [4000, 8000, 14000], "money": [300, 500, 800], "mood": 0.2 }
+    "coastTour": { "type": "points", "route": "ring 1290 -496", "goals": [4000, 8000, 14000], "money": [300, 500, 800], "mood": 0.2 },
+    "square": { "type": "chain", "route": "plaza 200 -453", "goals": [8, 16, 28], "money": [200, 300, 500], "mood": 0.5 }
   },
   "repeatShare": 0.4,
   "freeDrift": { "moneyPerThousand": 4, "smallest": 5 },

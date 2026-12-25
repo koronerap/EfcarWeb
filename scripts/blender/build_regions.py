@@ -1,7 +1,8 @@
 """Makes art/<region>.blend for the regions behind the coast: a first placement
 around their roads in src/data/map.json. Lamps, trees and street furniture are
-links to the models of art/coast.blend. Buildings are plain grey boxes until the
-region gets models of its own. Places of the story are orange.
+links to the models of art/coast.blend. The centre has its buildings from centre_kit.py.
+Those of the other regions are plain grey boxes until they get models of their own, and
+places of the story are orange there.
 
 From then on things are moved by hand in Blender, so an existing file is never
 touched without --replace. A region is read from its own roads only.
@@ -16,16 +17,18 @@ import numpy as np
 sys.path.append(str(Path(__file__).parent))
 from build_character import paint_materials
 from build_coast import LAND, MAP, PAVEMENT, ROOT, TARGET, TREES, Town, distance, facing, walk
+from centre_kit import CENTRE
 from town_kit import KIT, TAU, Model
 
 REGIONS = [name for name in MAP["regions"] if name != "coast"]
 FRONT = 1.0  # Metres between a pavement and the houses.
+WIDE = 14  # Metres. Streets from this width on get lights above the lane.
 DROP = 2.5  # Metres the ground falls away behind a guard rail.
 PINES = ("pineA", "pineB", "cypress")
 
 # Buildings along the streets, most wanted first, and the gap between them.
 STREETS = {
-    "centre": dict(houses=("greyTower", "greyBlock", "greyShop", "greyBlock", "greyTower", "greyShop"), gap=1.4, lamps=26, along=9, trees=("treeA", "treeB", "treeA", "cypress"), density=0.010, hedge=0.35),
+    "centre": dict(houses=("centreFlatA", "shopHouse", "officeBlock", "cornerFlat", "arcade", "centreFlatB", "shopHouse", "cornerFlat", "officeBlock"), gap=1.4, lamps=26, along=9, trees=("treeA", "treeB", "treeA", "cypress"), density=0.010, hedge=0.35),
     "oldTown": dict(houses=("greyHouse", "greyHouseTall", "greyHouse", "greyShop"), gap=0.8, lamps=24, along=14, trees=("treeA", "cypress", "treeB"), density=0.009, hedge=0.3),
     "industry": dict(houses=("greyHall", "greyDepot", "greyDepot"), gap=5.0, lamps=30, along=26, trees=("treeB", "pineB", "cypress"), density=0.006, hedge=0.25),
     "hill": dict(houses=(), gap=0.0, lamps=48, along=0, trees=PINES + ("pineA", "pineB"), density=0.022, hedge=0.12),
@@ -33,7 +36,7 @@ STREETS = {
 
 # Places of the story: near which spot they stand, on the closest pavement.
 PLACES = {
-    "centre": {"officeTower": (-6, 446)},
+    "centre": {"officeTower": (-6, 446), "townHall": (68, 446), "bank": (-8, 354), "hotel": (68, 354)},
     "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-309, 358)},
     "industry": {"oilShop": (210, 446)},
     "hill": {"teaHouse": (34, 1063)},
@@ -61,15 +64,6 @@ def grey(width, depth, floors, high=3.1, wall="greyWall", spread=3.4, trim="grey
                     size = [1.35, 1.3, 0.1] if along == 0 else [0.1, 1.3, 1.35]
                     b.box(center, size, "window", window=True)
     b.box([(width / max(1, int(width // spread))) * (0.5 if int(width // spread) % 2 == 0 else 0), 1.1, depth / 2], [1.2, 2.2, 0.14], trim)
-    return b
-
-
-def monument():
-    b = Model()
-    for size, y in ((13, 0.2), (10.4, 0.6), (7.8, 1.0)):
-        b.box([0, y, 0], [size, 0.44, size], "greyTrim")
-    b.box([0, 5.2, 0], [2.4, 8.2, 2.4], "greyPlace")
-    b.box([0, 9.4, 0], [3.4, 0.6, 3.4], "greyTrim")
     return b
 
 
@@ -118,19 +112,16 @@ GREY = {
     "bouldersB": lambda: boulders(8),
     "guardRail": guard_rail,
     "chevron": chevron,
-    "greyTower": lambda: grey(18, 14, 7),
-    "greyBlock": lambda: grey(15, 12, 5),
     "greyShop": lambda: grey(11, 10, 2, 3.6),
     "greyHouse": lambda: grey(9, 8, 2),
     "greyHouseTall": lambda: grey(7.5, 8.5, 3),
     "greyHall": lambda: grey(27, 17, 1, 8.5, spread=5.4),
     "greyDepot": lambda: grey(17, 13, 1, 6.5, spread=4.2),
-    "officeTower": lambda: grey(20, 15, 9, wall="greyPlace"),
     "homeFlat": lambda: grey(11, 8, 3, wall="greyPlace"),
     "kebabShop": lambda: grey(6.5, 6, 1, 3.6, wall="greyPlace"),
     "oilShop": lambda: grey(16, 11, 1, 6, wall="greyPlace"),
     "teaHouse": lambda: grey(15, 8, 1, 4, wall="greyPlace"),
-    "monument": monument,
+    **CENTRE,
 }
 
 
@@ -229,6 +220,28 @@ class Region(Town):
         return super().put(name, x, z, turn, y, scale, margin, check, shore, bounds)
 
 
+def place_signals(town):
+    """A traffic light behind every crossing, on the right of the waiting driver."""
+    region = {road["name"]: road["region"] for road in town.roads}
+    for stop in town.stops:
+        if region[stop["road"]] != town.name:
+            continue
+        ahead = np.array([np.sin(stop["heading"]), np.cos(stop["heading"])])
+        right = np.array([-ahead[1], ahead[0]])
+        wanted = np.array([stop["x"], stop["z"]]) + right * stop["width"] / 2
+        kind = "trafficMast" if stop["width"] >= WIDE else "trafficLight"
+        for step in (3.8, 3.0, 2.2, 1.4, 0.6, 0.0):
+            near = wanted + ahead * step
+            loop = min(town.edge, key=lambda line: np.linalg.norm(line - near, axis=1).min())
+            i = np.linalg.norm(loop - near, axis=1).argmin()
+            way = loop[(i + 1) % len(loop)] - loop[i - 1]
+            way = np.array([way[1], -way[0]]) / np.linalg.norm(way)
+            if town.put(kind, *(loop[i] + way * 0.7), facing(-ahead), PAVEMENT, check="street", margin=0.1, bounds=(-0.25, 0.25, -0.25, 0.25)):
+                break
+        else:
+            print("NO LIGHT", stop)
+
+
 def place_canyon(town, rng, spots, kerbs):
     """Rails where the ground falls away, signs in sharp bends, rocks below the walls."""
     points = [(point, way) for _, point, way in spots(kerbs, 3.94)]
@@ -276,17 +289,29 @@ def place_everything(town, name):
 
     if name == "centre":
         x, z = np.array(next(road["samples"] for road in town.roads if road["name"] == "plaza")).mean(0)
-        put("monument", x, z)
+        put("teaMonument", x, z)
         for k in range(8):
+            # Benches look at the fountain, with flowers between them.
             a = k / 8 * TAU + TAU / 16
-            put("bench", x + np.sin(a) * 13, z + np.cos(a) * 13, a, LAND)
-            put("treeA", x + np.sin(a + TAU / 16) * 17, z + np.cos(a + TAU / 16) * 17, a, LAND, bounds=(-1.5, 1.5, -1.5, 1.5))
+            b = a + TAU / 16
+            put("bench", x + np.sin(a) * 9.6, z + np.cos(a) * 9.6, a + np.pi, LAND)
+            put("planter", x + np.sin(b) * 9.6, z + np.cos(b) * 9.6, b, LAND)
+            if k % 2:
+                put("smallLamp", x + np.sin(b) * 12.2, z + np.cos(b) * 12.2, b, LAND)
+            else:
+                put("treeA", x + np.sin(b) * 16.5, z + np.cos(b) * 16.5, a, LAND, bounds=(-1.5, 1.5, -1.5, 1.5))
+            put("hedge", x + np.sin(a) * 18.5, z + np.cos(a) * 18.5, a, LAND)
+        for a, thing in ((0.55, "simitCart"), (2.6, "kiosk"), (4.1, "teaSet"), (4.5, "teaSet"), (4.9, "teaSet")):
+            put(thing, x + np.sin(a) * 13.6, z + np.cos(a) * 13.6, a + np.pi, LAND)
 
     for place, wanted in PLACES[name].items():
         choices = sorted(((np.hypot(*(point - wanted)), k, point, way) for k, (_, point, way) in enumerate(spots(backs, 1.6))), key=lambda c: c[:2])
         depth = town.bounds[place][3]
         if not any(put(place, *(point + way * (depth + 0.6)), facing(-way), margin=0.5) for _, _, point, way in choices[:40]):
             sys.exit(f"No room for {place}")
+
+    if name == "centre":
+        place_signals(town)
 
     for _, point, way in spots(kerbs, plan["lamps"]):
         # In the canyon they stand behind the guard rail.
@@ -383,7 +408,7 @@ if __name__ == "__main__":
         with bpy.data.libraries.load(str(TARGET), link=True, relative=True) as (source, wanted):
             wanted.meshes = [mesh for mesh in source.meshes if mesh in KIT]
         meshes = {mesh.name: mesh for mesh in wanted.meshes}
-        materials = paint_materials({part: MAP["colors"][part] for part in ("greyWall", "greyTrim", "greyPlace", "window", "metal", "concrete", "signalRed", "dark", "boardB", "cliff")})
+        materials = paint_materials(MAP["colors"])
         meshes.update({kind: build().mesh(kind, materials) for kind, build in GREY.items()})
         town = Region(name, meshes)
         for kind, x, z, turn, scale in neighbours:

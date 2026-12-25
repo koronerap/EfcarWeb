@@ -864,15 +864,22 @@ def billboard():
     return b
 
 
+def signal_head():
+    """Three lamps in a box around the origin. The game says which of them are on."""
+    b = Model()
+    b.box([0, 0, 0.13], [0.34, 0.95, 0.26], "dark")
+    for y, lamp in ((0.29, "lightStop"), (0, "lightReady"), (-0.29, "lightGo")):
+        a = np.arange(12) / 12 * TAU
+        b.rows([np.stack([np.cos(a) * 0.105, y + np.sin(a) * 0.105, np.full(12, z)], 1) for z in (0.24, 0.285)], lamp)
+        b.extrude([(0.25, y + 0.115), (0.42, y + 0.1), (0.42, y + 0.125), (0.25, y + 0.14)], -0.12, 0.12, "dark")
+    return b
+
+
 def traffic_light():
     b = Model()
     b.round([[-0.05, 0.13], [0.25, 0.13], [0.3, 0.07]], "metal", sides=8)
     b.rod([[0, 0.25, 0], [0, 3.4, 0]], 0.055, "metal", 8)
-    b.box([0, 3.0, 0.13], [0.34, 0.95, 0.26], "dark")
-    for y, color in ((3.29, "signalRed"), (3.0, "signalOff"), (2.71, "signalOff")):
-        a = np.arange(12) / 12 * TAU
-        b.rows([np.stack([np.cos(a) * 0.105, y + np.sin(a) * 0.105, np.full(12, z)], 1) for z in (0.24, 0.285)], color)
-        b.extrude([(0.25, y + 0.115), (0.42, y + 0.1), (0.42, y + 0.125), (0.25, y + 0.14)], -0.12, 0.12, "dark")
+    b.model(signal_head(), (0, 3.0, 0))
     return b
 
 

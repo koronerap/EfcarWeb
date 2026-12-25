@@ -74,6 +74,8 @@ export function createCarLamps(root, body) {
   onSettingsChange(applyShadows);
 
   let turn = 0;
+  let full = 0;
+  let share = 1;
   let tail = new THREE.Vector3();
   let head = new THREE.Vector3();
 
@@ -82,9 +84,10 @@ export function createCarLamps(root, body) {
     // down by `dip` and apart by `outward`, metres per metre, or they would dazzle every wall.
     place(lamps, { strength, range, fade, spread, softness, dip, outward }, color) {
       ({ head, tail } = lamps);
+      full = strength;
       front.forEach((light, i) => {
         light.color.set(color);
-        light.intensity = strength;
+        light.intensity = strength * share;
         light.distance = range;
         light.decay = fade;
         light.angle = THREE.MathUtils.degToRad(spread);
@@ -92,6 +95,12 @@ export function createCarLamps(root, body) {
         light.position.set(side(i) * head.x, head.y, head.z + AHEAD);
         light.target.position.set(side(i) * (head.x + outward), head.y - dip, head.z + AHEAD + 1);
       });
+    },
+    // For somebody standing in front of the car: a share of the light from the headlights.
+    dim(next) {
+      if (next === share) return;
+      share = next;
+      for (const light of front) light.intensity = full * share;
     },
     // The light behind the car comes from its tail lights, or from the `pipes` of the
     // exhaust while they burn.

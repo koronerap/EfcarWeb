@@ -48,7 +48,8 @@ import { settings } from './settings.js';
 import { createSettingsScreen } from './settings-screen.js';
 import { createCutscene } from './story/cutscene.js';
 import { createDriver } from './story/driver.js';
-import { chapterOfScene, createMission, plan } from './story/mission.js';
+import { createLoosePart } from './story/loose-part.js';
+import { chapterOfScene, createMission, hiddenEvents, plan } from './story/mission.js';
 import { createSaves, nextChapter } from './story/saves.js';
 import { chainPay, closeRoads, createRoute, eventPay, goalsReached, measures, nearestSpot } from './town/events.js';
 import { createGuide } from './town/guide.js';
@@ -105,7 +106,8 @@ async function start() {
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
   const cabin = createCabin({ renderer, picture, model, world, getPaint });
   const driver = createDriver(model, cabin);
-  const cutscene = createCutscene({ scene: world.scene, ui, sounds, music, carModel: model.root, car, calm, getTown: () => getTown(), getPaint });
+  const loosePart = createLoosePart(world.scene, model);
+  const cutscene = createCutscene({ scene: world.scene, world, ui, sounds, music, model, car, calm, getTown: () => getTown(), getPaint });
   const showcase = createShowcaseCamera({ calm });
   const garageCamera = createGarageCamera({ calm });
   function factoryParts(name) {
@@ -183,7 +185,7 @@ async function start() {
   // Everything as it is before driving off at a spot.
   function reset({ x = 0, z = 0, heading = 0, speed = 0 } = {}) {
     Object.assign(car, createCarState(), { x, z, heading, speed, travel: heading, nitro: data.driving.nitro.startAmount });
-    place = routeNow() && locate(routeNow(), x, z);
+    place = routeNow() && locate(routeNow(), x, z, event && { along: event.route.start }); // Laps pass here again.
     run = createRun();
     tutorial = undefined;
     nearby = undefined;
@@ -199,8 +201,8 @@ async function start() {
 
   // The chapter that is still to be done in an event.
   const chapterOf = (name) => {
-    const next = slot >= 0 && nextChapter(saves.slots[slot], chapters);
-    return next && data.missions.chapters[next].event === name ? next : undefined;
+    const next = slot >= 0 && plan(saves.slots[slot], data.missions);
+    return next?.event === name ? next.chapter : undefined;
   };
 
   let townKit;
@@ -231,7 +233,9 @@ async function start() {
       const [x, z] = at.split(' ').map(Number);
       starts.push({ name, type: name, shop: true, color, x, z });
     }
+    const hidden = slot < 0 ? [] : hiddenEvents(saves.slots[slot], data.missions);
     for (const [name, tuning] of Object.entries(data.events.list)) {
+      if (hidden.includes(name)) continue;
       try {
         const route = createRoute(getTown(), tuning, data.events.road);
         starts.push({ name, type: tuning.type, color: data.events.colors[tuning.type], ...pointAt(route, route.start) });
@@ -244,8 +248,8 @@ async function start() {
     minimap.setStarts(starts);
   }
 
-  function goalPlace(key = 'at') {
-    const [x, z, degrees = 0] = data.missions.goals[mission.goal][key].split(' ').map(Number);
+  function goalPlace(key = 'at', goal = mission.goal) {
+    const [x, z, degrees = 0] = data.missions.goals[goal][key].split(' ').map(Number);
     return { x, z, heading: (degrees * Math.PI) / 180 };
   }
 
@@ -253,7 +257,7 @@ async function start() {
   function continueMission() {
     const save = saves.slots[slot];
     const next = save && plan(save, data.missions);
-    const state = next && [slot, next.chapter, next.call].join();
+    const state = next && [slot, next.chapter, next.call, next.goal, next.event, next.ending].join();
     if (state !== mission?.state) mission = next && { ...next, state, phone: createMission(next, data.missions) };
     phone.hide();
   }
@@ -273,14 +277,18 @@ async function start() {
     music.setRadio(ringing ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
     phone.update({ ringing, read: save.read }, dt);
     if (!mission.goal) return;
-    const { x, z } = goalPlace();
-    if (Math.hypot(x - car.x, z - car.z) < data.missions.goals[mission.goal].near) finishMission();
+    const spot = goalPlace();
+    const { near, stopSpeed, redWithin } = data.missions.goals[mission.goal];
+    const away = Math.hypot(spot.x - car.x, spot.z - car.z);
+    // The light of the story is red for whoever comes to it.
+    if (redWithin) world.holdSignal(away < redWithin && spot, 'RED');
+    if (away < near && car.speed < (stopSpeed ?? Infinity)) reachGoal();
   }
 
-  // Leads to the place picked on the map, or to the goal of the story.
+  // Leads to the place picked on the map, or to the goal or the event of the story.
   let guideIn = 0;
   function updateGuide(dt) {
-    const target = event ? undefined : starts.find(({ name }) => name === chosen) ?? starts.find(({ type }) => type === 'goal');
+    const target = event ? undefined : starts.find(({ name }) => name === chosen) ?? starts.find(({ type }) => type === 'goal') ?? starts.find(({ name }) => slot >= 0 && name === mission?.event);
     if (target && Math.hypot(target.x - car.x, target.z - car.z) < data.minimap.arrivedAt) {
       if (target.name === chosen) chosen = undefined;
       way = undefined;
@@ -297,6 +305,11 @@ async function start() {
   // Tells about these keys once there is a town to drive around in.
   const FREE_HINTS = ['map', 'view'];
   function freeHint(save) {
+    if (mission?.goal && !event) {
+      const { redWithin } = data.missions.goals[mission.goal];
+      const { x, z } = goalPlace();
+      if (redWithin && Math.hypot(x - car.x, z - car.z) < redWithin) return { hint: 'stop', done: false };
+    }
     if (!save?.done.includes(data.tutorial.chapter) || event || nearby || mission?.phone.ringing) return undefined;
     return { hint: FREE_HINTS.find((name) => !save.learned.includes(name)), done: false };
   }
@@ -332,11 +345,20 @@ async function start() {
     });
   }
 
-  // The car reached the goal: the last scene of the chapter, and what it brought.
-  function finishMission() {
-    const name = mission.chapter;
-    const { ending, gift } = data.missions.chapters[name];
-    const spot = goalPlace('exit');
+  // The car reached the goal: the end of the chapter, or a meeting before its event.
+  function reachGoal() {
+    const { meeting, event: next } = data.missions.chapters[mission.chapter];
+    if (!meeting) return endChapter(mission.chapter);
+    film(meeting, () => {
+      saves.markSeen(slot, meeting);
+      play(next);
+    }, { card: false });
+  }
+
+  // The last scene of the chapter, and what it brought.
+  function endChapter(name) {
+    const { ending, goal, gift = 0 } = data.missions.chapters[name];
+    const spot = goalPlace('exit', goal);
     film(ending, () => {
       saves.markSeen(slot, ending);
       saves.earn(slot, gift);
@@ -352,6 +374,7 @@ async function start() {
     const stars = events.reduce((sum, [event]) => sum + (save.events[event]?.reached ?? 0), 0);
     ui.endingChapter.textContent = t('endingDone', { chapter: chapterNumber(name, chapters) });
     ui.endingTitle.textContent = chapterTitle(name);
+    ui.endingMoney.parentElement.hidden = !gift;
     ui.endingMoney.innerHTML = `<i>${moneyIcon}</i>`;
     ui.endingMoney.append(formatNumber(gift));
     ui.endingStars.innerHTML = `<i>${starIcon}</i>`;
@@ -407,6 +430,8 @@ async function start() {
     if (isNew) load(TOWN);
     else showStarts();
     setEvent(name);
+    world.holdSignal();
+    loosePart.show(Boolean(event && data.missions.chapters[chapterOf(name)]?.meeting));
     reset(event ? pointAt(event.route, event.route.start) : spot);
     sounds.start();
     openDrive(isNew);
@@ -502,6 +527,8 @@ async function start() {
     const { seconds, fadeSeconds } = data.story.chapterCard;
     await loading.cover(fadeSeconds);
     menu.close();
+    setEvent();
+    loosePart.show(false);
     ui.cutscene.hidden = false;
     ui.chapterCard.hidden = !card;
     ui.fade.style.opacity = 1;
@@ -511,6 +538,7 @@ async function start() {
       loading.cover(0);
       ui.cutscene.hidden = true;
       world.hidePlace();
+      world.holdSignal();
       world.setTrack(track, townKit);
       music.setRadio();
       next();
@@ -520,6 +548,7 @@ async function start() {
       if (slot >= 0) dressPlayer();
       world.setTrack(getTown(), townKit);
       world.hidePlace(cutscene.placeOf(name));
+      world.events?.showStarts([]);
       tyres.clear();
       await cutscene.prepare(picture);
       drawEverything(cutscene.camera);
@@ -545,8 +574,10 @@ async function start() {
     slot = index;
     const save = saves.slots[slot];
     saves.markPlayed(slot);
-    const { scene, event: first } = data.missions.chapters[nextChapter(save, chapters)] ?? {};
-    // Without an event of its own a chapter begins with a call in the town.
+    const { chapter, event: first, ending } = plan(save, data.missions);
+    if (ending) return endChapter(chapter);
+    const { scene } = data.missions.chapters[chapter] ?? {};
+    // Without an event a chapter begins with a call in the town.
     if (!first || save.seen.includes(scene)) return goTo(first);
     film(scene, () => {
       saves.markSeen(slot, scene);
@@ -602,7 +633,7 @@ async function start() {
     if (slot >= 0) {
       saves.earn(slot, money);
       saves.markEvent(slot, name, value, reached);
-      if (chapter) saves.markDone(slot, chapter);
+      if (chapter && !data.missions.chapters[chapter].ending) saves.markDone(slot, chapter);
     }
     ui.resultTitle.textContent = t(!reached ? 'goalMissed' : isPerfect(run) ? 'perfect' : 'goalReached');
     drawStars(ui.resultStars, reached, tuning.goals.length);
@@ -630,7 +661,7 @@ async function start() {
     setMode('pause');
     ui.restart.hidden = !event;
     ui.openMap.hidden = Boolean(event);
-    ui.leaveEvent.hidden = !event || Boolean(chapterOf(event.name)); // The story waits for its event.
+    ui.leaveEvent.hidden = !event || chapterOf(event.name) === data.tutorial.chapter; // The first drive is part of the story.
     if (slot >= 0) {
       ui.balance.innerHTML = moneyIcon;
       ui.balance.append(formatNumber(saves.slots[slot].money));
@@ -651,6 +682,12 @@ async function start() {
     else play(undefined, nearestSpot(track, car));
   }
 
+  // After an event the story may be waiting with its last scene.
+  function goOn() {
+    const { chapter, ending } = slot >= 0 ? plan(saves.slots[slot], data.missions) : {};
+    if (ending) endChapter(chapter);
+    else leaveEvent();
+  }
   // Back to free driving, right where the car is.
   const leaveEvent = () => goTo(undefined, { x: car.x, z: car.z, heading: car.heading });
 
@@ -737,7 +774,7 @@ async function start() {
     resume,
     restart,
     again: restart,
-    goOn: leaveEvent,
+    goOn,
     driveOn: resume,
     leaveEvent,
     openMap,
@@ -801,6 +838,7 @@ async function start() {
       place = { ...(route && locate(route, car.x, car.z, place)), gap };
     }
     settle(car, vehicle.body, dt);
+    if (loosePart.update(car, dt)) sounds.cue('doors', 0.5);
     tyres.update(car, input, weather.wet, dt);
     model.update(car, input, dt);
   }
@@ -854,7 +892,7 @@ async function start() {
 
   // What the car and the wet road mirror.
   function drawAround(camera, weather, car, all) {
-    world.renderSurroundings(car, [...model.shapes, model.neon, rain.mesh, ...tyres.clouds], all);
+    world.renderSurroundings(car, [...model.shapes, ...loosePart.shapes, ...cutscene.nearCar, model.neon, rain.mesh, ...tyres.clouds], all);
     world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
   }
 
@@ -906,7 +944,7 @@ async function start() {
     music.setDrift(listening ? cutscene.music.slow : 0);
     music.setRadio(listening ? cutscene.music : undefined);
     sounds.setActive(listening);
-    sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: 1 });
+    sounds.update({ car, input, weather, dt, pace: 1, scraping: false, engineOn: cutscene.engineOn, seaside: cutscene.seaside });
     world.strike(dark, camera);
     world.update(car, camera, weather, dt);
     rain.update(camera, weather.rain, dt, cutscene.rainGap);
@@ -1040,6 +1078,8 @@ async function start() {
       cabin,
       state: () => ({ mode, slot, level, track, place, run, tutorial, event, starts, nearby, mission }),
       play,
+      film: (name) => film(name, showTitle),
+      loosePart,
       loadTown,
       snap: () => chase.snap(car),
       // Holds the view at six numbers, eye and target, or lets go of it.
@@ -1048,7 +1088,7 @@ async function start() {
       goTo(along) {
         const { x, z, heading } = pointAt(event?.route ?? track, along);
         Object.assign(car, { x, z, heading, travel: heading });
-        place = locate(event?.route ?? track, x, z);
+        place = locate(event?.route ?? track, x, z, { along });
         chase.snap(car);
       },
     };

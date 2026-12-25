@@ -2,14 +2,52 @@
 // town around them.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
+import { findCrossings, findStops } from './crossings.js';
 import { createEventStage } from './event-stage.js';
 import { glowMaterial, instances } from './glow.js';
-import { createKit } from './kit.js';
+import { createKit, signalUniforms } from './kit.js';
 import { createLightMap, lightUniforms } from './light-map.js';
 import { createTownMaterials } from './materials.js';
 import { createRoadMarks } from './road-marks.js';
 import { createSea } from './sea.js';
+import { LAMPS, lampsOn, planStops, stopOf } from './signals.js';
 import { createSurfaces } from './surfaces.js';
+
+const SIGNALS = ['trafficLight', 'trafficMast'];
+
+// Every traffic light belongs to the stop line beside it.
+function createSignals(kit, town, map) {
+  const planned = planStops(findStops(findCrossings(town, map)));
+  const lights = SIGNALS.flatMap((name) =>
+    kit.places(name).map((spot) => {
+      const { elements } = spot.matrix;
+      spot.color = new THREE.Color();
+      const stop = stopOf({ x: spot.x, z: spot.z, heading: Math.atan2(elements[8], elements[10]) }, planned);
+      if (!stop) console.error(`No stop line at the ${name} ${spot.x.toFixed()} ${spot.z.toFixed()}`);
+      return { name, spot, stop: stop ?? { turn: 0, offset: 0 } };
+    }),
+  );
+  let time = 0;
+  let held;
+  return {
+    // Keeps the lights of the stop line at { x, z, heading } at one colour, for the
+    // story. Without a place they all take turns again.
+    hold(at, colour) {
+      held = undefined;
+      if (!at) return;
+      const stop = stopOf({ x: at.x, z: at.z, heading: at.heading + Math.PI }, planned);
+      if (stop) held = { stop, lamps: LAMPS[colour] };
+    },
+    update(dt) {
+      time += dt;
+      signalUniforms.darkLamp.value = data.signals.dark;
+      for (const light of lights) {
+        const lamps = light.stop === held?.stop ? held.lamps : lampsOn(time, light.stop, data.signals);
+        if (lamps !== light.lamps) kit.light(light.name, light.spot, (light.lamps = lamps));
+      }
+    },
+  };
+}
 
 export function createTownStage(town, { kinds = {}, events: models } = {}, asphalt) {
   const { map } = data;
@@ -19,6 +57,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   const surfaces = createSurfaces(town, map);
   const sea = createSea(map, town.shore);
   const kit = createKit(kinds, map, materials.kit, town.terrain);
+  const signals = createSignals(kit, town, map);
   const events = createEventStage(models, materials.kit);
   const below = [];
   for (const [name, geometry] of Object.entries(surfaces)) {
@@ -55,6 +94,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   group.add(glows);
 
   return {
+    signals,
     group,
     below,
     events,
@@ -80,6 +120,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       sea.update(car, dt);
       const range = Math.sqrt(-Math.log(map.view)) / fogDensity;
       kit.update(car.x, car.z, range);
+      signals.update(dt);
       events.update(car, range, fogDensity, dt);
       glow.uniforms.fogDensity.value = fogDensity * map.lamps.fog;
     },

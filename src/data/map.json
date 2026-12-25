@@ -52,6 +52,7 @@
   "terrain": {
     "cell": 4, "even": 24, "level": 5, "spread": 16, "soften": 3, "bank": 35,
     "canyon": { "wall": 9, "drop": 10, "steep": 6, "crest": 5, "back": 14, "calm": 34 },
+    "halls": { "gallery": "50 73.6 34 19", "workshop": "310 82.4 29 18" },
     "spots": [
       "-600 60 0", "-460 40 0", "-330 0 0", "-190 8 0", "-60 -4 0", "60 -4 0", "155 18 0", "300 -41 0", "430 0 0", "600 40 0",
       "-400 74 1.5", "-250 30 0", "-100 40 0", "0 13 0", "50 50 0.4", "130 58 0.6", "200 64 1", "300 0 0", "310 58 0.5", "408 86 1.5",
@@ -108,6 +109,18 @@
     "apartmentA": { "at": [0, 2, 6.6], "radius": 8, "color": "#ffd9a0", "strength": 0.5 },
     "apartmentC": { "at": [0, 2, 6.6], "radius": 9, "color": "#ffd9a0", "strength": 0.5 },
     "apartmentD": { "at": [0, 2, 6.6], "radius": 7, "color": "#ffd9a0", "strength": 0.5 },
+    "officeBlock": { "at": [0, 2.4, 8], "radius": 10, "color": "#ffe0a8", "strength": 0.6 },
+    "officeTower": { "at": [0, 3.2, 9.5], "radius": 15, "color": "#dfeaff", "strength": 1 },
+    "hotel": { "at": [0, 3, 9], "radius": 13, "color": "#ffd29a", "strength": 0.6 },
+    "bank": { "at": [0, 4, 8], "radius": 14, "color": "#ffe6b8", "strength": 0.9 },
+    "arcade": { "at": [0, 3, 6.5], "radius": 10, "color": "#ffd29a", "strength": 0.9 },
+    "townHall": { "at": [0, 4, 11], "radius": 17, "color": "#ffe6b8", "strength": 1 },
+    "cornerFlat": { "at": [0, 2.8, 7.5], "radius": 8, "color": "#ffd9a0", "strength": 0.5 },
+    "shopHouse": { "at": [0, 2.5, 6.5], "radius": 9, "color": "#ffd9a0", "strength": 0.7 },
+    "centreFlatA": { "at": [0, 2, 6.6], "radius": 8, "color": "#ffd9a0", "strength": 0.5 },
+    "centreFlatB": { "at": [0, 2, 6.6], "radius": 9, "color": "#ffd9a0", "strength": 0.5 },
+    "teaMonument": { "at": [0, 3, 0], "radius": 16, "color": "#ffd9a0", "strength": 0.9 },
+    "simitCart": { "at": [0, 1.9, 0.8], "radius": 5, "color": "#ffd29a", "strength": 0.6 },
     "lighthouse": { "at": [0, 5, 0], "radius": 16, "color": "#ffe6b8", "strength": 0.8 }
   },
   "colors": {
@@ -117,7 +130,7 @@
     "wood": "#94683f", "woodDark": "#5a3d28", "cork": "#a88457", "shutter": "#4c6f68",
     "metal": "#3c434c", "dark": "#1b1e25", "white": "#e9e6df", "yellow": "#d9a632", "red": "#b8322b",
     "window": "#ffcf87", "shopWindow": "#ffe0a8", "glassBlue": "#6f8fa0", "glassDark": "#1a2636", "solar": "#565f6a",
-    "bulb": "#ffd9a0", "lampGlass": "#ffd9a0", "panel": "#f2f7ff", "clock": "#fff0cc", "signalRed": "#ff4a38", "signalOff": "#2c3330",
+    "bulb": "#ffd9a0", "lampGlass": "#ffd9a0", "panel": "#f2f7ff", "clock": "#fff0cc", "signalRed": "#ff4a38", "lightStop": "#ff4030", "lightReady": "#ffb02e", "lightGo": "#3fe08a",
     "clinic": "#2c5f9e", "neonA": "#ff8a3c", "neonB": "#5cc8ff", "boardA": "#f08a5a", "boardB": "#ffd98a", "boardC": "#3d6f96",
     "showFloor": "#c9ccd0", "showWall": "#dfe3e8",
     "awningA": "#c9493f", "awningB": "#efe6d6", "awningC": "#2f6f8c", "awningD": "#5c8a4c",
@@ -127,7 +140,7 @@
     "rockA": "#6a6d73", "cliff": "#8f6f55", "rockB": "#54585f", "rope": "#c2a878", "net": "#3f7f7a",
     "boatA": "#c4483c", "boatB": "#2f6c9c", "boatC": "#3f8a72"
   },
-  "glow": { "bulb": 4, "clinic": 0.7, "lampGlass": 5, "window": 0.9, "shopWindow": 0.8, "panel": 2, "clock": 1.6, "signalRed": 3.5, "neonA": 2.6, "neonB": 2.6, "boardA": 0.55, "boardB": 0.7, "boardC": 0.55, "showFloor": 0.35, "showWall": 0.4 },
+  "glow": { "bulb": 4, "clinic": 0.7, "lampGlass": 5, "window": 0.9, "shopWindow": 0.8, "panel": 2, "clock": 1.6, "signalRed": 3.5, "lightStop": 3.5, "lightReady": 3, "lightGo": 2.6, "neonA": 2.6, "neonB": 2.6, "boardA": 0.55, "boardB": 0.7, "boardC": 0.55, "showFloor": 0.35, "showWall": 0.4 },
   "tinted": ["plaster"],
   "windows": ["window", "shopWindow"],
   "litWindows": 0.38,
