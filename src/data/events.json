@@ -6,7 +6,8 @@
     "harbour": { "type": "chain", "route": "ring 880 96", "goals": [6, 11, 17], "money": [150, 250, 400], "mood": 0.35 },
     "coastTour": { "type": "points", "route": "ring 1290 -496", "goals": [4000, 8000, 14000], "money": [300, 500, 800], "mood": 0.2 },
     "square": { "type": "chain", "route": "plaza 200 -453", "goals": [8, 16, 28], "money": [200, 300, 500], "mood": 0.5 },
-    "oldStreets": { "type": "nearWall", "route": "stairStreet 20 336, wallStreet 399 79", "goals": [4, 8, 12], "money": [250, 400, 600], "mood": 0.1, "passenger": "ferdi", "wears": ["tear"] }
+    "oldStreets": { "type": "nearWall", "route": "stairStreet 20 336, wallStreet 399 79", "goals": [4, 8, 12], "money": [250, 400, 600], "mood": 0.1, "passenger": "ferdi", "wears": ["tear"] },
+    "closingTime": { "type": "points", "route": "plazaWest 16 92, clinicStreet 166 268, northStreet 0 227, officeStreet 270 66, southStreet 386 200", "goals": [500, 1000, 2000], "money": [250, 400, 650], "mood": 0.15, "caller": "klod" }
   },
   "repeatShare": 0.4,
   "freeDrift": { "moneyPerThousand": 4, "smallest": 5 },

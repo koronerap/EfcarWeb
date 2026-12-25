@@ -187,7 +187,7 @@ export function createPanel({ renderer, preview, first = 'driving', readLines, s
     return [element('label', {}, element('span', { textContent: 'Preview passenger' }), choice), element('h3', { textContent: 'Shift in this vehicle' }), seat, ...pickedFields('passengers', 'Passenger', list, ['list']), ...build('passengers', rest, [])];
   }
 
-  const special = { passengers: preview && passengerFields, camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, map: mapFields };
+  const special = { passengers: preview && passengerFields, camera: cameraFields, story: showShot && storyFields, vehicles: () => pickedFields('vehicles', 'Vehicle', data.vehicles), interiors: () => pickedFields('interiors', 'Vehicle', data.interiors), events: eventFields, callers: () => pickedFields('callers', 'Caller', data.callers), map: mapFields };
   function show(file) {
     for (const tab of tabs.children) tab.ariaPressed = String(tab.dataset.file === file);
     fields.replaceChildren(...(['atmosphere', 'effects'].includes(file) && preview ? weatherPreview() : []), ...(special[file]?.() ?? build(file, data[file], [])));

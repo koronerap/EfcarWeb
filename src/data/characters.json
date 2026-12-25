@@ -223,6 +223,25 @@
         "trousers": "#2a3450",
         "shoes": "#e6e4de"
       }
+    },
+    "boss": {
+      "height": 1.02,
+      "colors": {
+        "hair": "#979ba2",
+        "skin": "#d8a07c",
+        "eyes": "#4b6478",
+        "brows": "#74787f",
+        "lips": "#b0695a",
+        "jacket": "#2e3a52",
+        "cuffs": "#26304a",
+        "shirt": "#eef0f2",
+        "tie": "#a3332f",
+        "stripe": "#e8c987",
+        "glasses": "#c9a54e",
+        "trousers": "#2b364c",
+        "shoes": "#2a1a14",
+        "soles": "#120d0b"
+      }
     }
   },
   "shared": {
@@ -1390,5 +1409,68 @@
         0
       ]
     }
+  },
+  "klod": {
+    "colors": {
+      "back": "#14283a",
+      "face": "#9ff0dc"
+    },
+    "eyes": {
+      "apart": 135,
+      "y": 235,
+      "width": 74,
+      "height": 150,
+      "line": 18,
+      "look": 46,
+      "arch": 34
+    },
+    "mouth": {
+      "y": 408,
+      "width": 170,
+      "line": 18,
+      "bend": 46,
+      "open": 95
+    },
+    "moods": {
+      "calm": {
+        "eyes": 1,
+        "smile": 0.35,
+        "tilt": 0,
+        "lookX": 0,
+        "lookY": 0
+      },
+      "glad": {
+        "eyes": 0.85,
+        "smile": 1,
+        "tilt": 0,
+        "lookX": 0,
+        "lookY": 0
+      },
+      "agree": {
+        "eyes": 0.12,
+        "smile": 1,
+        "tilt": 0,
+        "lookX": 0,
+        "lookY": 0
+      },
+      "sorry": {
+        "eyes": 0.62,
+        "smile": -0.75,
+        "tilt": 0.3,
+        "lookX": 0,
+        "lookY": 0.3
+      },
+      "thinking": {
+        "eyes": 0.8,
+        "smile": 0,
+        "tilt": 0,
+        "lookX": 0.9,
+        "lookY": -0.9
+      }
+    },
+    "moodRate": 9,
+    "talkRate": 22,
+    "blinkSeconds": 0.16,
+    "blinkEvery": 3.4
   }
 }

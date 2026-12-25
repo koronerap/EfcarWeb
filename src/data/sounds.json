@@ -63,6 +63,14 @@
     "angryMan": {
       "pitch": 132,
       "formants": 0.94
+    },
+    "klod": {
+      "pitch": 150,
+      "formants": 1.1
+    },
+    "boss": {
+      "pitch": 84,
+      "formants": 0.89
     }
   },
   "sea": {

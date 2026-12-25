@@ -2,7 +2,7 @@
 import { data, onDataChange } from '../data/index.js';
 import { loadModel } from '../models.js';
 
-const SHINY = ['bottleA', 'bottleB', 'china', 'metal', 'steel', 'glassDark', 'glassPane'];
+const SHINY = ['bottleA', 'bottleB', 'china', 'metal', 'steel', 'glassDark', 'glassPane', 'brass'];
 
 function finish(part, color) {
   const glow = data.story.glow[part];

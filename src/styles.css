@@ -213,7 +213,11 @@ th { color: var(--muted); }
 #money.shown { opacity: 1; transform: none; }
 #moneyIcon { line-height: 0; color: var(--accent); }
 #earned { grid-column: 1 / -1; justify-self: end; margin-top: 8px; font-size: 20px; color: var(--accent); }
-#goalLine { display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 600; }
+#goalLine { display: flex; justify-self: center; width: max-content; justify-content: center; align-items: center; gap: 10px; font-weight: 600; }
+#nextGoal { white-space: nowrap; transform-origin: left; }
+/* A new guess of whoever bets against the player. */
+@media (prefers-reduced-motion: no-preference) { #nextGoal.shown { animation: newGuess 700ms ease-out; } }
+@keyframes newGuess { from { color: var(--accent); transform: scale(1.35); } }
 .stars { display: inline-flex; gap: 4px; line-height: 0; }
 .stars i svg { width: 18px; height: 18px; color: rgb(255 255 255 / 0.55); }
 .stars .won svg, #eventGoals .won i:first-child svg { color: var(--accent); fill: var(--accent); }

@@ -1,0 +1,51 @@
+{
+  "klod": {
+    "voice": "klod",
+    "guess": "klodGuess",
+    "talk": {
+      "rest": 3.5,
+      "rules": {
+        "guessPassed": {
+          "passed": "next",
+          "interrupts": true,
+          "again": 0,
+          "texts": [
+            "klodHigher"
+          ]
+        },
+        "lastGuessPassed": {
+          "passed": "last",
+          "interrupts": true,
+          "again": 0,
+          "texts": [
+            "klodKnew"
+          ]
+        },
+        "hit": {
+          "hit": true,
+          "again": 8,
+          "texts": [
+            "klodExpected"
+          ]
+        },
+        "start": {
+          "drivenWithin": 40,
+          "after": 0.6,
+          "again": 15,
+          "texts": [
+            "klodReady"
+          ]
+        },
+        "slowing": {
+          "brake": true,
+          "speed": 8,
+          "after": 0.35,
+          "again": 14,
+          "texts": [
+            "klodWise"
+          ]
+        }
+      }
+    }
+  }
+}

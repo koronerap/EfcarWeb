@@ -43,6 +43,7 @@ import { createMenu, createPadSteps } from './menu.js';
 import { createMinimap } from './minimap.js';
 import { createPhone } from './phone.js';
 import { createCall } from './call.js';
+import { createCaller } from './story/caller.js';
 import { createMissionTitle } from './mission-title.js';
 import { createPicture } from './picture/picture.js';
 import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
@@ -106,6 +107,7 @@ async function start() {
   const lightning = createLightning();
   const dark = { flash: 0 };
   const call = createCall(ui, sounds);
+  const caller = createCaller(call); // Rides along on the phone in some events.
   const preview = { mood: null, passenger: '' }; // The developer panel can hold the weather here, and offer somebody a lift.
   world.scene.add(model.root, model.neon, rain.mesh);
   const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
@@ -170,6 +172,7 @@ async function start() {
     else if (mode !== 'film') delete ui.menu.dataset.garage;
     ui.hud.hidden = mode !== 'drive';
     if (mode !== 'drive') music.setRadio();
+    if (mode !== 'drive' && mode !== 'pause') call.stop();
     if (mode !== 'drive' && mode !== 'film') missionTitle.hide();
     if (mode !== 'garage' && mode !== 'film') ui.balance.hidden = true;
     ui.menu.inert = mode === 'film'; // No second click while the screen goes dark.
@@ -194,6 +197,7 @@ async function start() {
     Object.assign(car, createCarState(), { x, z, heading, speed, travel: heading, nitro: data.driving.nitro.startAmount });
     place = routeNow() && locate(routeNow(), x, z, event && { along: event.route.start }); // Laps pass here again.
     run = createRun();
+    caller.begin(event?.tuning.caller);
     tutorial = undefined;
     nearby = undefined;
     const save = saves.slots[slot];
@@ -874,22 +878,25 @@ async function start() {
     const save = saves.slots[slot];
     hints.update(tutorial ?? freeHint(save));
     eventCard.update(nearby, save?.events[nearby?.name], Boolean(save));
-    hud.update(car, run, { goal: event && describeGoal(), throttle: input.throttle }, dt, dt / pace);
+    const goal = event && describeGoal();
+    hud.update(car, run, { goal, throttle: input.throttle }, dt, dt / pace);
     minimap.update(car, place);
     if (mode === 'drive') {
       updateMission(dt / pace);
       updateGuide(dt / pace);
       if (guest() !== passenger.name) passenger.invite(guest(), event?.tuning.wears).catch(console.error);
       const way = event && { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along };
-      if (!mission?.phone.busy) passenger.listen({ hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, ...way }, dt / pace);
+      const now = { hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, brake: input.brake > 0, ...way };
+      if (!mission?.phone.busy) passenger.listen(now, dt / pace);
+      if (event) caller.listen({ ...now, reached: goal.reached, goals: goal.goals.length }, dt / pace);
     }
     sounds.update({ car, input, weather, dt, pace, scraping: place?.gap === 0 });
   }
 
   function describeGoal() {
-    const { type, goals } = event.tuning;
+    const { type, goals, caller: bets } = event.tuning;
     const value = measures[type](run);
-    return { type, goals, value, reached: goalsReached(event.tuning, value) };
+    return { type, goals, value, reached: goalsReached(event.tuning, value), guess: data.callers[bets]?.guess };
   }
 
   // The car behind the menu starts over in the dark at the end of the road.

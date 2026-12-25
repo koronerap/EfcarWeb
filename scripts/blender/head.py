@@ -358,6 +358,27 @@ def receding_hair(material):
     return shade(lighten(hair, 4200), 50)
 
 
+def swept_hair(material):
+    """Thick and grey hair blown back from the forehead."""
+    def line(a):
+        away = from_front(a)
+        return np.interp(away, [0, 0.3, 0.6, 0.85, 1.05, 1.25, 1.36, 1.75, 1.95, 2.4, np.pi], [0.222, 0.227, 0.236, 0.215, 0.175, 0.12, 0.116, 0.165, 0.085, 0.045, 0.04])
+
+    parts = [shell(line, 0.0105, 0, 132, groove=0.0012, volume=0.006)]
+    # A wave over the forehead.
+    for i, x in enumerate(np.linspace(-0.066, 0.066, 8)):
+        root = HEAD.point(np.arccos(np.clip(x / 0.1, -1, 1)), 0.228, 0.001)
+        lift = 0.047 + 0.007 * np.cos(x / 0.04)
+        parts.append(lock(root - [0, 0.004, 0.006], root + [x * 0.12, lift * 0.95, 0.017], root + [x * 0.16 + 0.004, lift * 1.02, -0.05], 0.0165, 0.62))
+    # Combed back in layers that lie on each other.
+    for ring_y, count, length, reach in ((0.255, 9, 0.075, 0.75), (0.215, 11, 0.075, 0.6), (0.165, 9, 0.07, 0.46), (0.115, 7, 0.062, 0.36)):
+        for i in range(count):
+            angle = -FRONT + (i / (count - 1) * 2 - 1) * np.pi * reach
+            back = np.sign(np.cos(angle)) * -0.3 * abs(np.cos(angle))
+            parts.append(lock(HEAD.point(angle, ring_y, 0.004), HEAD.point(angle + back * 0.5, ring_y - length * 0.4, 0.0165), HEAD.point(angle + back, ring_y - length, 0.008), 0.0165, 0.5))
+    return shade(lighten(fuse(parts, 0.0034, material, 2), 5200), 50)
+
+
 def bun_hair(material):
     """Combed back and tied in a knot."""
     def line(a):
@@ -447,7 +468,7 @@ def moustache(material, size=1.0):
     return join(parts, "moustache")
 
 
-HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "cropped": cropped_hair, "receding": receding_hair, "bun": bun_hair, "balding": balding_hair}
+HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "cropped": cropped_hair, "receding": receding_hair, "swept": swept_hair, "bun": bun_hair, "balding": balding_hair}
 
 
 def cap(radius, spread_, material):

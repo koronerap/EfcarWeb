@@ -260,11 +260,52 @@ def blazer(look, m):
         parts.append(shade(make(flap, faces, m["cuffs"]), 30))
     parts.append(shade(ball(on_front(body, 0.002, button_y - 0.012, 0.001), [0.0085, 0.0085, 0.004], m["glasses"], 14, 8), 180))
     roll = Surface([[1.3, 0.066, 0.064, -0.01], [1.38, 0.058, 0.058, -0.011], [1.42, 0.053, 0.054, -0.009], [1.5, 0.052, 0.055, -0.004]])
+    if look.get("tie"):
+        return parts + shirt_and_tie(look, m, button_y)
     a = circle(32)
     turtleneck = tube([roll.point(a, y, o) for y, o in ((1.33, 0.006), (1.37, 0.003), (1.392, 0.004), (1.396, 0.0105), (1.42, 0.0125), (1.452, 0.0105), (1.46, 0.006), (1.456, 0.0005), (1.42, -0.001))], m["collar"], bottom=False, top=False)
     parts.append(shade(turtleneck, 60))
     collar = Surface([[1.3, 0.1, 0.09, -0.008], [1.37, 0.078, 0.076, -0.012], [1.44, 0.068, 0.068, -0.012]])
     parts.append(arc_band(collar, 1.345, 1.412, 0.95, 0.0055, 0.002, m["cuffs"]))
+    return parts
+
+
+def shirt_and_tie(look, m, low):
+    """What shows in the opening of a suit."""
+    collar = Surface([[1.3, 0.074, 0.074, -0.009], [1.37, 0.0615, 0.063, -0.011], [1.44, 0.0575, 0.06, -0.009]])
+    parts = [arc_band(collar, 1.362, 1.42, 0.2, 0.0055, 0.0015, m["shirt"])]
+    chest = torso_surface(look, -0.004)
+    # The two points of the collar lie on the chest.
+    for side in (1, -1):
+        rows = []
+        for t in np.linspace(0, 1, 9):
+            inner, outer = np.interp(t, [0, 1], [0.0125, 0.044]), np.interp(t, [0, 1], [0.061, 0.048])
+            y = 1.412 - 0.078 * t
+            xs = np.linspace(inner, outer, 5)
+            tall = y - 0.012 * (xs - inner) / 0.05 * (1 - t)
+            z = np.maximum(chest.front(xs, tall), collar.front(xs, tall)) + 0.0065
+            top = np.stack([side * xs, tall, z], 1)
+            rows.append(np.concatenate([top + [0, 0, 0.0035], top[::-1] - [0, 0, 0.002]]))
+        parts.append(shade(tube(rows, m["shirt"]), 40))
+    knot_y = 1.374
+    knot = collar.point(np.array([FRONT]), knot_y, 0.015)[0]
+    top = knot[1] - 0.012
+    ys = np.linspace(top, low - 0.01, 16)
+    rows = []
+    for y in ys:
+        t = (top - y) / (top - ys[-1])
+        half = np.interp(t, [0, 0.2, 1], [0.0095, 0.015, 0.03])
+        # From the knot down to the chest, and a little fuller in the middle.
+        z = max(float(chest.front(half, y)) + 0.0075, knot[2] - 0.001 - 0.1 * (top - y))
+        rows.append(np.array([[-half, y, z - 0.003], [half, y, z - 0.003], [half, y, z + 0.001], [0, y, z + 0.0045], [-half, y, z + 0.001]]))
+    parts.append(shade(tube(rows, m["tie"]), 30))
+    # Two stripes near the end.
+    for k in (9, 11):
+        stripe = [rows[k][[4, 3, 2]] * [1.01, 1, 1] + [0, d, o] for d, o in ((-0.006, -0.001), (-0.006, 0.0012), (0.006, 0.0012), (0.006, -0.001))]
+        slope = [row + np.outer(row[:, 0] / 0.03, [0, 0.008, 0]) for row in stripe]
+        parts.append(shade(tube(slope, m["stripe"]), 30))
+    lump = loft([[-0.0165, 0.0095, 0.0075], [-0.013, 0.0115, 0.0095], [0.012, 0.0155, 0.0115], [0.0165, 0.013, 0.0095]], m["tie"], 16, 2.6)
+    parts.append(shade(move(lump, lambda p: p + knot), 50))
     return parts
 
 

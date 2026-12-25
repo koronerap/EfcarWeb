@@ -4833,6 +4833,1521 @@
           }
         }
       }
+    },
+    "fifthOffice": {
+      "goal": "officeTower",
+      "shots": {
+        "arrive": {
+          "seconds": 4.2,
+          "location": "tower",
+          "camera": {
+            "from": [
+              5.5,
+              1.3,
+              15
+            ],
+            "to": [
+              4.6,
+              1.3,
+              14.4
+            ],
+            "lookFrom": [
+              1.5,
+              1.1,
+              2
+            ],
+            "lookTo": [
+              0,
+              15,
+              -5
+            ],
+            "fov": 50,
+            "fovTo": 54
+          },
+          "mood": 0.15,
+          "engine": 1,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {},
+          "car": {
+            "from": -15,
+            "to": 0,
+            "seconds": 3.4
+          },
+          "headlights": 1,
+          "actors": {}
+        },
+        "lift": {
+          "seconds": 4.4,
+          "location": "office",
+          "engine": 0,
+          "headlights": 0,
+          "lift": [
+            0,
+            0.15
+          ],
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.25
+          },
+          "camera": {
+            "from": [
+              -1.0,
+              1.62,
+              -0.2
+            ],
+            "to": [
+              -0.7,
+              1.6,
+              0.1
+            ],
+            "lookFrom": [
+              -4.3,
+              1.35,
+              1.3
+            ],
+            "lookTo": [
+              -3.2,
+              1.4,
+              1.1
+            ],
+            "fov": 44,
+            "fovTo": 42
+          },
+          "props": {
+            "movingBox": "boxPlace"
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -5.2,
+                1.3,
+                90
+              ],
+              "to": [
+                -2.3,
+                1.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                1.05,
+                0.45,
+                -85
+              ],
+              "to": [
+                1.05,
+                0.45
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "down": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              -0.75,
+              1.62,
+              1.35
+            ],
+            "to": [
+              -0.6,
+              1.61,
+              1.25
+            ],
+            "lookFrom": [
+              0.95,
+              1.5,
+              0.4
+            ],
+            "lookTo": [
+              0.95,
+              1.5,
+              0.4
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "boss",
+            "text": "storyDownsizing",
+            "after": 0.6
+          },
+          "actors": {
+            "boss": {
+              "at": [
+                1.05,
+                0.45,
+                -85
+              ],
+              "to": [
+                1.05,
+                0.45
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "sad",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -1.2,
+                0.55,
+                90
+              ],
+              "to": [
+                -1.2,
+                0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "count": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              0.35,
+              1.62,
+              1.2
+            ],
+            "to": [
+              0.25,
+              1.62,
+              1.15
+            ],
+            "lookFrom": [
+              -1.15,
+              1.53,
+              0.5
+            ],
+            "lookTo": [
+              -1.15,
+              1.53,
+              0.5
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyHowManyPeople",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -1.2,
+                0.55,
+                90
+              ],
+              "to": [
+                -1.2,
+                0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "one": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              -0.45,
+              1.6,
+              1.05
+            ],
+            "to": [
+              -0.2,
+              1.6,
+              0.92
+            ],
+            "lookFrom": [
+              1.0,
+              1.55,
+              0.45
+            ],
+            "lookTo": [
+              1.0,
+              1.55,
+              0.45
+            ],
+            "fov": 30,
+            "fovTo": 26
+          },
+          "line": {
+            "who": "boss",
+            "text": "storyOnePerson",
+            "after": 0.8
+          },
+          "actors": {
+            "boss": {
+              "at": [
+                1.05,
+                0.45,
+                -85
+              ],
+              "to": [
+                1.05,
+                0.45
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "wheel": {
+          "seconds": 4.4,
+          "camera": {
+            "from": [
+              1.0,
+              1.55,
+              2.6
+            ],
+            "to": [
+              0.8,
+              1.5,
+              2.4
+            ],
+            "lookFrom": [
+              -3.2,
+              1.15,
+              1.1
+            ],
+            "lookTo": [
+              -1.6,
+              1.1,
+              0.3
+            ],
+            "fov": 44,
+            "fovTo": 40
+          },
+          "props": {
+            "movingBox": "boxPlace",
+            "cart": "tolga both",
+            "klod": "cart cartTop"
+          },
+          "cue": {
+            "name": "wiper",
+            "after": 0.2
+          },
+          "mind": "calm",
+          "badge": false,
+          "actors": {
+            "tolga": {
+              "at": [
+                -4.2,
+                1.3,
+                100
+              ],
+              "to": [
+                -2.35,
+                0.95
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "handleLeft",
+              "rightHand": "handleRight"
+            },
+            "efe": {
+              "at": [
+                -0.75,
+                0.75,
+                -80
+              ],
+              "to": [
+                -0.75,
+                0.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klod",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                1.05,
+                0.45,
+                -85
+              ],
+              "to": [
+                1.05,
+                0.45
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "tolga",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "badge": {
+          "seconds": 4.2,
+          "camera": {
+            "from": [
+              0.85,
+              1.62,
+              0.6
+            ],
+            "to": [
+              0.75,
+              1.58,
+              0.5
+            ],
+            "lookFrom": [
+              -0.35,
+              1.2,
+              -0.6
+            ],
+            "lookTo": [
+              -0.35,
+              1.2,
+              -0.6
+            ],
+            "fov": 44,
+            "fovTo": 42
+          },
+          "props": {
+            "klod": "klodPlace",
+            "movingBox": "boxPlace",
+            "cart": "parked"
+          },
+          "badge": true,
+          "line": {
+            "who": "tolga",
+            "text": "storyBroughtThis",
+            "after": 0.7
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                -0.6,
+                -0.02,
+                140
+              ],
+              "to": [
+                -0.6,
+                -0.02
+              ],
+              "lift": 0,
+              "pose": "leanOver",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "badgeSpot",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -1.75,
+                0.95,
+                120
+              ],
+              "to": [
+                -1.75,
+                0.95
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                1.35,
+                0.55,
+                -110
+              ],
+              "to": [
+                1.35,
+                0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hello": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              -0.12,
+              1.25,
+              0.55
+            ],
+            "to": [
+              -0.15,
+              1.2,
+              0.35
+            ],
+            "lookFrom": [
+              -0.22,
+              1.06,
+              -0.8
+            ],
+            "lookTo": [
+              -0.22,
+              1.06,
+              -0.8
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "mind": "glad",
+          "line": {
+            "who": "klod",
+            "text": "storyHelloEfe",
+            "after": 0.6
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                -2.15,
+                -0.25,
+                70
+              ],
+              "to": [
+                -2.15,
+                -0.25
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -0.95,
+                0.6,
+                160
+              ],
+              "to": [
+                -0.95,
+                0.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "nothing": {
+          "seconds": 2.5,
+          "camera": {
+            "from": [
+              0.72,
+              1.5,
+              -1.3
+            ],
+            "to": [
+              0.66,
+              1.5,
+              -1.24
+            ],
+            "lookFrom": [
+              -0.42,
+              1.42,
+              0.3
+            ],
+            "lookTo": [
+              -0.42,
+              1.42,
+              0.3
+            ],
+            "fov": 40,
+            "fovTo": 38
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyAskedNothing",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.45,
+                0.35,
+                170
+              ],
+              "to": [
+                -0.45,
+                0.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          },
+          "light": "officeSide"
+        },
+        "right": {
+          "seconds": 2.2,
+          "camera": {
+            "from": [
+              -0.15,
+              1.2,
+              0.25
+            ],
+            "to": [
+              -0.17,
+              1.18,
+              0.15
+            ],
+            "lookFrom": [
+              -0.22,
+              1.07,
+              -0.8
+            ],
+            "lookTo": [
+              -0.22,
+              1.07,
+              -0.8
+            ],
+            "fov": 32,
+            "fovTo": 30
+          },
+          "mind": "agree",
+          "line": {
+            "who": "klod",
+            "text": "storyYouAreRight",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -1.1,
+                0.6,
+                160
+              ],
+              "to": [
+                -1.1,
+                0.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "knows": {
+          "seconds": 3.2,
+          "camera": {
+            "from": [
+              1.0,
+              1.62,
+              1.5
+            ],
+            "to": [
+              0.9,
+              1.62,
+              1.4
+            ],
+            "lookFrom": [
+              -0.4,
+              1.53,
+              0.35
+            ],
+            "lookTo": [
+              -0.4,
+              1.53,
+              0.35
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "mind": "calm",
+          "line": {
+            "who": "efe",
+            "text": "storyKnowsMyJob",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.45,
+                0.35,
+                75
+              ],
+              "to": [
+                -0.45,
+                0.35
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "angry",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "job": {
+          "seconds": 2.6,
+          "camera": {
+            "from": [
+              -0.6,
+              1.62,
+              1.35
+            ],
+            "to": [
+              -0.5,
+              1.61,
+              1.25
+            ],
+            "lookFrom": [
+              1.0,
+              1.53,
+              0.45
+            ],
+            "lookTo": [
+              1.0,
+              1.53,
+              0.45
+            ],
+            "fov": 33,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "boss",
+            "text": "storyWhatWasYourJob",
+            "after": 0.6
+          },
+          "actors": {
+            "boss": {
+              "at": [
+                1.05,
+                0.45,
+                -85
+              ],
+              "to": [
+                1.05,
+                0.45
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                -1.1,
+                0.75,
+                90
+              ],
+              "to": [
+                -1.1,
+                0.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "think": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              0.55,
+              1.62,
+              1.35
+            ],
+            "to": [
+              0.35,
+              1.62,
+              1.2
+            ],
+            "lookFrom": [
+              -0.45,
+              1.55,
+              0.35
+            ],
+            "lookTo": [
+              -0.45,
+              1.55,
+              0.35
+            ],
+            "fov": 32,
+            "fovTo": 26
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.45,
+                0.35,
+                60
+              ],
+              "to": [
+                -0.45,
+                0.35
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "ceiling",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "sad": {
+          "seconds": 4.6,
+          "camera": {
+            "from": [
+              -0.05,
+              1.25,
+              0.4
+            ],
+            "to": [
+              -0.1,
+              1.2,
+              0.2
+            ],
+            "lookFrom": [
+              -0.22,
+              1.06,
+              -0.8
+            ],
+            "lookTo": [
+              -0.22,
+              1.06,
+              -0.8
+            ],
+            "fov": 33,
+            "fovTo": 31
+          },
+          "mind": "sorry",
+          "line": {
+            "who": "klod",
+            "text": "storySadDecision",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -1.1,
+                0.6,
+                160
+              ],
+              "to": [
+                -1.1,
+                0.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klodLook",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "box": {
+          "seconds": 3.6,
+          "camera": {
+            "from": [
+              -0.35,
+              1.8,
+              2.15
+            ],
+            "to": [
+              -0.32,
+              1.77,
+              1.95
+            ],
+            "lookFrom": [
+              -0.42,
+              1.28,
+              0.4
+            ],
+            "lookTo": [
+              -0.42,
+              1.28,
+              0.4
+            ],
+            "fov": 38,
+            "fovTo": 36
+          },
+          "mind": "calm",
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.45
+          },
+          "props": {
+            "klod": "klodPlace",
+            "cart": "parked",
+            "movingBox": "efe both"
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.45,
+                0.35,
+                10
+              ],
+              "to": [
+                -0.45,
+                0.35
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "movingBox",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            },
+            "boss": {
+              "at": [
+                1.35,
+                0.3,
+                -70
+              ],
+              "to": [
+                1.35,
+                0.3
+              ],
+              "lift": 0,
+              "pose": "wait",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "guess": {
+          "seconds": 5.2,
+          "camera": {
+            "from": [
+              0.95,
+              1.35,
+              0.75
+            ],
+            "to": [
+              0.85,
+              1.33,
+              0.7
+            ],
+            "lookFrom": [
+              -0.95,
+              1.1,
+              -0.1
+            ],
+            "lookTo": [
+              -1.0,
+              1.1,
+              -0.1
+            ],
+            "fov": 52,
+            "fovTo": 50
+          },
+          "lift": [
+            0.0,
+            0.2
+          ],
+          "mind": "glad",
+          "line": {
+            "who": "klod",
+            "text": "storyGuessedDrive",
+            "after": 1.0
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.6,
+                0.55,
+                -80
+              ],
+              "to": [
+                -3.2,
+                1.2
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            },
+            "tolga": {
+              "at": [
+                -2.15,
+                -0.25,
+                30
+              ],
+              "to": [
+                -2.15,
+                -0.25
+              ],
+              "lift": 0,
+              "pose": "present",
+              "expression": "happy",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
+    },
+    "fifthEnd": {
+      "goal": "officeTower",
+      "shots": {
+        "out": {
+          "seconds": 4.0,
+          "location": "tower",
+          "camera": {
+            "from": [
+              3.6,
+              1.7,
+              3.6
+            ],
+            "to": [
+              3.2,
+              1.7,
+              3.2
+            ],
+            "lookFrom": [
+              0,
+              1.5,
+              -1.4
+            ],
+            "lookTo": [
+              0,
+              1.5,
+              -1.4
+            ],
+            "fov": 42,
+            "fovTo": 40
+          },
+          "mood": 0.15,
+          "engine": 0,
+          "wipers": false,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.35
+          },
+          "phone": "",
+          "phoneHand": "right",
+          "phoneFrom": "nameKlod",
+          "phoneText": "storyGuessedDrive",
+          "flowers": "",
+          "props": {
+            "movingBox": "boss both"
+          },
+          "headlights": 0,
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                0.9,
+                180
+              ],
+              "to": [
+                0.35,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                -0.35,
+                -3.8,
+                0
+              ],
+              "to": [
+                -0.35,
+                -2.0
+              ],
+              "lift": 0.15,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "efe",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            }
+          }
+        },
+        "we": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              0.8,
+              1.62,
+              0.6
+            ],
+            "to": [
+              0.7,
+              1.62,
+              0.5
+            ],
+            "lookFrom": [
+              -0.33,
+              1.48,
+              -0.7
+            ],
+            "lookTo": [
+              -0.33,
+              1.48,
+              -0.7
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "boss",
+            "text": "storyDownsized",
+            "after": 0.6
+          },
+          "actors": {
+            "boss": {
+              "at": [
+                -0.35,
+                -0.65,
+                5
+              ],
+              "to": [
+                -0.35,
+                -0.65
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "efe",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            }
+          }
+        },
+        "count": {
+          "seconds": 2.3,
+          "camera": {
+            "from": [
+              -0.95,
+              1.66,
+              -0.5
+            ],
+            "to": [
+              -0.9,
+              1.65,
+              -0.4
+            ],
+            "lookFrom": [
+              0.35,
+              1.53,
+              0.9
+            ],
+            "lookTo": [
+              0.35,
+              1.53,
+              0.9
+            ],
+            "fov": 34,
+            "fovTo": 32
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyHowManyPeople",
+            "after": 0.4
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                0.9,
+                180
+              ],
+              "to": [
+                0.35,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "boss",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          },
+          "light": "towerSide"
+        },
+        "one": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              0.7,
+              1.6,
+              0.8
+            ],
+            "to": [
+              0.55,
+              1.6,
+              0.65
+            ],
+            "lookFrom": [
+              -0.33,
+              1.5,
+              -0.7
+            ],
+            "lookTo": [
+              -0.33,
+              1.5,
+              -0.7
+            ],
+            "fov": 33,
+            "fovTo": 29
+          },
+          "line": {
+            "who": "boss",
+            "text": "storyOnePerson",
+            "after": 0.8
+          },
+          "actors": {
+            "boss": {
+              "at": [
+                -0.35,
+                -0.65,
+                5
+              ],
+              "to": [
+                -0.35,
+                -0.65
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "efe",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            }
+          }
+        },
+        "up": {
+          "seconds": 4.2,
+          "location": "office",
+          "light": "bossRoom",
+          "chair": [
+            150,
+            870
+          ],
+          "camera": {
+            "from": [
+              3.45,
+              1.5,
+              -4.5
+            ],
+            "to": [
+              3.4,
+              1.45,
+              -4.2
+            ],
+            "lookFrom": [
+              3.1,
+              1.05,
+              -2.2
+            ],
+            "lookTo": [
+              3.1,
+              1.05,
+              -2.2
+            ],
+            "fov": 42,
+            "fovTo": 40
+          },
+          "props": {
+            "klod": "klodPlace"
+          },
+          "actors": {
+            "tolga": {
+              "at": [
+                0,
+                0,
+                0
+              ],
+              "to": [
+                0,
+                0
+              ],
+              "lift": -0.35,
+              "pose": "sit",
+              "expression": "happy",
+              "look": "",
+              "leftHand": "",
+              "rightHand": "",
+              "rides": "chair"
+            }
+          }
+        },
+        "phone": {
+          "seconds": 3.4,
+          "location": "tower",
+          "camera": {
+            "from": [
+              -0.9,
+              1.62,
+              -0.5
+            ],
+            "to": [
+              -0.85,
+              1.62,
+              -0.4
+            ],
+            "lookFrom": [
+              0.35,
+              1.5,
+              0.9
+            ],
+            "lookTo": [
+              0.35,
+              1.5,
+              0.9
+            ],
+            "fov": 36,
+            "fovTo": 34
+          },
+          "props": {
+            "movingBox": "boss both"
+          },
+          "phone": "efe",
+          "line": {
+            "who": "klod",
+            "text": "storyGuessRight",
+            "after": 0.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                0.9,
+                180
+              ],
+              "to": [
+                0.35,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "raise",
+              "expression": "puzzled",
+              "look": "phone",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                -0.35,
+                -0.65,
+                5
+              ],
+              "to": [
+                -0.35,
+                -0.65
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "sad",
+              "look": "efe",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            }
+          },
+          "light": "towerSide"
+        },
+        "wrong": {
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              -0.6,
+              1.6,
+              -0.3
+            ],
+            "to": [
+              -0.55,
+              1.6,
+              -0.2
+            ],
+            "lookFrom": [
+              0.35,
+              1.52,
+              0.9
+            ],
+            "lookTo": [
+              0.35,
+              1.52,
+              0.9
+            ],
+            "fov": 32,
+            "fovTo": 30
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyGuessWrong",
+            "after": 0.6
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                0.9,
+                180
+              ],
+              "to": [
+                0.35,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "raise",
+              "expression": "smug",
+              "look": "phone",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          },
+          "light": "towerSide"
+        },
+        "right": {
+          "seconds": 4.0,
+          "camera": {
+            "from": [
+              3.4,
+              1.6,
+              3.8
+            ],
+            "to": [
+              4.0,
+              1.75,
+              4.6
+            ],
+            "lookFrom": [
+              0,
+              1.4,
+              0
+            ],
+            "lookTo": [
+              0,
+              1.8,
+              -1
+            ],
+            "fov": 40,
+            "fovTo": 44
+          },
+          "line": {
+            "who": "klod",
+            "text": "storyYouAreRight",
+            "after": 0.6
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.35,
+                0.9,
+                180
+              ],
+              "to": [
+                0.35,
+                0.9
+              ],
+              "lift": 0,
+              "pose": "raise",
+              "expression": "neutral",
+              "look": "phone",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "boss": {
+              "at": [
+                -0.35,
+                -0.65,
+                5
+              ],
+              "to": [
+                -0.35,
+                -0.65
+              ],
+              "lift": 0,
+              "pose": "walkHold",
+              "expression": "neutral",
+              "look": "movingBox",
+              "leftHand": "boxSideLeft",
+              "rightHand": "boxSideRight"
+            }
+          }
+        }
+      }
     }
   },
   "forecourt": 6,
@@ -4879,6 +6394,22 @@
       "models": [],
       "spot": "-278.85 390.33 -10.5",
       "pavement": 0.12
+    },
+    "office": {
+      "models": [
+        "office"
+      ],
+      "at": [
+        80,
+        30,
+        -420
+      ],
+      "dry": 1000
+    },
+    "tower": {
+      "models": [],
+      "spot": "-1.51 429.05 131.5",
+      "pavement": 0.1
     }
   },
   "camera": {
@@ -5006,6 +6537,28 @@
         0.4,
         -2.9
       ]
+    },
+    "office": {
+      "klodLook": [
+        -0.25,
+        1.08,
+        -0.78
+      ],
+      "badgeSpot": [
+        -0.08,
+        0.96,
+        -0.72
+      ],
+      "ceiling": [
+        0.9,
+        2.7,
+        1.6
+      ],
+      "parked": [
+        -3.0,
+        0,
+        -0.75
+      ]
     }
   },
   "held": {
@@ -5129,6 +6682,38 @@
           -84,
           90
         ]
+      },
+      "klod": {
+        "lies": [
+          0,
+          0,
+          0
+        ]
+      },
+      "cart": {
+        "carried": [
+          0,
+          0,
+          0.68
+        ],
+        "lies": [
+          0,
+          40,
+          0
+        ]
+      },
+      "movingBox": {
+        "carried": [
+          0,
+          1.0,
+          0.33
+        ],
+        "lies": [
+          0,
+          0,
+          0
+        ],
+        "above": 0.126
       }
     },
     "mouth": [
@@ -5155,6 +6740,16 @@
       -0.42,
       1.2,
       -0.02
+    ],
+    "boxSideLeft": [
+      0.2,
+      1.0,
+      0.33
+    ],
+    "boxSideRight": [
+      -0.2,
+      1.0,
+      0.33
     ]
   },
   "interior": {
@@ -5433,6 +7028,201 @@
           -3.4
         ]
       }
+    },
+    "office": {
+      "key": {
+        "color": "#ffedd2",
+        "strength": 27,
+        "position": [
+          1.6,
+          2.62,
+          2.7
+        ],
+        "target": [
+          -0.1,
+          0.9,
+          -0.3
+        ]
+      },
+      "rim": {
+        "color": "#a9c2ff",
+        "strength": 26,
+        "position": [
+          -1.6,
+          2.5,
+          -2.9
+        ],
+        "target": [
+          0.1,
+          1.1,
+          0
+        ]
+      },
+      "fill": {
+        "color": "#fff1dc",
+        "strength": 6,
+        "position": [
+          -0.4,
+          2.3,
+          0.9
+        ]
+      }
+    },
+    "tower": {
+      "key": {
+        "color": "#ffe6c8",
+        "strength": 42,
+        "position": [
+          4.5,
+          4.6,
+          3.5
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 26,
+        "position": [
+          -5,
+          4.2,
+          -2.2
+        ],
+        "target": [
+          0,
+          1.3,
+          0.2
+        ]
+      },
+      "fill": {
+        "color": "#dfeaff",
+        "strength": 3,
+        "position": [
+          -1.6,
+          2.8,
+          2.6
+        ]
+      }
+    },
+    "bossRoom": {
+      "key": {
+        "color": "#ffe3bd",
+        "strength": 20,
+        "position": [
+          2.1,
+          2.4,
+          -3.0
+        ],
+        "target": [
+          3.1,
+          1.1,
+          -2.2
+        ]
+      },
+      "rim": {
+        "color": "#a9c2ff",
+        "strength": 16,
+        "position": [
+          4.1,
+          2.5,
+          -0.7
+        ],
+        "target": [
+          3.1,
+          1.2,
+          -2.2
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 5,
+        "position": [
+          3.9,
+          2.2,
+          -2.9
+        ]
+      }
+    },
+    "towerSide": {
+      "key": {
+        "color": "#ffe6c8",
+        "strength": 30,
+        "position": [
+          -3.2,
+          3.3,
+          -2.6
+        ],
+        "target": [
+          0.35,
+          1.35,
+          0.9
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 26,
+        "position": [
+          3.6,
+          3.6,
+          3.6
+        ],
+        "target": [
+          0.35,
+          1.4,
+          0.9
+        ]
+      },
+      "fill": {
+        "color": "#dfeaff",
+        "strength": 2,
+        "position": [
+          -1.2,
+          2.2,
+          -0.6
+        ]
+      }
+    },
+    "officeSide": {
+      "key": {
+        "color": "#ffedd2",
+        "strength": 17,
+        "position": [
+          1.5,
+          2.5,
+          -2.3
+        ],
+        "target": [
+          -0.45,
+          1.3,
+          0.35
+        ]
+      },
+      "rim": {
+        "color": "#a9c2ff",
+        "strength": 22,
+        "position": [
+          -2.4,
+          2.5,
+          2.4
+        ],
+        "target": [
+          -0.4,
+          1.3,
+          0.3
+        ]
+      },
+      "fill": {
+        "color": "#fff1dc",
+        "strength": 5,
+        "position": [
+          0.6,
+          2.3,
+          0.4
+        ]
+      }
     }
   },
   "colors": {
@@ -5491,7 +7281,23 @@
     "tape": "#e6d5a6",
     "label": "#f1ece2",
     "file": "#2f6f7d",
-    "sheet": "#f3eee2"
+    "sheet": "#f3eee2",
+    "carpet": "#4d5a69",
+    "carpetDark": "#424e5c",
+    "plaster": "#ddd6c6",
+    "accentWall": "#b5633c",
+    "deskTop": "#d3b287",
+    "plastic": "#2b2f37",
+    "frosted": "#b9cdd0",
+    "brass": "#c79a3e",
+    "skyline": "#2b3650",
+    "skylineDark": "#222b42",
+    "skylineLit": "#ffcf86",
+    "klodShell": "#ece5d6",
+    "klodTrim": "#3c4350",
+    "badgeSkin": "#d9a17c",
+    "badgeHair": "#241a17",
+    "leafDry": "#a9923f"
   },
   "saveSlots": 3,
   "glow": {
@@ -5499,8 +7305,10 @@
     "screen": 1.6,
     "panel": 2.4,
     "windowLit": 0.9,
-    "alarm": 0.8
+    "alarm": 0.8,
+    "skylineLit": 0.8
   },
   "bumper": 2.1,
-  "darkSeconds": 0.45
+  "darkSeconds": 0.45,
+  "liftOpens": 0.52
 }

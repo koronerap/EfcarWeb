@@ -11,6 +11,7 @@ import { createWorld } from '../game/world.js';
 import { createPicture } from '../picture/picture.js';
 import { createCharacter } from '../story/character.js';
 import { createLights } from '../story/lights.js';
+import { createKlodFace } from '../story/klod-face.js';
 import { loadPlace } from '../story/place.js';
 import { createPanel } from './panel.js';
 
@@ -60,14 +61,22 @@ onDataChange('characters', applyLight);
 world.scene.add(carModel.root);
 
 // The places of the story with the people who belong there.
-const places = { ward: new THREE.Group(), hospital: new THREE.Group() };
+const places = { ward: new THREE.Group(), hospital: new THREE.Group(), office: new THREE.Group() };
 const placeLights = createLights(world.scene);
 placeLights.remove();
-const [ward, hospital, stretcher] = await Promise.all(['ward', 'hospital', 'stretcher'].map(loadPlace));
+const [ward, hospital, stretcher, office, klod, cart, movingBox] = await Promise.all(['ward', 'hospital', 'stretcher', 'office', 'klod', 'cart', 'movingBox'].map(loadPlace));
 places.ward.add(ward);
 places.hospital.add(hospital, stretcher);
+places.office.add(office, klod, cart, movingBox);
+klod.position.copy(office.getObjectByName('klodPlace').position);
+movingBox.position.copy(office.getObjectByName('boxPlace').position).y += 0.125;
+cart.position.set(-1.9, 0, 0.9);
+cart.rotation.y = 0.9;
+const klodFace = createKlodFace(klod);
+// Who stands where in a place without a patient: x, z and the way they face.
+const visitors = { office: { boss: [-1.35, 0.35, 50], efe: [1.1, 0.55, -75], tolga: [-2.6, 1.5, 60] } };
 for (const place of Object.values(places)) {
-  place.position.y = 0.05; // Above the grass.
+  place.position.y = place === places.office ? 40 : 0.05; // An upper floor, or just above the grass.
   place.visible = false;
   world.scene.add(place);
 }
@@ -89,6 +98,17 @@ function enter(name) {
   if (name === 'none') return placeLights.remove();
   placeLights.add();
   placeLights.use(places[name], name);
+  if (visitors[name]) {
+    for (const [who, [x, z, heading]] of Object.entries(visitors[name])) {
+      places[name].add(cast[who].root);
+      cast[who].root.visible = true;
+      cast[who].root.position.set(x, 0, z);
+      cast[who].root.rotation.y = THREE.MathUtils.degToRad(heading);
+    }
+    orbit.target.set(-0.1, 1.05, -0.4).add(places[name].position);
+    camera.position.set(0.5, 1.6, 3.4).add(places[name].position);
+    return;
+  }
   const [patient, bed] = patients[name];
   const [helper, [x, z, heading]] = helpers[name];
   for (const who of [patient, helper]) {
@@ -102,7 +122,7 @@ function enter(name) {
   camera.position.set(name === 'ward' ? -1.9 : 1.15, 1.75, name === 'ward' ? 2.4 : 2.9);
 }
 
-const state = { place: 'none', shot: 'both', expression: 'neutral', pose: 'stand', talk: false, look: true };
+const state = { mood: 'calm', place: 'none', shot: 'both', expression: 'neutral', pose: 'stand', talk: false, look: true };
 function frame(shot) {
   const who = cast[shot];
   const height = who ? 1.6 * data.characters.cast[shot].height : 0.95;
@@ -116,7 +136,9 @@ function apply() {
     character.setTalking(state.talk);
     character.lookAt(state.look ? camera.position : null);
   }
-  if (state.place === 'none') return;
+  klodFace.setMood(state.mood);
+  klodFace.setTalking(state.talk);
+  if (!patients[state.place]) return;
   cast[patients[state.place][0]].setPose('recline');
   cast[helpers[state.place][0]].setPose('stand');
   if (state.place === 'hospital') {
@@ -147,6 +169,7 @@ row('Place', ['none', ...Object.keys(places)], (option) => state.place === optio
 row('Camera', ['both', ...names], (option) => state.shot === option, (option) => frame((state.shot = option)));
 row('Expression', Object.keys(data.characters.expressions), (option) => state.expression === option, (option) => (state.expression = option));
 row('Pose', Object.keys(data.characters.poses), (option) => state.pose === option, (option) => (state.pose = option));
+row('Klod', Object.keys(data.characters.klod.moods), (option) => state.mood === option, (option) => (state.mood = option));
 row('Behaviour', ['talk', 'look'], (option) => state[option], (option) => (state[option] = !state[option]));
 refreshers.forEach((refresh) => refresh());
 frame(state.shot);
@@ -166,8 +189,10 @@ renderer.setAnimationLoop((now) => {
   previous = now;
   orbit.update();
   for (const character of Object.values(cast)) character.update(dt);
+  klodFace.update(dt);
   world.update(center, camera, weather, dt);
   picture.draw(world.scene, camera, { dt });
 });
 
 createPanel({ renderer, first: 'characters', readLines: () => [`${renderer.info.render.triangles} triangles`] });
+window.viewer = { camera, orbit }; // For the console.

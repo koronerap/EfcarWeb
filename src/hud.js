@@ -28,15 +28,19 @@ export function createHud(ui) {
     element.classList.add('shown');
   }
 
-  // The goals of the running event: { type, goals, value, reached }.
+  // The goals of the running event: { type, goals, value, reached }, and `guess` as
+  // the text for the next one if somebody bets against the player.
   function showGoals(goal) {
     ui.goalLine.hidden = !goal;
     if (!goal) return;
-    const { type, goals, reached } = goal;
+    const { type, goals, reached, guess } = goal;
     const state = `${goals.length} ${reached}`;
     if (state !== stars) drawStars(ui.goalStars, reached, goals.length);
     stars = state;
-    setText(ui.nextGoal, reached < goals.length ? formatGoal(type, goals[reached]) : '');
+    const next = reached < goals.length ? formatGoal(type, goals[reached]) : '';
+    const text = guess && next ? t(guess, { points: next }) : next;
+    if (guess && text && text !== ui.nextGoal.textContent) replay(ui.nextGoal);
+    setText(ui.nextGoal, text);
   }
 
   return {

@@ -40,6 +40,11 @@ LOOKS = {
         "jacket": "blazer", "trouserFolds": 0.7, "laces": False, "hair": "receding", "scalp": (0.17, -0.055),
         "nose": 1.36, "jaw": 0.9, "chin": 1.35, "stubble": 0.7, "blush": 0.5, "lipSize": 0.6, "eyeSize": 0.95, "lashes": 0.0, "brows": 2.1, "glasses": False, "extras": ("watch", "bandage"),
     },
+    "boss": {
+        "head": 1.14, "shoulders": 1.1, "waist": 1.12, "hips": 1.05, "bust": 0.0, "belly": 0.038, "neck": 1.18, "sleeve": 1.08, "leg": 1.0, "hand": 1.04, "faceScale": (1.05, 0.98, 1.0),
+        "jacket": "blazer", "tie": True, "trouserFolds": 0.6, "laces": False, "hair": "swept", "scalp": (0.17, -0.055),
+        "nose": 1.18, "jaw": 1.5, "chin": 1.5, "stubble": 0.0, "blush": 0.45, "lipSize": 0.8, "eyeSize": 0.94, "lashes": 0.0, "brows": 1.7, "glasses": False,
+    },
     "queueUncle": {
         "head": 1.13, "shoulders": 1.04, "waist": 1.18, "hips": 1.1, "bust": 0.0, "belly": 0.055, "neck": 1.2, "sleeve": 1.1, "leg": 1.02, "hand": 1.05, "faceScale": (1.05, 0.96, 1.0),
         "jacket": "camp", "trouserFolds": 1.0, "laces": False, "hair": "balding", "scalp": (9, 9), "hat": True,

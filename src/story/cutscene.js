@@ -8,6 +8,7 @@ import { vehicle } from '../game/vehicles.js';
 import { createWipers } from '../cabin/wipers.js';
 import { createChart } from './chart.js';
 import { createCharacter } from './character.js';
+import { createKlodFace } from './klod-face.js';
 import { createLights } from './lights.js';
 import { createSignText } from '../sign-text.js';
 import { createPhoneProp } from './phone-prop.js';
@@ -16,15 +17,16 @@ import { callerIn, chapterOfScene } from './mission.js';
 import { loadPlace, setCarPaint } from './place.js';
 
 const HIDDEN_LAYER = 1;
+const KLOD = 'klod'; // Speaks from a screen, or on the phone where the screen is not.
 const READING_SPEED = 15; // Letters spoken in a second.
 const smooth = (x) => THREE.MathUtils.smoothstep(x, 0, 1);
 const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
 const BESIDE_HEAD = ['ear', 'mouth']; // Points that move with the own head.
 const nameKey = (who) => `name${who[0].toUpperCase()}${who.slice(1)}`;
 // Somebody in other clothes keeps the name and the voice.
-const personOf = (who) => data.characters.cast[who].as ?? who;
-const SEEN_AT_WHEEL = ['crossing', 'shop']; // Places that show the car from outside with Efe in it.
-const ON_THE_STREET = ['crossing', 'shop']; // Places where people walk on the ground of the town.
+const personOf = (who) => data.characters.cast[who]?.as ?? who;
+const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower']; // Places that show the car from outside with Efe in it.
+const ON_THE_STREET = ['crossing', 'shop', 'tower']; // Places where people walk on the ground of the town.
 
 export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, car, calm, getPaint }) {
   const carModel = ownCar.root;
@@ -77,6 +79,11 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       sign.add(createSignText('signEmergency', new THREE.Box3().setFromBufferAttribute(sign.geometry.attributes.position)));
       parts.doors = ['doorLeft', 'doorRight'].map((part) => group.getObjectByName(part));
     }
+    if (name === 'office') {
+      parts.lift = ['liftNear', 'liftFar'].map((part) => group.getObjectByName(part));
+      parts.liftClosed = parts.lift.map((half) => half.position.z);
+      parts.chair = group.getObjectByName('bossChair');
+    }
   }
 
   // Only the places and people of one scene. The rest arrives with its own scene.
@@ -95,6 +102,10 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     ].map((place) => once(place, () => build(place))).concat(
       [...new Set(shots.flatMap((shot) => Object.keys(shot.actors ?? {})))].map((who) => once(who, async () => (parts.cast[who] = await createCharacter(who)))),
       [...new Set(shots.flatMap((shot) => Object.keys(shot.props ?? {})))].map((prop) => once(prop, async () => (parts.props[prop] = await loadPlace(prop)))),
+      shots.some(({ line }) => line?.who === KLOD) ? once('klodFace', async () => {
+        parts.props[KLOD] = await once(KLOD, () => loadPlace(KLOD));
+        parts.face = createKlodFace(parts.props[KLOD]);
+      }) : [],
       once('bouquet', async () => (parts.flowers = await loadPlace('bouquet'))),
       once('phone', async () => (parts.phone = createPhoneProp(await loadPlace('phone')))),
     ));
@@ -161,6 +172,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     if (shot.stretcher) playing.stretcherShot = index;
     ui.subtitle.hidden = true;
     for (const character of Object.values(parts.cast)) character.setTalking(false);
+    parts.face?.setTalking(false);
     // On a cut everybody is already in the new pose. When the camera moves on
     // from where it was, or the shot asks for it, they change in front of it.
     const goesOn = before && shot.camera.from.every((value, i) => value === before.to[i]);
@@ -224,6 +236,22 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     return progress < 1 ? Math.hypot(move.to[0] - move.from[0], move.to[1] - move.from[1]) / playing.shots[playing.index].seconds : 0;
   }
 
+  // The lift, the chair of the manager and the face on the screen.
+  function moveOffice(time, dt) {
+    const { state, shots, index } = playing;
+    parts.face?.setMood(state.mind ?? 'calm');
+    parts.face?.update(playing.settle ? 1 : dt);
+    if (parts.face) parts.props[KLOD].getObjectByName('badge').visible = Boolean(state.badge);
+    if (playing.location !== 'office') return;
+    const progress = clamp(time / shots[index].seconds, 0, 1);
+    // `lift` tells when the doors begin to open and when they are, as shares of its shot.
+    const [from, to] = shots[index].lift ?? [];
+    const open = shots[index].lift ? smooth(clamp((progress - from) / (to - from), 0, 1)) * data.story.liftOpens : 0;
+    parts.lift.forEach((half, i) => (half.position.z = parts.liftClosed[i] + (i ? -open : open)));
+    const [first, last] = shots[index].chair ?? [0, 0];
+    parts.chair.rotation.y = radians(mix(first, last, progress));
+  }
+
   // Back and forth over the glass, with a sound at each end. They are heard best
   // when nothing else is.
   function moveWipers(dt) {
@@ -242,7 +270,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       // Whoever is not named after the story moves to a new place stays behind.
       character.root.visible = Boolean(actor) && playing.movedAt[name] >= playing.arrivedAt;
       if (!character.root.visible) continue;
-      const parent = actor.rides ? parts.stretcher : locations[playing.location];
+      const parent = actor.rides === 'chair' ? parts.chair : actor.rides ? parts.stretcher : locations[playing.location];
       if (character.root.parent !== parent) parent.add(character.root);
       const [x, z, heading] = actor.at;
       const [toX, toZ] = actor.to;
@@ -263,6 +291,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       character.wear(actor.wears);
       character.setExpression(actor.expression);
     }
+    carryProps();
     // Looks and hands need everybody in place.
     for (const [name, character] of Object.entries(parts.cast)) {
       if (!character.root.visible) continue;
@@ -304,15 +333,39 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     flowers.scale.setScalar(1);
   }
 
-  // In somebody's hand, such as "tolga left", on the bonnet, or at a point of the place.
+  // What somebody pushes or carries with both hands goes with the body, such as
+  // "tolga both", so that the hands can reach for it.
+  function carryProps() {
+    for (const [name, prop] of Object.entries(parts.props)) {
+      const [who, side] = (playing.state.props?.[name] ?? '').split(' ');
+      const holder = parts.cast[who];
+      if (side !== 'both' || !holder?.root.visible) continue;
+      const { root: body } = holder;
+      if (prop.parent !== body.parent) body.parent.add(prop);
+      const { carried } = data.story.held.props[name];
+      prop.position.set(...carried).applyQuaternion(body.quaternion).multiplyScalar(body.scale.x).add(body.position);
+      prop.rotation.set(0, body.rotation.y, 0);
+      prop.updateWorldMatrix(true, true);
+    }
+  }
+
+  // In somebody's hand, such as "tolga left", on the bonnet, at a point of the place or
+  // of another prop, such as "cart cartTop".
   function placeProps() {
     for (const [name, prop] of Object.entries(parts.props)) {
       const [who, side] = (playing.state.props?.[name] ?? '').split(' ');
       const holder = parts.cast[who];
       const onCar = who === 'bonnet' && playing.location !== 'interior';
-      const lying = data.story.points[playing.location]?.[who];
-      prop.visible = onCar || Boolean(lying || holder?.root.visible);
-      if (!prop.visible) continue;
+      const under = parts.props[who];
+      const lying = data.story.points[playing.location]?.[who] ?? (who && !holder && !under && locations[playing.location].getObjectByName(who)?.position.toArray());
+      prop.visible = onCar || Boolean(lying || under || holder?.root.visible);
+      if (!prop.visible || side === 'both') continue;
+      if (under) {
+        if (prop.parent !== under) under.add(prop);
+        prop.position.copy(under.getObjectByName(side).position);
+        prop.rotation.set(0, 0, 0);
+        continue;
+      }
       if (onCar) {
         const { x, y, z, lean } = (playing.bonnet ??= bonnetSpot(ownCar));
         if (prop.parent !== ownCar.body) ownCar.body.add(prop);
@@ -323,8 +376,9 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       }
       if (lying) {
         if (prop.parent !== locations[playing.location]) locations[playing.location].add(prop);
-        prop.position.set(...lying);
-        prop.rotation.set(...data.story.held.props[name].lies.map(radians), 'YXZ');
+        const { lies, above = 0 } = data.story.held.props[name];
+        prop.position.set(...lying).y += above;
+        prop.rotation.set(...lies.map(radians), 'YXZ');
         continue;
       }
       const parent = holder.root.parent;
@@ -346,6 +400,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     const holder = parts.cast[phone];
     model.visible = Boolean(phone) && (holder ? holder.root.visible : playing.location === 'interior');
     if (!model.visible) return;
+    parts.phone.setCaller(playing.state.phoneFrom ?? playing.caller);
     parts.phone.showText(t(playing.state.phoneText));
     if (!holder) {
       const seat = locations.interior.getObjectByName(phone);
@@ -402,9 +457,10 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       ui.words.textContent = text;
       ui.subtitle.hidden = false;
       if (line.written) return; // Nobody says it aloud.
+      if (line.who === KLOD) return parts.face.setTalking(true, (strength) => sounds.speak(KLOD, strength, parts.props[KLOD].visible ? 0 : 1));
       parts.cast[line.who].setTalking(true, (strength) => sounds.speak(personOf(line.who), strength));
     } else if (playing.said && time > playing.talkUntil) {
-      parts.cast[line.who]?.setTalking(false);
+      (line.who === KLOD ? parts.face : parts.cast[line.who])?.setTalking(false);
     }
   }
 
@@ -472,7 +528,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       const story = data.story.scenes[name];
       const names = Object.keys(story.shots);
       playing = { scene: story, names, shots: Object.values(story.shots), state: { actors: {} }, movedAt: {}, repeat, total: 0, wiped: 0, music: { radio: 1, slow: 0, volume: 0 }, onEnd };
-      parts.phone.setCaller(callerIn(data.missions.chapters[chapterOfScene(data.missions.chapters, name)]));
+      playing.caller = callerIn(data.missions.chapters[chapterOfScene(data.missions.chapters, name)]);
       if (story.goal) {
         const { x, z, heading } = goalSpot();
         locations.crossing.position.set(x, ground.height(x, z), z);
@@ -519,9 +575,10 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
 
       placeCar(time, dt);
       if (state.signal) world.holdSignal(goalSpot(), state.signal);
-      parts.lights.use(locations[playing.location], playing.scene.light ?? playing.location);
+      parts.lights.use(locations[playing.location], shots[index].light ?? playing.scene.light ?? playing.location);
       if (playing.scene.chart) parts.chart.show(state.page, time < 0.25 ? 0 : dt);
       const rolling = placeStretcher(time);
+      moveOffice(time, dt);
       moveWipers(dt);
       locations[playing.location].updateWorldMatrix(true, true);
       placeActors(dt, rolling);
