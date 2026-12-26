@@ -6,17 +6,23 @@ import { createSpring } from '../game/spring.js';
 const SETTLE = 4.74;
 
 // Turns the current score rate into the drift level that slows the music and
-// the game. It eases in and out, with a short hold so it does not dip while the
-// car swings across.
+// the game. It rises to the strongest moment of a drift and stays there while the car
+// swings across or slides less. Only after `holdSeconds` without any drift it eases out.
 export function createDriftFollower() {
   const spring = createSpring();
   let sinceDrift = Infinity;
+  let level = 0;
   return function follow(scoreRate, { riseSeconds, fallSeconds, holdSeconds }, dt) {
-    sinceDrift = scoreRate > 0 ? 0 : sinceDrift + dt;
-    const target = scoreRate > 0 || sinceDrift > holdSeconds ? scoreRate : spring.value;
-    const seconds = target >= spring.value ? riseSeconds : fallSeconds;
-    spring.step(target, SETTLE / seconds, 1, dt);
-    if (target === 0 && spring.value < 0.002) spring.set(0);
+    if (scoreRate > 0) {
+      // A new drift takes over from wherever the last one has faded to.
+      level = Math.max(sinceDrift > holdSeconds ? spring.value : level, scoreRate);
+      sinceDrift = 0;
+    } else {
+      sinceDrift += dt;
+      if (sinceDrift > holdSeconds) level = 0;
+    }
+    spring.step(level, SETTLE / (level >= spring.value ? riseSeconds : fallSeconds), 1, dt);
+    if (level === 0 && spring.value < 0.002) spring.set(0);
     return clamp(spring.value, 0, 1);
   };
 }

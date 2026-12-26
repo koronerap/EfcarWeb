@@ -49,3 +49,16 @@ test('music slows right after the handbrake and recovers with the car', (t) => {
   t.diagnostic(`clean ${((end.findIndex((level) => level === 0) + 1) * dt).toFixed(2)} s after letting go`);
   assert.equal(end.at(-1), 0);
 });
+
+test('the level stays while the car swings across or slides less', () => {
+  const follow = createDriftFollower();
+  const during = (seconds, rate) => Array.from({ length: Math.round(seconds / dt) }, () => follow(rate, audio.response, dt));
+  during(2, 0.9);
+  const swing = [...during(0.4, 0.3), ...during(audio.response.holdSeconds * 0.9, 0), ...during(5, 0.2), ...during(1, 0.8)];
+  assert.ok(Math.min(...swing) > 0.89, `lowest ${Math.min(...swing)}`);
+
+  // Once it has faded a little, a weak drift stops it there instead of jumping back up.
+  const faded = during(audio.response.holdSeconds + audio.response.fallSeconds * 0.4, 0).at(-1);
+  const weak = during(3, 0.05);
+  assert.ok(faded < 0.8 && Math.max(...weak) <= faded + 1e-6, `${faded} then ${Math.max(...weak)}`);
+});
