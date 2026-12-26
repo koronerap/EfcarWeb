@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { ground, settle, standOn } from '../src/game/footing.js';
-import { createTown } from '../src/town/roads.js';
+import { createTown, smoothLine } from '../src/town/roads.js';
 import { createSurfaces } from '../src/town/surfaces.js';
 
 const map = JSON.parse(await readFile(new URL('../src/data/map.json', import.meta.url), 'utf8'));
@@ -47,6 +47,7 @@ test('no grass comes through the floor of an open hall', async () => {
   const glb = await readFile(new URL('../src/assets/sets/coast.glb', import.meta.url));
   const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
   for (const name of Object.keys(map.terrain.halls)) {
+    if (name === 'oilShop') continue; // It stands in the industry, which has a test of its own.
     const { translation: [x, y, z], mesh } = nodes.find((node) => node.name === name);
     // The base is the first thing of a hall. Both halls look straight at the coast road.
     const { min, max } = accessors[meshes[mesh].primitives[0].attributes.POSITION];
@@ -70,4 +71,37 @@ test('the car stands on its wheels on a slope', () => {
   assert.ok(Math.abs(Math.tan(car.pitch) + 0.1) < 1e-9 && Math.abs(Math.tan(car.roll) + 0.05) < 1e-9);
   standOn();
   assert.equal(ground.height(5, 5), 0);
+});
+
+test('no ground comes through the open floors of the industry', async () => {
+  const glb = await readFile(new URL('../src/assets/sets/industry.glb', import.meta.url));
+  const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  const RAISED = 0.42; // `raised` in industry_kit.py
+  const FLOORS = { garageRow: RAISED, tyreShop: RAISED, scrapyard: RAISED, repairShop: RAISED, oilShop: 0.24 };
+  let floors = 0;
+  for (const { mesh, translation: [x, y, z] = [], rotation: [, turn, , turnW] = [0, 0, 0, 1] } of nodes.filter((node) => node.mesh !== undefined)) {
+    const { name, primitives } = meshes[mesh];
+    if (!(name in FLOORS)) continue;
+    floors++;
+    const boxes = primitives.map(({ attributes }) => accessors[attributes.POSITION]);
+    const [min, max] = [[0, 1, 2].map((k) => Math.min(...boxes.map((box) => box.min[k]))), [0, 1, 2].map((k) => Math.max(...boxes.map((box) => box.max[k])))];
+    const heading = 2 * Math.atan2(turn, turnW);
+    const at = (aside, ahead) => terrain.height(x + Math.cos(heading) * aside + Math.sin(heading) * ahead, z - Math.sin(heading) * aside + Math.cos(heading) * ahead);
+    const floor = y + at((min[0] + max[0]) / 2, max[2]) + FLOORS[name];
+    // The slope in front of the floor may meet the ground.
+    for (let aside = min[0]; aside <= max[0]; aside += 0.5) for (let ahead = min[2]; ahead <= max[2] - 1.8; ahead += 0.5) assert.ok(floor - at(aside, ahead) - 0.1 > 0.03, `${name} at ${x.toFixed()} ${z.toFixed()}`);
+  }
+  assert.ok(floors >= 7);
+});
+
+test('the old railway ends where its wagons stand', async () => {
+  const glb = await readFile(new URL('../src/assets/sets/industry.glb', import.meta.url));
+  const { nodes, meshes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+  const wagons = nodes.filter(({ mesh }) => mesh !== undefined && ['openWagon', 'boxWagon', 'bufferStop'].includes(meshes[mesh].name));
+  const line = smoothLine(map.railway.points.map((text) => text.split(' ').map(Number)), false, 0.5);
+  assert.equal(wagons.length, 4);
+  for (const { translation: [x, , z] } of wagons) {
+    assert.ok(town.distance(x, z) > map.shape.pavement, 'a wagon stands on the road');
+    assert.ok(Math.min(...line.map(([lx, lz]) => Math.hypot(lx - x, lz - z))) < 0.5, 'a wagon stands beside the rails');
+  }
 });

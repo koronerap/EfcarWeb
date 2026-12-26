@@ -65,6 +65,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
     mesh.name = name;
     mesh.receiveShadow = true;
     if (name === 'paint') mesh.renderOrder = 0.5; // After the ground, before the skid marks.
+    if (name === 'rails') mesh.renderOrder = 0.6; // Over the painted lines.
     if (name !== 'barrier') below.push(mesh);
     group.add(mesh);
   }

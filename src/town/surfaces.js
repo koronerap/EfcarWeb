@@ -4,10 +4,12 @@ import * as THREE from 'three';
 import { clamp } from '../game/math.js';
 import { findCrossings, placesOn } from './crossings.js';
 import { fill } from './fill.js';
+import { smoothLine } from './roads.js';
 
 const PAVEMENT_Y = 0.12;
 const LAND_Y = 0.1;
 const PAINT_Y = 0.004;
+const RAIL_STEP = 0.5;
 const FAR = 320; // The land goes on behind the fog, on every side of the town.
 
 // Cuts flat faces along the triangles of the terrain and lifts them onto it, as fill.js
@@ -157,6 +159,39 @@ function paint(town, map) {
   return pieces;
 }
 
+// The old railway, sunk into the asphalt: the head of each rail between two dark grooves.
+// Behind the pavement the track is part of the models that stand there.
+function rails(town, { railway, shape, barrier, ground }) {
+  const { gauge, head, groove } = railway;
+  const line = smoothLine(railway.points.map((text) => text.split(' ').map(Number)), false, RAIL_STEP);
+  const away = line.map((_, i) => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
+  });
+  const levelAt = ([x, z]) => {
+    const distance = town.distance(x, z);
+    if (distance < 0) return PAINT_Y;
+    return distance > barrier.width && distance < shape.pavement ? PAVEMENT_Y + PAINT_Y : undefined;
+  };
+  const [steel, dark] = [new THREE.Color(ground.rail), new THREE.Color(ground.groove)];
+  const pieces = [];
+  const colors = [];
+  for (let i = 1; i < line.length; i++) {
+    const y = levelAt(line[i]);
+    if (y === undefined || levelAt(line[i - 1]) !== y) continue;
+    for (const side of [-gauge / 2, gauge / 2]) {
+      for (const [from, to, color] of [[-head / 2 - groove, -head / 2, dark], [-head / 2, head / 2, steel], [head / 2, head / 2 + groove, dark]]) {
+        const corner = (n, lateral) => [line[n][0] + away[n][0] * (side + lateral), y, line[n][1] + away[n][1] * (side + lateral)];
+        const piece = drape({ positions: [corner(i - 1, to), corner(i - 1, from), corner(i, to), corner(i, from)].flat(), index: [0, 1, 2, 2, 1, 3] }, town.terrain);
+        for (let n = 0; n < piece.positions.length; n += 3) colors.push(color.r, color.g, color.b);
+        pieces.push(piece);
+      }
+    }
+  }
+  return geometry(pieces, colors);
+}
+
 export function createSurfaces(town, map) {
   const { terrain } = town;
   const { barrier, beach, ground } = map;
@@ -205,6 +240,7 @@ export function createSurfaces(town, map) {
   return {
     asphalt: geometry([fill(town.edge, 0, terrain)]),
     paint: geometry(paint(town, map).map((piece) => drape(piece, terrain))),
+    rails: rails(town, map),
     barrier: geometry(kerb.map((piece) => lift(piece, terrain))),
     pavement: geometry([fill([...town.pavement, ...reversed(away)], PAVEMENT_Y, terrain), ...rims]),
     land: geometry([fill([border, ...reversed(town.pavement)], LAND_Y, terrain)]),

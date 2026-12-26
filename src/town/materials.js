@@ -67,7 +67,7 @@ function lit(material, wetness, { key, vertex = '', assign = '', declare = '', p
   return material;
 }
 
-// How wild the ground is: 1 beside a canyon road.
+// How wild the ground is: 1 beside a canyon road, and below 0 on the yards of the industry.
 const WILD = { vertex: 'attribute float wild;\nvarying float vWild;', assign: 'vWild = wild;', declare: 'varying float vWild;' };
 
 const standard = (options) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...options });
@@ -88,12 +88,20 @@ export function createTownMaterials(wetness, map) {
     land: lit(standard(), wetness, {
       key: 'land',
       ...WILD,
-      declare: `uniform vec3 grass, promenade, stone, rock, gravel;\nuniform float walk;\n${WILD.declare}`,
-      uniforms: { grass: color('grass'), promenade: color('promenade'), stone: color('stone'), rock: { value: new THREE.Color(map.colors.cliff) }, gravel: color('gravel'), walk: { value: map.promenade } },
+      declare: `uniform vec3 grass, promenade, stone, rock, gravel, yard;\nuniform float walk;\n${WILD.declare}`,
+      uniforms: { grass: color('grass'), promenade: color('promenade'), stone: color('stone'), rock: { value: new THREE.Color(map.colors.cliff) }, gravel: color('gravel'), yard: color('yard'), walk: { value: map.promenade } },
       paint: `
         float sea = spot.a * ${SHORE_RANGE.toFixed(1)};
         float blur = max(fwidth(sea), 0.02);
         vec3 lawn = grass * (0.72 + 0.4 * smoothNoise(vTown.xz * 0.35) + 0.22 * smoothNoise(vTown.xz * 2.6));
+        // Yards are gravel with old slabs of concrete, dark spots of oil and some weeds.
+        float lumps = smoothNoise(vTown.xz * 0.09 + 5.0) * 0.7 + smoothNoise(vTown.xz * 0.6) * 0.3;
+        vec3 stones = mix(gravel, yard, 0.55) * (0.66 + 0.3 * smoothNoise(vTown.xz * 1.1) + 0.3 * smoothNoise(vTown.xz * 9.0));
+        vec3 plates = yard * slabs(vTown.xz, vec2(3.2, 3.2), 0.0) * (0.85 + 0.2 * smoothNoise(vTown.xz * 0.5));
+        vec3 worked = mix(stones, plates, smoothstep(0.5, 0.53, lumps));
+        worked *= 1.0 - 0.3 * smoothstep(0.72, 0.9, smoothNoise(vTown.xz * 0.42 + 31.0));
+        float bareness = clamp(-vWild, 0.0, 1.0) * 1.3 - 0.45 * smoothNoise(vTown.xz * 0.5 + 9.0);
+        lawn = mix(lawn, worked, smoothstep(0.3, 0.5, bareness));
         vec3 paved = promenade * slabs(vTown.xz, vec2(1.2, 0.4), 0.5);
         float rim = 1.0 - smoothstep(0.35, 0.35 + blur, abs(sea - walk));
         paved = mix(paved, stone * 1.15, max(rim, 1.0 - smoothstep(0.9, 0.9 + blur, sea)));
@@ -103,10 +111,11 @@ export function createTownMaterials(wetness, map) {
         float cliff = smoothstep(0.86, 0.78, abs(across.y));
         float layers = 0.5 + 0.5 * sin(vTown.y * 1.9 + smoothNoise(vTown.xz * 0.12) * 7.0);
         vec3 bare = rock * (0.72 + 0.3 * layers + 0.3 * smoothNoise(vec2(vTown.x + vTown.z, vTown.y * 2.0) * 0.7));
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, mix(diffuseColor.rgb, gravel * 0.75, 0.45), vWild), bare, cliff);`,
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, mix(diffuseColor.rgb, gravel * 0.75, 0.45), max(vWild, 0.0)), bare, cliff);`,
       bend: 'normal = normalize(mix(normal, normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), cliff));',
     }),
     shore: lit(standard({ vertexColors: true, side: THREE.DoubleSide }), wetness, { key: 'shore', declare: caustics, uniforms: causticUniforms, glow: 'outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));', paint: 'diffuseColor.rgb *= 0.85 + 0.25 * smoothNoise(vTown.xz * 1.4 + vTown.y);' }),
+    rails: lit(standard({ vertexColors: true, roughness: 0.35, metalness: 0.3, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), wetness, { key: 'rails' }),
     barrier: lit(standard({ color: map.ground.barrier, flatShading: true, roughness: 0.8 }), wetness, { key: 'barrier' }),
     // `part`: how strongly it glows, a number for windows that are lit by chance or one
     // below 0 for walls and the lamps of traffic lights, and how much of the building's own

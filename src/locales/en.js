@@ -393,6 +393,7 @@ export default {
   eventOldStreets: 'Narrow Streets',
   eventClosingTime: 'Closing Time',
   eventMovingHouse: 'Moving House',
+  eventNightShift: 'Night Shift',
   enterShop: 'Enter',
   buy: 'Buy',
   askBuy: 'Buy the {car} for {price}?',

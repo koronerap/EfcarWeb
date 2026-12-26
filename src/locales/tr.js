@@ -393,6 +393,7 @@ export default {
   eventOldStreets: 'Dar Sokaklar',
   eventClosingTime: 'Mesai Çıkışı',
   eventMovingHouse: 'Evden Eve',
+  eventNightShift: 'Gece Vardiyası',
   enterShop: 'Gir',
   buy: 'Satın al',
   askBuy: '{car} {price} karşılığında senin olsun mu?',

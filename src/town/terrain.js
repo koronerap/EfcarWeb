@@ -75,7 +75,7 @@ function evenOut(heights, step, reach, closed) {
 // `roads` have samples, `lots` are [x, z, width, depth, radius] by name and `shore` is the line
 // of the sea from one side to the other. `halls` are [x, z, width, depth] of buildings
 // with an open floor, by the lot in front of them, whose height they share.
-export function createTerrain({ spots, cell, even, level, spread, soften, bank, canyon, halls = {} }, roads, lots, shore) {
+export function createTerrain({ spots, cell, even, level, spread, soften, bank, canyon, bare, halls = {} }, roads, lots, shore) {
   const plate = createPlate(spots.map(numbers));
   // Over the last `bank` metres the land comes down to the sea.
   const shoreAt = (x) => {
@@ -125,11 +125,14 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
   // The closest canyon road of every spot, and its height there.
   const canyonAway = new Float32Array(heights.length).fill(Infinity);
   const canyonY = new Float32Array(heights.length);
+  // The way to the closest road of the region with bare ground.
+  const bareAway = new Float32Array(heights.length).fill(Infinity);
   const best = new Float32Array(heights.length).fill(Infinity);
   const own = new Float32Array(heights.length);
   const canyonReach = level + canyon.steep + canyon.crest + canyon.back;
-  roads.forEach(({ samples, width, canyon: isCanyon }, r) => {
-    const far = width / 2 + (isCanyon ? Math.max(reach, canyonReach) : reach);
+  roads.forEach(({ samples, width, region, canyon: isCanyon }, r) => {
+    const isBare = bare?.region === region;
+    const far = width / 2 + Math.max(reach, isCanyon ? canyonReach : 0, isBare ? bare.reach : 0);
     const touched = [];
     for (let n = 1; n < samples.length; n++) {
       const [a, b] = [samples[n - 1], samples[n]];
@@ -146,6 +149,7 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
     for (const i of touched) {
       const away = Math.max(0, best[i] - width / 2);
       if (away < reach) count(i, away, own[i]);
+      if (isBare) bareAway[i] = Math.min(bareAway[i], away);
       if (isCanyon && away < canyonAway[i]) [canyonAway[i], canyonY[i]] = [away, own[i]];
       best[i] = Infinity;
     }
@@ -154,6 +158,12 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
     visit(x - width / 2 - reach, x + width / 2 + reach, z - depth / 2 - reach, z + depth / 2 + reach, (i, px, pz) => away(px, pz) < reach && count(i, away(px, pz), y));
   });
   // Toward other roads and lots the rocks end, so that streets meet in the open.
+  for (const [x, z, width, depth] of (bare?.lots ?? []).map((name) => lots[name])) {
+    const [far, half] = [bare.reach, [width / 2, depth / 2]];
+    visit(x - half[0] - far, x + half[0] + far, z - half[1] - far, z + half[1] + far, (i, px, pz) => {
+      bareAway[i] = Math.min(bareAway[i], Math.hypot(Math.max(0, Math.abs(px - x) - half[0]), Math.max(0, Math.abs(pz - z) - half[1])));
+    });
+  }
   const rocky = roads.filter((road) => road.canyon).flatMap(({ samples }) => samples);
   const near = canyonReach + level * 2 + canyon.calm + 20;
   const [west, east, south, north] = [Math.min(...rocky.map(({ x }) => x)), Math.max(...rocky.map(({ x }) => x)), Math.min(...rocky.map(({ z }) => z)), Math.max(...rocky.map(({ z }) => z))];
@@ -206,10 +216,10 @@ export function createTerrain({ spots, cell, even, level, spread, soften, bank, 
     return corner + (up - corner) * (1 - u) + (right - corner) * (1 - v);
   };
   return {
-    // 1 beside a canyon road, 0 elsewhere.
+    // 1 beside a canyon road, down to -1 on the yards of the industry, 0 elsewhere.
     wild(x, z) {
       const at = clamp(Math.round((z - z0) / cell), 0, down - 1) * across + clamp(Math.round((x - x0) / cell), 0, across - 1);
-      return canyonAway[at] < Infinity && canyonAway[at] <= nearest[at] + 0.5 ? 1 : 0;
+      return canyonAway[at] < Infinity && canyonAway[at] <= nearest[at] + 0.5 ? 1 : bareAway[at] < Infinity ? -clamp((bare.reach - bareAway[at]) / bare.fade, 0, 1) : 0;
     },
     cell,
     x0,

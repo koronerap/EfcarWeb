@@ -48,7 +48,7 @@ export function evenly(line, step) {
   return result;
 }
 
-function createRoad(name, { width, closed, points, canyon = false }) {
+function createRoad(name, { region, width, closed, points, canyon = false }) {
   const line = smoothLine(points.map(numbers), closed, SAMPLE);
   const length = line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
   const last = line.length - 1;
@@ -57,7 +57,7 @@ function createRoad(name, { width, closed, points, canyon = false }) {
     const after = line[i < last ? i + 1 : closed ? 1 : last];
     return { x, z, heading: Math.atan2(after[0] - before[0], after[1] - before[1]) };
   });
-  return { name, width, closed, canyon, samples, length, step: length / last };
+  return { name, region, width, closed, canyon, samples, length, step: length / last };
 }
 
 // Signed distance to a box with round corners: "x z width depth radius".

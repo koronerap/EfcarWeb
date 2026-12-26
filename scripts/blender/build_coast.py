@@ -62,6 +62,7 @@ class Town:
         self.shore = np.array(data["shore"])
         self.roads, self.lots, self.ground = data["roads"], data["lots"], data["ground"]
         self.stops = data["stops"]
+        self.railway = np.array(data["railway"])
         self.edge_parts = [segments(loop) for loop in self.edge]
         self.pavement_parts = [segments(loop) for loop in self.pavement]
         self.shore_parts = [segments(self.shore, False)]
