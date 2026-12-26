@@ -8,6 +8,7 @@ import { addRim } from '../picture/rim.js';
 
 const EYE_HEIGHT = 0.17; // Metres above the head joint.
 const SMOOTH = { eyeWhite: 0.3, eyes: 0.3, pupil: 0.2, lips: 0.55, glasses: 0.35, hair: 0.6, skin: 0.72, sweat: 0.12 }; // Roughness, 0.85 for the rest.
+const ELBOW = [0.55, -1, -0.35]; // Where the elbow of a reaching arm points: outward, up and forward.
 const PALM = new THREE.Vector3(0, 0.062, 0); // In the hand.
 const euler = new THREE.Euler();
 const turned = (x, y, z, order) => new THREE.Quaternion().setFromEuler(euler.set(x, y, z, order));
@@ -90,7 +91,7 @@ export async function createCharacter(name) {
       const distance = clamp(toward.length(), Math.abs(a - b) + 0.01, (a + b) * 0.998);
       toward.normalize();
       const along = (a * a + distance * distance - b * b) / (2 * a * distance);
-      const elbowSide = new THREE.Vector3(side * 0.55, -1, -0.35);
+      const elbowSide = new THREE.Vector3(side * elbow[0], elbow[1], elbow[2]);
       elbowSide.addScaledVector(toward, -elbowSide.dot(toward)).normalize();
       const upper = toward.clone().multiplyScalar(along).addScaledVector(elbowSide, Math.sqrt(Math.max(0, 1 - along * along)));
       const lower = toward.clone().multiplyScalar(distance).addScaledVector(upper, -a).normalize();
@@ -103,6 +104,7 @@ export async function createCharacter(name) {
     const palm = node(`hand${letter}`).getWorldQuaternion(new THREE.Quaternion()).premultiply(model.getWorldQuaternion(new THREE.Quaternion()).invert()).invert().multiply(spread);
 
     let goal;
+    let elbow = ELBOW;
     let hold = 0; // 0 follows the pose, 1 reaches for the goal.
     return {
       which: side > 0 ? 'left' : 'right',
@@ -115,7 +117,8 @@ export async function createCharacter(name) {
         this.hand.add(object);
       },
       elbow: middle.bone,
-      reachFor(point) {
+      reachFor(point, toward = ELBOW) {
+        if (point) elbow = toward;
         if (point) goal = (goal ?? new THREE.Vector3()).copy(point);
         this.reaching = Boolean(point);
       },
@@ -225,8 +228,9 @@ export async function createCharacter(name) {
       talking = next;
       onSyllable = heard;
     },
-    // Hands reach for a point in the world, or follow the pose without one.
-    reach: (side, point) => arms[side === 'left' ? 0 : 1].reachFor(point),
+    // Hands reach for a point in the world, or follow the pose without one. `elbow` is where
+    // the elbow points: outward, up and forward.
+    reach: (side, point, elbow) => arms[side === 'left' ? 0 : 1].reachFor(point, elbow),
     // Keeps a thing in the hand, as `props` of characters.json says.
     hold(side, object) {
       const { shift, turn } = data.characters.props[object.name];

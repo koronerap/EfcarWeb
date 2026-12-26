@@ -1,6 +1,7 @@
 """Things that a character wears only in some shots. Each is an object of its own
 that follows the bones like the clothes do. The game hides them by their names."""
 import numpy as np
+from mathutils import Vector
 from body import BONES, FOREARM, UPPER_ARM, arm_weights, hand_weights, limb_part, on_front
 from shapes import *
 
@@ -81,4 +82,56 @@ def keys(look, body, m):
     return item, weights
 
 
-EXTRAS = {"tear": tear, "bandage": bandage, "watch": watch, "keys": keys}
+def on_back(body, x, y, outward):
+    """Where a straight look from behind meets the clothes, and the bones that move this place."""
+    hit, place, normal, face = body.ray_cast(Vector((x, 1, y)), Vector((0, -1, 0)))
+    if not hit:
+        raise ValueError(f"nothing behind {x}, {y}")
+    corners = [body.data.vertices[i] for i in body.data.polygons[face].vertices]
+    near = np.array([1 / ((corner.co - place).length + 1e-5) for corner in corners])
+    weights = np.zeros(len(BONES))
+    for corner, share in zip(corners, near / near.sum()):
+        for group in corner.groups:
+            weights[BONES.index(body.vertex_groups[group.group].name)] += group.weight * share
+    place = place + normal * outward
+    return [place.x, place.z, -place.y], weights
+
+
+def plaster(look, body, m):
+    """Two big sticking plasters, crossed over the right half of his behind."""
+    middle, half, wide = (-0.088 * look["hips"], 0.862), 0.088, 0.027
+    parts, weights = [], []
+
+    def strip(turn, long, across, low, high, material):
+        # A sheet with round ends that lies on the cloth, closed all around its edge.
+        columns, lanes = 27, 9
+        sheets = []
+        for sheet_out in (high, low):
+            for u in np.linspace(-1, 1, columns):
+                end = max(0.0, (abs(u) * long - (long - across)) / across)
+                reach = across * np.sqrt(max(0.0, 1 - end**2)) + 0.0006
+                for v in np.linspace(-1, 1, lanes):
+                    a, b = u * long, v * reach
+                    rim = max(abs(v), end) ** 6
+                    out = sheet_out - (high - low) * 0.6 * rim * (sheet_out == high)
+                    at, bones = on_back(body, middle[0] + a * np.cos(turn) - b * np.sin(turn), middle[1] + a * np.sin(turn) + b * np.cos(turn), out)
+                    sheets.append(at)
+                    weights.append(bones)
+        size, faces = columns * lanes, []
+        for i in range(columns - 1):
+            for j in range(lanes - 1):
+                a, b, c, d = i * lanes + j, i * lanes + j + 1, (i + 1) * lanes + j + 1, (i + 1) * lanes + j
+                faces += [(a, b, c, d), (d + size, c + size, b + size, a + size)]
+        rim = [i * lanes for i in range(columns)] + [(columns - 1) * lanes + j for j in range(1, lanes)] + [i * lanes + lanes - 1 for i in range(columns - 2, -1, -1)] + [j for j in range(lanes - 2, 0, -1)]
+        for a, b in zip(rim, rim[1:] + rim[:1]):
+            faces.append((a, b, b + size, a + size))
+        parts.append(shade(make(np.array(sheets), faces, material), 50))
+
+    strip(np.radians(-38), half, wide, -0.002, 0.0042, m["plaster"])
+    strip(np.radians(38), half, wide, 0.0, 0.0075, m["plaster"])
+    strip(np.radians(38), 0.026, 0.0195, 0.004, 0.0098, m["plasterPad"])
+    item = join(parts, "plaster")
+    return item, np.array(weights)
+
+
+EXTRAS = {"plaster": plaster, "tear": tear, "bandage": bandage, "watch": watch, "keys": keys}

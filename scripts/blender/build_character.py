@@ -68,7 +68,7 @@ LOOKS = {
     "nazim": {
         "head": 1.13, "shoulders": 1.08, "waist": 1.16, "hips": 1.1, "bust": 0.0, "belly": 0.05, "neck": 1.24, "sleeve": 1.12, "leg": 1.04, "hand": 1.08, "faceScale": (1.03, 0.98, 1.0),
         "jacket": "workwear", "trouserFolds": 0.9, "laces": False, "hair": "balding", "scalp": (9, 9),
-        "nose": 1.42, "jaw": 1.7, "chin": 0.8, "stubble": 0.3, "blush": 0.45, "lipSize": 0.7, "eyeSize": 0.95, "lashes": 0.0, "brows": 2.2, "glasses": False, "moustache": 2.2,
+        "nose": 1.42, "jaw": 1.7, "chin": 0.8, "stubble": 0.3, "blush": 0.45, "lipSize": 0.7, "eyeSize": 0.95, "lashes": 0.0, "brows": 2.2, "glasses": False, "moustache": 2.2, "extras": ("plaster",),
     },
     "mother": {
         "head": 1.14, "shoulders": 0.96, "waist": 1.18, "hips": 1.2, "bust": 0.028, "belly": 0.028, "neck": 1.1, "sleeve": 1.06, "leg": 1.04, "hand": 0.92, "faceScale": (1.1, 0.94, 1.0),
@@ -87,7 +87,7 @@ LOOKS = {
     },
 }
 # The same people in other clothes.
-LOOKS["nazimGown"] = {**LOOKS["nazim"], "jacket": "gown", "trouserFolds": 0.0}
+LOOKS["nazimGown"] = {**LOOKS["nazim"], "jacket": "gown", "trouserFolds": 0.0, "extras": ()}
 LOOKS["landlordWarm"] = {**LOOKS["landlord"], "jacket": "camp", "sweat": True, "extras": ()}
 LOOKS["tolgaPorter"] = {**LOOKS["tolga"], "jacket": "scrubs"}
 

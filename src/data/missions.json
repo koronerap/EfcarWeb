@@ -87,9 +87,23 @@
       "gift": 1300,
       "giftName": "endingCatFood",
       "after": ["messageCooler", "messageNoReturns"]
+    },
+    "ninth": {
+      "talk": ["nazim storyAreYouFree", "efe storyDriving", "nazim storyShotMe", "efe storyWhat", "nazim storyNoReceipt"],
+      "callFrom": 350,
+      "goal": "oilShop",
+      "time": { "averageKmh": 45, "extraSeconds": 10 },
+      "mood": 0.15,
+      "meeting": "ninthShop",
+      "then": { "goal": "hospital", "time": { "averageKmh": 45, "extraSeconds": 10 }, "passenger": "nazimBack", "wears": ["plaster"] },
+      "ending": "ninthEnd",
+      "exit": "hospital",
+      "after": ["messageApproved", "messageHalfPaid"],
+      "writers": { "messageApproved": "nameRifat" }
     }
   },
-  "coming": "ninth",
+  "coming": "",
+  "countdown": { "hurryFrom": 10, "overSeconds": 1.8 },
   "search": {
     "slideSeconds": 0.6,
     "every": 2.4,
@@ -131,6 +145,7 @@
     "oldFlat": { "at": "-250.5 399.1 -90", "near": 8, "exit": "-250.5 399.1 -90", "color": "#ffc65c" },
     "fatherHome": { "at": "-379.17 347.85 192", "near": 8, "exit": "-379.17 347.85 192", "color": "#ff8a4a" },
     "garage": { "at": "262 443 174", "near": 8, "exit": "262 443 174", "color": "#7fb4ff" },
+    "oilShop": { "at": "220.7 456.5 298", "near": 8, "exit": "224 454.8 118", "color": "#ff6b7a" },
     "lookout": { "at": "13 1019.6 -89", "near": 8, "exit": "13 1019.6 -89", "color": "#ffc65c" }
   }
 }

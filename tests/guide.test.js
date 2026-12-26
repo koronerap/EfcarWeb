@@ -15,7 +15,10 @@ test('the way to every place stays on the road', (t) => {
   for (const [x, z] of places) {
     const way = find(town.spawn, { x, z });
     assert.ok(way.every(([px, pz]) => town.distance(px, pz) < 0), `${x} ${z}`);
-    assert.ok(way.slice(1).every(([px, pz], i) => Math.hypot(px - way[i][0], pz - way[i][1]) < 22), 'no jumps');
+    assert.ok(way.slice(1, -1).every(([px, pz], i) => Math.hypot(px - way[i][0], pz - way[i][1]) < 22), 'no jumps');
+    // The last bit may cross a yard, as long as nothing stands in between.
+    const [[ax, az], [bx, bz]] = way.slice(-2);
+    for (let part = 0; part <= 1; part += 0.02) assert.ok(town.distance(ax + (bx - ax) * part, az + (bz - az) * part) < -1, `${x} ${z} across the yard`);
   }
   for (const { name, samples } of town.roads) {
     const way = find(town.spawn, samples[Math.floor(samples.length / 2)]);

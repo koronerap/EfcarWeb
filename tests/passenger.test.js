@@ -81,10 +81,10 @@ test('a break loses the thread, and the story goes on where it stopped', () => {
 });
 
 test('everything a passenger needs exists', () => {
-  for (const [name, { name: title, voice, pose, pause, holds, talk: { rules } }] of Object.entries(passengers.list)) {
+  for (const [name, { person = name, name: title, voice, pose, pause, holds, talk: { rules } }] of Object.entries(passengers.list)) {
     const spoken = Object.values(rules).flatMap(({ parts: told, ...rule }) => (told ? Object.values(told).map((part) => ({ ...rule, ...part })) : [rule]));
-    assert.ok(characters.cast[name] && sounds.voice[voice], name);
-    assert.ok(existsSync(new URL(`../src/assets/characters/${name}.glb`, import.meta.url)), name);
+    assert.ok(characters.cast[person] && sounds.voice[voice], name);
+    assert.ok(existsSync(new URL(`../src/assets/characters/${person}.glb`, import.meta.url)), name);
     if (holds) {
       assert.ok(characters.props[holds.model], holds.model);
       assert.ok(existsSync(new URL(`../src/assets/sets/${holds.model}.glb`, import.meta.url)), holds.model);
@@ -95,5 +95,6 @@ test('everything a passenger needs exists', () => {
     for (const key of [title, ...spoken.flatMap((rule) => [...(rule.texts ?? [rule.text]), ...Object.values(rule.during ?? {}).flat()])]) assert.ok(en[key] && tr[key], key);
   }
   assert.deepEqual(Object.keys(passengers.vehicles).sort(), Object.keys(interiors).sort());
+  for (const vehicle of Object.keys(passengers.backward.vehicles)) assert.ok(interiors[vehicle], vehicle);
   assert.ok(story.colors.wrapPaper);
 });

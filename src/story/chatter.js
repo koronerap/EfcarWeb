@@ -20,7 +20,8 @@ export function createChatter() {
     // a goal was `passed` just now, 'next' or 'last' for whether another follows. `chain` is how many
     // seconds the drift goes on. A rule with `parts` is a story: each is due `at` that many seconds of
     // an unbroken drift, and after a break it goes on where it stopped. `broke` is the word for such a
-    // break, once the story has begun and the drift lasted that long. Returns what to say.
+    // break, once the story has begun and the drift lasted that long. `drifted` is
+    // the word after any drift of that many seconds. Returns what to say.
     update(now, { rest, rules }, dt) {
       quiet -= dt;
       const lasted = now.chain ? 0 : chain;
@@ -33,8 +34,8 @@ export function createChatter() {
         const inPlace = (now.driven ?? Infinity) <= drivenWithin && (now.left ?? Infinity) <= leftWithin;
         const parts = rule.parts && Object.values(rule.parts);
         const due = parts && told < parts.length ? parts[told].at - (parts[told - 1]?.at ?? 0) : Infinity;
-        const moment = rule.hit ? now.hit : parts ? chain - since >= due : rule.broke ? told > 0 && lasted >= rule.broke : rule.passed === now.passed;
-        const holds = rule.hit || rule.passed || parts || rule.broke ? moment : inPlace && (!rule.brake || now.brake) && now.speed >= (rule.speed ?? 0) && now.step >= from && now.step <= to;
+        const moment = rule.hit ? now.hit : parts ? chain - since >= due : rule.broke ? told > 0 && lasted >= rule.broke : rule.drifted ? lasted >= rule.drifted : rule.passed === now.passed;
+        const holds = rule.hit || rule.passed || parts || rule.broke || rule.drifted ? moment : inPlace && (!rule.brake || now.brake) && now.speed >= (rule.speed ?? 0) && now.step >= from && now.step <= to;
         held[name] = holds ? (held[name] ?? 0) + dt : 0;
         again[name] = (again[name] ?? 0) - dt;
         if (said || !holds || held[name] < (rule.after ?? 0) || again[name] > 0 || (quiet > 0 && !rule.interrupts)) continue;

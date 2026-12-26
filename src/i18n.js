@@ -15,6 +15,7 @@ export function t(key, values = {}) {
 
 export const formatNumber = (value) => new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format(value);
 export const formatSeconds = (value) => new Intl.NumberFormat(language, { style: 'unit', unit: 'second', maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(value);
+export const formatClock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 export const formatDate = (time) => new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(time);
 
 export function translatePage() {

@@ -376,10 +376,39 @@ def doner_knife(m):
     flat(parts, "donerKnife", 35)
 
 
+def hunting_rifle(m):
+    """The old gun of Rifat, with two barrels. The hand holds it at the origin, it points to +z."""
+    along_z = lambda item, x=0.0, y=0.0: move(item, lambda p: np.stack([p[:, 0] + x, p[:, 2] + y, p[:, 1]], 1))
+    parts = []
+    for side in (1, -1):
+        # Open at the end, so that one sees into the barrels.
+        parts.append(shade(along_z(loft([[0.13, 0.0135, 0.0135], [0.3, 0.0125, 0.0125], [0.74, 0.0112, 0.0112], [0.742, 0.0125, 0.0125], [0.757, 0.0125, 0.0125], [0.757, 0.0088, 0.0088], [0.7, 0.0086, 0.0086]], m["gunSteel"], 20), side * 0.0125, 0.036), 35))
+        parts.append(shade(along([[side * 0.009, 0.045, 0.045], [side * 0.0105, 0.06, 0.034], [side * 0.012, 0.066, 0.02]], [0.0042, 0.0036, 0.003], m["metal"], 8), 40))
+    parts.append(box([0, 0.049, 0.4505], [0.006, 0.005, 0.609], m["gunSteel"], 0.001))
+    parts.append(shade(along_z(loft([[0.742, 0.0032, 0.0032], [0.748, 0.0032, 0.0032]], m["brass"], 10), 0, 0.053), 40))
+    parts.append(box([0, 0.026, 0.09], [0.047, 0.05, 0.1], m["metal"], 0.006))
+    for side in (1, -1):
+        parts.append(shade(move(loft([[0.0225, 0.006, 0.006], [0.0252, 0.006, 0.006]], m["brass"], 14), lambda p, s=side: np.stack([p[:, 1] * s, p[:, 0] * s + 0.028, p[:, 2] + 0.1], 1)), 40))
+    # The wood under the barrels, and the stock: thin where the hand goes, high at the shoulder.
+    parts.append(shade(along_z(loft([[0.139, 0.021, 0.015], [0.16, 0.0225, 0.0175], [0.3, 0.021, 0.016], [0.375, 0.017, 0.012], [0.385, 0.011, 0.007]], m["wood"], 22, 2.6), 0, 0.0145), 40))
+    rows = []
+    for z, half, middle, tall in ((0.044, 0.019, 0.022, 0.022), (0.03, 0.0185, 0.017, 0.0215), (0.0, 0.0165, 0.004, 0.0195), (-0.04, 0.0165, -0.009, 0.021), (-0.1, 0.0185, -0.024, 0.031), (-0.2, 0.0205, -0.043, 0.046), (-0.31, 0.0215, -0.057, 0.058)):
+        a = circle(26)
+        bend = lambda v: np.sign(v) * np.abs(v) ** 0.8
+        rows.append(np.stack([bend(np.cos(a)) * half, bend(np.sin(a)) * tall + middle, np.full(26, z)], 1))
+    parts.append(shade(tube(rows, m["wood"]), 40))
+    pad = [rows[-1] * [s, 1, 1] * [1, 1, 0] + [0, 0, z] for s, z in ((1.03, -0.3095), (1.03, -0.323), (0.8, -0.327))]
+    parts.append(shade(tube(pad, m["rubber"]), 40))
+    guard = [[0, 0.004, 0.07], [0, -0.017, 0.062], [0, -0.029, 0.042], [0, -0.028, 0.018], [0, -0.016, 0.002]]
+    parts.append(shade(along(guard, [0.0032] * 5, m["metal"], 8), 40))
+    parts.append(shade(along([[0, 0.004, 0.046], [0, -0.01, 0.042], [0, -0.019, 0.045]], [0.0032, 0.0028, 0.0024], m["brass"], 8), 40))
+    flat(parts, "huntingRifle", 35)
+
+
 INTERIOR_EXTRAS = {"wiperLeft": lambda m: wiper(m, "wiperLeft", -0.02), "wiperRight": lambda m: wiper(m, "wiperRight", -0.6), "phoneHolder": phone_holder}
 EXTRAS = {"interior": INTERIOR_EXTRAS}
 
-SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, "durum": durum, "donerKnife": doner_knife, **PLACES, **OFFICE, **MOVING, **CAT, **SERVERS}
+SETS = {"cafe": cafe, "bouquet": bouquet, "interior": interior, "partBox": part_box, "file": file, "durum": durum, "donerKnife": doner_knife, "huntingRifle": hunting_rifle, **PLACES, **OFFICE, **MOVING, **CAT, **SERVERS}
 
 if __name__ == "__main__":
     arguments = sys.argv[sys.argv.index("--") + 1 :]

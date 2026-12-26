@@ -45,6 +45,7 @@ import { createMinimap } from './minimap.js';
 import { createPhone } from './phone.js';
 import { createCall } from './call.js';
 import { createCaller } from './story/caller.js';
+import { createCountdown, secondsFor, wayLength } from './story/countdown.js';
 import { createMissionTitle } from './mission-title.js';
 import { createPicture } from './picture/picture.js';
 import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
@@ -302,13 +303,13 @@ async function start() {
   }
 
   // The phone and the way to the goal, only while driving freely.
-  function updateMission(dt) {
+  function updateMission(dt, slowDt) {
     if (!mission || event) return phone.update({ ringing: false, read: [] }, 0);
     const save = saves.slots[slot];
     call.update(dt);
     if (search && !mission.phone.busy) lookAround(dt);
     if (search?.talk) return;
-    const { tone, message, line, ended } = mission.phone.update(dt);
+    const { tone, message, line, ended } = mission.phone.update(dt, mayRing());
     if (line) call.say(line);
     if (ended) return beginMission();
     if (tone) sounds.cue('ring');
@@ -321,12 +322,38 @@ async function start() {
     music.setRadio(busy ? { radio: 0, volume: data.missions.call.musicVolume } : undefined);
     phone.update({ ringing, talked, ...(busy ? { caller: mission.caller, read: [] } : conversation(save.read, data.missions)) }, dt);
     if (!mission.goal) return;
+    if (mission.time && !watchTime(slowDt, dt)) return;
     const spot = goalPlace();
     const { near, stopSpeed, redWithin } = data.missions.goals[mission.goal];
     const away = Math.hypot(spot.x - car.x, spot.z - car.z);
     // The light of the story is red for whoever comes to it.
     if (redWithin) world.holdSignal(away < redWithin && spot, 'RED');
     if (away < near && car.speed < (stopSpeed ?? Infinity)) reachGoal();
+  }
+
+  // A chapter can keep its call until the car is far enough away from its goal.
+  function mayRing() {
+    const { goal, callFrom = 0 } = data.missions.chapters[mission.chapter] ?? {};
+    if (!callFrom) return true;
+    const spot = goalPlace('at', goal);
+    return Math.hypot(spot.x - car.x, spot.z - car.z) > callFrom;
+  }
+
+  // The clock of a drive in time. It starts with the drive, slows down with the game,
+  // and when it runs out only this drive begins again. False once it has run out.
+  function watchTime(dt, realDt) {
+    if (!mission.countdown) {
+      findWay ??= createGuide(getTown());
+      mission.from ??= { x: car.x, z: car.z, heading: car.heading };
+      mission.countdown = createCountdown(secondsFor(wayLength(findWay(mission.from, goalPlace())), mission.time), data.missions.countdown);
+    }
+    const { tick, again } = mission.countdown.update(car, dt, realDt);
+    if (tick) sounds.cue('tick');
+    if (again) {
+      mission.countdown = undefined;
+      goTo(undefined, mission.from);
+    }
+    return Boolean(mission.countdown && !mission.countdown.isOver);
   }
 
   // What is heard while drifting in a circle, and the talk with whoever stands there.
@@ -422,11 +449,12 @@ async function start() {
   // The car reached the goal: the end of the chapter, or a meeting before its event.
   function reachGoal() {
     const { chapter } = mission;
-    const { meeting, event: next } = data.missions.chapters[chapter];
-    if (!meeting) return endChapter(chapter);
+    const { goal, meeting, event: next, then } = data.missions.chapters[chapter];
+    if (!meeting || saves.slots[slot].seen.includes(meeting)) return endChapter(chapter);
     film(meeting, () => {
       saves.markSeen(slot, meeting);
       if (next) play(next);
+      else if (then) play(undefined, goalPlace('exit', goal));
       else endChapter(chapter);
     }, { title: false });
   }
@@ -458,7 +486,7 @@ async function start() {
     ui.endingStars.append(t('share', { part: stars, whole: events.reduce((sum, [, { goals }]) => sum + goals.length, 0) }));
     ui.endingCars.textContent = t('share', { part: new Set(playerCars().cars.map((own) => own.vehicle)).size || 1, whole: Object.keys(data.vehicles).length });
     const next = nextChapter(save, chapters);
-    ui.endingNext.textContent = next ? '' : t('endingNext', { title: chapterTitle(data.missions.coming) });
+    ui.endingNext.textContent = next || !data.missions.coming ? '' : t('endingNext', { title: chapterTitle(data.missions.coming) });
     setMode('result');
     menu.open('ending', { root: true });
   }
@@ -514,8 +542,9 @@ async function start() {
     openDrive(isNew);
   }
 
-  // Who rides along in this event.
-  const guest = () => preview.passenger || event?.tuning.passenger;
+  // Who rides along in this event, or on this way of the story.
+  const guest = () => preview.passenger || ride()?.passenger;
+  const ride = () => (event ? event.tuning : mission);
 
   // Everybody the running chapter looks for in the town. They arrive while its call still
   // waits, because no loading screen comes between the call and the search.
@@ -527,7 +556,7 @@ async function start() {
     const { name: before } = passenger;
     let somebodyNew = false;
     const standing = searchStage.prepare(searched()).then((isNew) => (somebodyNew = isNew));
-    await Promise.all([standing, tieLoad(), cabin.load(), passenger.invite(guest(), event?.tuning.wears)].map((arriving) => arriving.catch(console.error)));
+    await Promise.all([standing, tieLoad(), cabin.load(), passenger.invite(guest(), ride()?.wears)].map((arriving) => arriving.catch(console.error)));
     if (isNew || (cabin.ready && drawnCockpit !== vehicle.name) || passenger.name !== before || somebodyNew) warmUp();
     loading.reveal();
   }
@@ -663,7 +692,8 @@ async function start() {
     mission = search = undefined; // A call that was left rings again.
     const { chapter, event: first, ending } = plan(save, data.missions);
     if (ending) return endChapter(chapter);
-    const { scene } = data.missions.chapters[chapter] ?? {};
+    const { scene, goal, meeting, then } = data.missions.chapters[chapter] ?? {};
+    if (then && save.seen.includes(meeting)) return goTo(undefined, goalPlace('exit', goal)); // On from the meeting.
     // Without an event a chapter begins with a call in the town.
     if (!first || !scene || save.seen.includes(scene)) return goTo(first);
     film(scene, () => {
@@ -961,24 +991,31 @@ async function start() {
       else if (!event && run.lastChain !== lastChain) payChain(run.lastChain);
     }
     tutorial?.update({ car, track: event.route, place, run }, data.tutorial, dt);
-    // The key picks up the phone first, and during a call nothing else begins.
-    nearby = event || isTalking() ? undefined : starts.find((start) => start.type !== 'goal' && start.type !== 'search' && Math.hypot(start.x - car.x, start.z - car.z) < data.events.startNear);
+    // The key picks up the phone first, and during a call or against the clock nothing else begins.
+    nearby = event || isTalking() || mission?.time ? undefined : starts.find((start) => start.type !== 'goal' && start.type !== 'search' && Math.hypot(start.x - car.x, start.z - car.z) < data.events.startNear);
     const save = saves.slots[slot];
     hints.update(tutorial ?? freeHint(save));
     eventCard.update(nearby, save?.events[nearby?.name], Boolean(save));
     const goal = event && describeGoal();
-    hud.update(car, run, { goal, throttle: input.throttle }, dt, dt / pace);
+    hud.update(car, run, { goal, throttle: input.throttle, countdown: event ? undefined : mission?.countdown }, dt, dt / pace);
     minimap.update(car, place, event ? undefined : search?.sign);
     if (mode === 'drive') {
-      updateMission(dt / pace);
+      updateMission(dt / pace, dt);
       updateGuide(dt / pace);
-      if (guest() !== passenger.name) passenger.invite(guest(), event?.tuning.wears).catch(console.error);
-      const way = event && { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along };
+      if (guest() !== passenger.name) passenger.invite(guest(), ride()?.wears).catch(console.error);
+      const way = event ? { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along } : wayInTime();
       const now = { hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, brake: input.brake > 0, chain: run.chained ? run.chainTime : 0, ...way };
       if (!isTalking()) passenger.listen(now, dt / pace);
       if (event) caller.listen({ ...now, reached: goal.reached, goals: goal.goals.length }, dt / pace);
     }
     sounds.update({ car, input, weather, dt, pace, scraping: place?.gap === 0 });
+  }
+
+  // How far the car has come against the clock, and how far away the goal still is.
+  function wayInTime() {
+    if (!mission?.countdown) return undefined;
+    const { x, z } = goalPlace();
+    return { driven: mission.countdown.driven, left: Math.hypot(x - car.x, z - car.z) };
   }
 
   function describeGoal() {
@@ -1116,7 +1153,7 @@ async function start() {
     music.setDrift(driving ? drift : 0);
     // After the finish the car brakes to a stop by itself, but never into reverse.
     const parked = () => (finish.active ? finish.input(car, event.route, place, vehicle.driving) : car.speed > 0.5 ? parkedInput : idleInput);
-    const input = mode === 'drive' || mode === 'pause' ? driverInput : parked();
+    const input = (mode === 'drive' || mode === 'pause') && !mission?.countdown?.isOver ? driverInput : parked();
     if (driving && dt > 0) drive(input, dt, dt / realDt);
     if (mode === 'finish' && steps.accept) finish.skip();
     if (mode === 'finish' && finish.over) showResult();

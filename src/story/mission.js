@@ -22,23 +22,28 @@ export function conversation(read, { chapters }) {
 // has to be answered, `search` while places have to be found, `goal` once there is a place to drive to, `event` when a drift
 // event comes next, `ending` when only the last scene is left, and the messages that
 // were not read yet. A chapter with a `meeting` shows that scene at its goal and goes
-// on with its event, which needs one star. Without an event its last scene follows.
+// on with its event, which needs one star. Without an event its last scene follows, or
+// `then` a second drive to another goal.
 export function plan(save, { chapters }) {
   const names = Object.keys(chapters);
   const next = names.find((name) => !save.done.includes(name));
   const chapter = chapters[next];
   const answered = Boolean(chapter?.goal && save.seen.includes(openingOf(chapters, next)));
   const met = Boolean(answered && chapter.meeting && save.seen.includes(chapter.meeting));
-  const won = met && (!chapter.event || save.events?.[chapter.event]?.reached > 0);
-  const onTheWay = answered && !met;
+  const won = met && !chapter.then && (!chapter.event || save.events?.[chapter.event]?.reached > 0);
+  const onTheWay = answered && (!met || Boolean(chapter.then));
+  const drive = met ? chapter.then : chapter; // To the meeting, or on from there.
   // What is searched for lies in several places. Those of a round come in any order.
   const search = (onTheWay && chapter.search?.map((round) => round.filter((name) => !save.seen.includes(name))).find((round) => round.length)) || [];
-  const texts = [...names.filter((name) => save.done.includes(name)).flatMap((name) => chapters[name].after ?? []), ...(onTheWay ? chapter.messages : [])];
+  const texts = [...names.filter((name) => save.done.includes(name)).flatMap((name) => chapters[name].after ?? []), ...(onTheWay ? chapter.messages ?? [] : [])];
   return {
     chapter: next,
     call: Boolean(chapter?.goal && !answered),
     search,
-    goal: onTheWay && !search.length ? chapter.goal : undefined,
+    goal: onTheWay && !search.length ? drive.goal : undefined,
+    time: onTheWay && !search.length ? drive.time : undefined,
+    passenger: onTheWay ? drive.passenger : undefined,
+    wears: onTheWay ? drive.wears : undefined,
     event: chapter?.goal && (!met || won) ? undefined : chapter?.event,
     ending: won ? chapter.ending : undefined,
     caller: callerIn(chapter),
@@ -100,8 +105,8 @@ export function createMission({ call, talk = [], messages: texts, pace }, { call
       return ringLeft > 0;
     },
     // One step of driving. Tells when a tone starts, which message arrived, which
-    // line of the call begins and when it is over.
-    update(dt) {
+    // line of the call begins and when it is over. Nobody calls before `mayRing`.
+    update(dt, mayRing = true) {
       if (talked !== undefined) {
         talked += dt;
         const step = running.update(dt);
@@ -126,6 +131,7 @@ export function createMission({ call, talk = [], messages: texts, pace }, { call
         wait = waiting.length || !call ? messages.every : phone.firstAfter;
         return { message };
       }
+      if (!mayRing) return {};
       ringLeft = phone.ringSeconds;
       toneIn = phone.ringEvery;
       return { tone: true };

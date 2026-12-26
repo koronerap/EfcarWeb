@@ -3,10 +3,8 @@ import personIcon from 'lucide-static/icons/user-round.svg?raw';
 import { controlName } from './control-labels.js';
 import { data } from './data/index.js';
 import { currentDevice } from './game/input.js';
-import { language, t } from './i18n.js';
+import { formatClock, language, t } from './i18n.js';
 import { onSettingsChange } from './settings.js';
-
-const formatClock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export function createPhone(ui) {
   let shown = '';

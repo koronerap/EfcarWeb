@@ -9,7 +9,7 @@ import en from '../src/locales/en.js';
 import tr from '../src/locales/tr.js';
 
 const read = async (file) => JSON.parse(await readFile(new URL(`../src/data/${file}.json`, import.meta.url), 'utf8'));
-const [missions, story, events, map, sounds] = await Promise.all(['missions', 'story', 'events', 'map', 'sounds'].map(read));
+const [missions, story, events, map, sounds, passengers, characters] = await Promise.all(['missions', 'story', 'events', 'map', 'sounds', 'passengers', 'characters'].map(read));
 const { call, messages, chapters } = missions;
 const save = (part) => ({ done: [], seen: [], read: [], ...part });
 
@@ -109,6 +109,35 @@ test('the seventh chapter goes from the garage up the hill, and two people write
   assert.deepEqual(conversation([...chapters.sixth.after, ...after], missions), { caller: 'callerLandlord', read: [...chapters.sixth.after, after[1]] });
 });
 
+test('the ninth chapter drives to the shop and on to the hospital, both against the clock', () => {
+  const { meeting, then, ending, after, goal, time } = chapters.ninth;
+  const scene = openingOf(chapters, 'ninth');
+  const done = Object.keys(chapters).slice(0, 8);
+  const before = { done, read: done.flatMap((name) => chapters[name].after ?? []) };
+  const wants = (part) => {
+    const { call: rings, goal: to, time: within, passenger, ending: last } = plan(save({ ...before, ...part }), missions);
+    return [rings, to, within, passenger, last];
+  };
+  assert.deepEqual(wants({}), [true, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(wants({ seen: [scene] }), [false, goal, time, undefined, undefined]);
+  assert.deepEqual(wants({ seen: [scene, meeting] }), [false, then.goal, then.time, then.passenger, undefined]);
+  assert.ok(story.scenes[ending] && passengers.list[then.passenger] && missions.goals[then.goal]);
+  for (const extra of then.wears) assert.ok(characters.cast[passengers.list[then.passenger].person].extras.includes(extra), extra);
+  assert.deepEqual(conversation([...before.read, after[0]], missions).caller, 'nameRifat');
+  assert.equal(conversation([...before.read, ...after], missions).caller, 'callerDad');
+});
+
+test('the phone does not ring before the car is far enough away', () => {
+  const mission = createMission({ call: true, messages: ['a'] }, missions);
+  const came = [];
+  for (let time = 0; time < 200; time += 0.1) {
+    const { tone, message } = mission.update(0.1, false);
+    if (tone || message) came.push(message ?? 'tone');
+  }
+  assert.deepEqual(came, ['a']);
+  assert.ok(mission.update(0.1, true).tone);
+});
+
 test('a chapter without an event goes from its meeting to its ending', () => {
   const chapter = { scene: 'call', goal: 'place', meeting: 'meet', ending: 'end', messages: [] };
   const next = plan(save({ seen: ['call', 'meet'] }), { chapters: { only: chapter } });
@@ -188,11 +217,15 @@ test('every chapter refers to things that exist', () => {
     }
     assert.ok(chapter.event ? events.list[chapter.event] : missions.goals[chapter.goal] && story.scenes[chapter.ending], name);
     if (chapter.meeting) assert.ok(story.scenes[chapter.meeting] && missions.goals[chapter.goal], name);
+    for (const goal of [chapter.goal, chapter.then?.goal].filter(Boolean)) {
+      const text = `goal${goal[0].toUpperCase()}${goal.slice(1)}`;
+      for (const key of [text, `${text}Line`]) assert.ok(en[key] && tr[key], key);
+    }
     if (chapter.exit) assert.ok(missions.goals[chapter.exit].exit, name);
     assert.ok(en[callerIn(chapter)] && tr[callerIn(chapter)], name);
     for (const scene of [chapter.scene, chapter.meeting, chapter.ending]) if (scene) assert.equal(chapterOfScene(chapters, scene), name);
     for (const text of [...(chapter.messages ?? []), ...(chapter.after ?? [])]) assert.ok(en[text] && tr[text], text);
-    for (const [text, writer] of Object.entries(chapter.writers ?? {})) assert.ok([...chapter.messages, ...chapter.after].includes(text) && en[writer] && tr[writer], text);
+    for (const [text, writer] of Object.entries(chapter.writers ?? {})) assert.ok([...(chapter.messages ?? []), ...chapter.after].includes(text) && en[writer] && tr[writer], text);
   }
-  assert.ok(!chapters[missions.coming] && en[`chapter${missions.coming[0].toUpperCase()}${missions.coming.slice(1)}`]);
+  assert.ok(!missions.coming || !chapters[missions.coming] && en[`chapter${missions.coming[0].toUpperCase()}${missions.coming.slice(1)}`]);
 });

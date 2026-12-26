@@ -110,7 +110,7 @@ export async function createCarModel() {
     }
     const lamps = { head: findLamp(variants.headlights.stock[0], 'headlight'), tail: findLamp(variants.taillights.stock[0], 'taillight') };
     const shell = Object.fromEntries(variants.body.stock[0].children.map((mesh) => [mesh.material.name, mesh]));
-    const top = openCabin(shell.paint, shell.glass);
+    const top = openCabin(shell);
     bodies[name] = { group, variants, lamps, top, setPlate: createNumberPlate(variants.plate.stock[0]) };
   }
   await addVehicle(STORY_VEHICLE);

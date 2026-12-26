@@ -1,8 +1,9 @@
 // In-game gauges.
 import moneyIcon from 'lucide-static/icons/coins.svg?raw';
+import timerIcon from 'lucide-static/icons/timer.svg?raw';
 import { data } from './data/index.js';
 import { drawStars, formatGoal } from './event-card.js';
-import { formatNumber, formatSeconds, t } from './i18n.js';
+import { formatClock, formatNumber, formatSeconds, t } from './i18n.js';
 import { createLoadLine } from './load-line.js';
 import { createNitroGauge } from './nitro-gauge.js';
 import { createSpeedometer } from './speedometer.js';
@@ -15,6 +16,7 @@ export function createHud(ui) {
   const speedometer = createSpeedometer(ui);
   const loadLine = createLoadLine(ui.loadLine);
   ui.moneyIcon.innerHTML = moneyIcon;
+  ui.clockIcon.innerHTML = timerIcon;
   let breaks = 0;
   let lostLeft = 0;
   let praised = 0;
@@ -45,6 +47,15 @@ export function createHud(ui) {
     setText(ui.nextGoal, text);
   }
 
+  // The time left of a drive against the clock. It is lit while drifting slows it down.
+  function showClock(countdown, drifting) {
+    ui.clock.hidden = !countdown;
+    if (!countdown) return;
+    const { left, hurry, isOver } = countdown;
+    ui.clock.dataset.state = hurry ? 'hurry' : drifting ? 'slow' : '';
+    setText(ui.timeLeft, isOver ? t('timeOver') : formatClock(Math.ceil(left)));
+  }
+
   return {
     // Money just came in, so it shows up for a moment.
     earn(amount, total) {
@@ -55,7 +66,8 @@ export function createHud(ui) {
     },
     // Without a goal the score of the running chain shows up while there is one.
     // `realDt` runs on in slow motion.
-    update(car, run, { goal, throttle }, dt, realDt) {
+    update(car, run, { goal, throttle, countdown }, dt, realDt) {
+      showClock(countdown, car.scoreRate > 0);
       nitroGauge.update(car);
       speedometer.update(car, throttle, dt);
       moneyLeft = goal ? 0 : Math.max(0, moneyLeft - realDt);

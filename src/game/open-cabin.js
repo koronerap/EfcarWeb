@@ -5,6 +5,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 const CELL = 0.08; // Metres.
 const GAP = 0.035; // Paint this far below a roof or window is out of sight.
 const CUTS = 3; // How often a triangle on the edge of the lid is halved.
+const PILLAR = 0.05; // How far a pillar reaches into the cabin, in metres.
 
 // The highest thing over every place of the car. Triangles have three corners, which
 // begin with x, y and z.
@@ -61,7 +62,37 @@ export function withoutLid(triangles, top) {
 
 // Both are meshes of a body, `paint` and `glass`. Takes the lid off the paint and returns
 // how high the car is at a place.
-export function openCabin(paint, glass) {
+// The pillars between the windows go through the whole cabin like walls. Only their ends
+// at the windows stay. `halfWidth` gives the inner half width of the cabin at a height.
+export function withoutWalls(triangles, halfWidth) {
+  const kept = [];
+  for (const triangle of triangles) {
+    const [a, b, c] = triangle;
+    const [u, v] = [b, c].map((corner) => [0, 1, 2].map((i) => corner[i] - a[i]));
+    const across = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const widths = triangle.map(([, y, z]) => halfWidth(y, z) - PILLAR);
+    const wall = Math.abs(across[2]) > Math.hypot(...across) * 0.5 && widths.every(Number.isFinite);
+    if (!wall || [-1, 1].some((side) => triangle.every(([x], i) => x * side >= widths[i]))) {
+      kept.push(triangle);
+      continue;
+    }
+    for (const side of [-1, 1]) {
+      const beyond = triangle.map(([x], i) => x * side - widths[i]);
+      const rest = [];
+      triangle.forEach((corner, i) => {
+        const next = (i + 1) % 3;
+        if (beyond[i] >= 0) rest.push(corner);
+        if (beyond[i] >= 0 === beyond[next] >= 0) return;
+        const part = beyond[i] / (beyond[i] - beyond[next]);
+        rest.push(corner.map((value, n) => value + (triangle[next][n] - value) * part));
+      });
+      for (let i = 2; i < rest.length; i++) kept.push([rest[0], rest[i - 1], rest[i]]);
+    }
+  }
+  return kept;
+}
+
+export function openCabin({ paint, glass, trim }) {
   const trianglesOf = ({ geometry }) => {
     const { position, normal } = geometry.attributes;
     const index = geometry.index?.array ?? Array.from({ length: position.count }, (_, i) => i);
@@ -69,12 +100,18 @@ export function openCabin(paint, glass) {
     return Array.from({ length: index.length / 3 }, (_, i) => [corner(index[i * 3]), corner(index[i * 3 + 1]), corner(index[i * 3 + 2])]);
   };
   const shell = trianglesOf(paint);
-  const top = createSkylight([...shell, ...trianglesOf(glass)]);
-  const corners = withoutLid(shell, top).flat();
-  const open = new BufferGeometry();
-  open.setAttribute('position', new Float32BufferAttribute(corners.flatMap((corner) => corner.slice(0, 3)), 3));
-  open.setAttribute('normal', new Float32BufferAttribute(corners.flatMap((corner) => corner.slice(3)), 3));
-  paint.geometry.dispose();
-  paint.geometry = open;
+  const windows = trianglesOf(glass);
+  const top = createSkylight([...shell, ...windows]);
+  const reshape = (mesh, triangles) => {
+    const corners = triangles.flat();
+    const open = new BufferGeometry();
+    open.setAttribute('position', new Float32BufferAttribute(corners.flatMap((corner) => corner.slice(0, 3)), 3));
+    open.setAttribute('normal', new Float32BufferAttribute(corners.flatMap((corner) => corner.slice(3)), 3));
+    mesh.geometry.dispose();
+    mesh.geometry = open;
+  };
+  reshape(paint, withoutLid(shell, top));
+  // The windows go all around the cabin. Lying on its side, their top is its width.
+  reshape(trim, withoutWalls(trianglesOf(trim), createSkylight(windows.map((triangle) => triangle.map(([x, y, z]) => [y, x, z])))));
   return top;
 }

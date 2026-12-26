@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSkylight, withoutLid } from '../src/game/open-cabin.js';
+import { createSkylight, withoutLid, withoutWalls } from '../src/game/open-cabin.js';
 
 // A level square of one metre at a height, seen from above, as two triangles.
 const square = (y, x = 0) => [
@@ -24,4 +24,16 @@ test('a triangle on the edge of the roof is cut near the edge', () => {
   const kept = withoutLid(square(0.9), createSkylight(square(1.3, 0.3)));
   const reach = Math.max(...kept.flat().map(([x]) => x));
   assert.ok(reach > 0.25 && reach < 0.45, `${reach}`);
+});
+
+test('of a wall across the cabin only the pillars stay', () => {
+  const wall = [
+    [[-0.7, 1, 0], [0.7, 1, 0], [0.7, 1.3, 0]],
+    [[-0.7, 1, 0], [0.7, 1.3, 0], [-0.7, 1.3, 0]],
+  ];
+  const corners = withoutWalls(wall, () => 0.7).flat();
+  assert.ok(corners.every(([x]) => Math.abs(x) > 0.6 && Math.abs(x) <= 0.7), 'nothing in the middle');
+  assert.ok([-1, 1].every((side) => corners.some(([x]) => x === side * 0.7)), 'both pillars');
+  assert.deepEqual(withoutWalls(wall, () => -Infinity), wall, 'below the windows all stays');
+  assert.deepEqual(withoutWalls(square(1), () => 0.7), square(1), 'so do floor and roof');
 });

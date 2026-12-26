@@ -214,6 +214,15 @@ th { color: var(--muted); }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #scoreboard { position: absolute; top: 20px; left: 50%; width: 200px; transform: translateX(-50%); display: grid; gap: 6px; text-align: center; }
+#clock { position: absolute; top: 18px; left: 50%; display: flex; align-items: center; gap: 10px; margin: 0; transform: translateX(-50%); font-size: 34px; font-weight: 600; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 6px rgb(0 0 0 / 0.7); transition: color 200ms; }
+#clock[data-state='slow'] { color: var(--accent); }
+#clock[data-state='hurry'] { color: #ff8d80; }
+#clockIcon { line-height: 0; }
+#clockIcon svg { width: 28px; height: 28px; }
+/* Everything in the middle moves down below the clock. */
+#clock:not([hidden]) ~ #scoreboard { top: 70px; }
+#clock:not([hidden]) ~ #hintBox { top: 212px; }
+#clock:not([hidden]) ~ #praise { top: max(30%, 272px); }
 #points { font-size: 36px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 #chainText { min-height: 1.5em; font-weight: 600; color: var(--accent); }
 #chainText.lost { color: #ff8d80; }

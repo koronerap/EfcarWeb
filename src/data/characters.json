@@ -76,6 +76,9 @@
     },
     "nazim": {
       "height": 0.99,
+      "extras": [
+        "plaster"
+      ],
       "colors": {
         "hair": "#a9a59f",
         "skin": "#cf9470",
@@ -89,7 +92,9 @@
         "buttons": "#d8dbe0",
         "trousers": "#2b476d",
         "shoes": "#2a2422",
-        "soles": "#15120f"
+        "soles": "#15120f",
+        "plaster": "#e6b991",
+        "plasterPad": "#f4dfc6"
       }
     },
     "nazimGown": {
@@ -1651,6 +1656,44 @@
       "rightKnee": 74,
       "leftGrip": 14,
       "rightGrip": 14
+    },
+    "kneelBack": {
+      "spine": [
+        80,
+        0,
+        0
+      ],
+      "head": [
+        -66,
+        0,
+        0
+      ],
+      "leftArm": [
+        100,
+        14,
+        20
+      ],
+      "leftElbow": 70,
+      "rightArm": [
+        100,
+        14,
+        20
+      ],
+      "rightElbow": 70,
+      "leftLeg": [
+        50,
+        8,
+        0
+      ],
+      "leftKnee": 140,
+      "rightLeg": [
+        50,
+        8,
+        0
+      ],
+      "rightKnee": 140,
+      "leftGrip": 46,
+      "rightGrip": 46
     }
   },
   "motion": {

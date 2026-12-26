@@ -229,6 +229,52 @@
           }
         }
       }
+    },
+    "nazimBack": {
+      "person": "nazim",
+      "name": "nameNazim",
+      "voice": "nazim",
+      "pose": "kneelBack",
+      "backward": true,
+      "talk": {
+        "rest": 1.2,
+        "rules": {
+          "start": {
+            "drivenWithin": 120,
+            "after": 1.6,
+            "again": 60,
+            "texts": [
+              "nazimNobodyBehind"
+            ],
+            "face": "neutral",
+            "pose": "kneelBack",
+            "look": "road",
+            "glance": 0.5
+          },
+          "slid": {
+            "drifted": 1.8,
+            "again": 60,
+            "texts": [
+              "nazimSlid"
+            ],
+            "face": "happy",
+            "pose": "kneelBack",
+            "look": "road",
+            "glance": 0.7
+          },
+          "leaking": {
+            "leftWithin": 220,
+            "again": 60,
+            "texts": [
+              "nazimLeaking"
+            ],
+            "face": "puzzled",
+            "pose": "kneelBack",
+            "look": "road",
+            "glance": 0.7
+          }
+        }
+      }
     }
   },
   "seat": [
@@ -318,6 +364,56 @@
     0.75,
     2.6
   ],
+  "backward": {
+    "turn": 155,
+    "seat": [
+      -0.1,
+      0.25,
+      0.18
+    ],
+    "vehicles": {
+      "pickup": [
+        0,
+        0.15,
+        0.05
+      ]
+    },
+    "watches": [
+      0.7,
+      0.9,
+      -12
+    ],
+    "aside": [
+      -4,
+      0.75,
+      -2.6
+    ],
+    "hands": {
+      "left": [
+        -0.24,
+        -0.05,
+        -0.21
+      ],
+      "right": [
+        0.16,
+        -0.04,
+        -0.27
+      ]
+    },
+    "elbows": {
+      "left": [
+        0.9,
+        0.1,
+        -1
+      ],
+      "right": [
+        0.55,
+        -1,
+        -0.35
+      ]
+    },
+    "sways": 0.25
+  },
   "lean": {
     "frequency": 7,
     "damping": 0.55,
