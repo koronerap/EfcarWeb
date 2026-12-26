@@ -6,7 +6,7 @@
     "wet": 0
   },
   "drifting": {
-    "rate": 0.78,
+    "rate": 0.85,
     "lowpassHz": 3200,
     "dry": 0.75,
     "wet": 0.6

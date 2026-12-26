@@ -131,6 +131,7 @@ export function createTownMaterials(wetness, map) {
       rough: 'roughnessFactor = mix(roughnessFactor, 0.12, glass);',
       glow: `
         float chance = hash(vec2(floor(vPart.y + 0.5), floor(vOwn.a * 997.0)));
+        if (vPart.y > 999.5) chance *= litWindows; // A house that is always open.
         float on = vPart.y < 0.5 ? lamp : step(chance, litWindows) * (0.55 + chance / max(litWindows, 0.01) * 0.6);
         outgoingLight += mix(diffuseColor.rgb, room, glass) * vPart.x * on;
         if (spot.a * ${SHORE_RANGE.toFixed(1)} < 8.0) outgoingLight += diffuseColor.rgb * causticsBeside(vTown, lampsAt(spot));`,

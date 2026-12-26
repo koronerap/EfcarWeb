@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { data } from '../data/index.js';
 import { findCrossings, findStops } from './crossings.js';
+import { createBeacons } from './beacons.js';
+import { createChimneys } from './chimneys.js';
 import { createEventStage } from './event-stage.js';
 import { glowMaterial, instances } from './glow.js';
 import { createKit, signalUniforms } from './kit.js';
@@ -94,6 +96,10 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   glows.frustumCulled = false;
   group.add(glows);
 
+  const beacons = createBeacons(kit, map);
+  const chimneys = createChimneys(kit, map);
+  group.add(beacons.mesh, chimneys.mesh);
+
   return {
     signals,
     group,
@@ -124,6 +130,8 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       signals.update(dt);
       events.update(car, range, fogDensity, dt);
       glow.uniforms.fogDensity.value = fogDensity * map.lamps.fog;
+      beacons.update(car, fogDensity, dt);
+      chimneys.update(car, fogDensity, dt);
     },
     dispose() {
       kit.dispose();
@@ -132,6 +140,8 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       group.traverse((object) => object.geometry?.dispose());
       sea.mesh.material.dispose();
       glow.dispose();
+      beacons.mesh.material.dispose();
+      chimneys.mesh.material.dispose();
       for (const material of Object.values(materials)) material.dispose();
     },
   };

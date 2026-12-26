@@ -41,7 +41,7 @@ function paneOf({ position, normal }, ids, isShop) {
 }
 
 // Joins the parts of a model. Their colours move into the corners.
-export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
+export function bake(parts, { colors, glow, tinted = [], windows = [] }, isOpen = false) {
   const color = new THREE.Color();
   const pieces = parts.map(({ geometry, name, matrix, color: own }) => {
     if (!own && !colors[name]) console.error(`There is no color for "${name}"`);
@@ -58,7 +58,8 @@ export function bake(parts, { colors, glow, tinted = [], windows = [] }) {
     for (let i = 0; i < count; i++) {
       color.toArray(tint, i * 3);
       part[i * 3] = glow[name] ?? 0;
-      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + 1 : (WALLS[name] ?? LAMPS[name] ?? 0);
+      // Windows from number 1000 on are lit in any case.
+      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + (isOpen ? 1000 : 1) : (WALLS[name] ?? LAMPS[name] ?? 0);
       part[i * 3 + 2] = tinted.includes(name) ? 1 : 0;
     }
     piece.setAttribute('color', new THREE.BufferAttribute(tint, 3));
@@ -226,7 +227,7 @@ export function createKit(kinds, map, material, terrain) {
       box.union(matrix ? geometry.boundingBox.clone().applyMatrix4(matrix) : geometry.boundingBox);
     }
     const based = terrain && isHouse(box) ? [...parts, { geometry: baseOf(box, parts), name: 'base', color: map.colors.stone }] : parts;
-    const geometry = bake(based, paints[colors] ?? map);
+    const geometry = bake(based, paints[colors] ?? map, map.alwaysOpen.includes(name));
     geometry.computeBoundingSphere();
     const mesh = new THREE.InstancedMesh(geometry, material, places.length);
     mesh.name = name;

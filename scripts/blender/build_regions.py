@@ -1,8 +1,8 @@
 """Makes art/<region>.blend for the regions behind the coast: a first placement
 around their roads in src/data/map.json. Lamps, trees and street furniture are
 links to the models of art/coast.blend. The centre has its buildings from centre_kit.py,
-the old town from old_kit.py and the industry from industry_kit.py. The hill has none
-yet, and places of the story without a model are plain orange boxes.
+the old town from old_kit.py and the industry from industry_kit.py, the hill from
+hill_kit.py. Places of the story without a model are plain orange boxes.
 
 From then on things are moved by hand in Blender, so an existing file is never
 touched without --replace. A region is read from its own roads only.
@@ -26,6 +26,7 @@ from yard_kit import LENGTH, YARDS
 
 REGIONS = [name for name in MAP["regions"] if name != "coast"]
 FRONT = 1.0  # Metres between a pavement and the houses.
+CANOPY = 8.0  # Metres from the middle of the petrol station to the end of its ground.
 WIDE = 14  # Metres. Streets from this width on get lights above the lane.
 GAP = 0.17  # Metres between a pavement and the houses of the old town.
 DROP = 2.5  # Metres the ground falls away behind a guard rail.
@@ -53,11 +54,14 @@ LANDMARKS = (("chimney", 350, 256), ("chimney", 306, 540), ("waterTower", 318, 4
 CROSSINGS = ((398, 326), (396, 300), (400, 408))
 CRANE = (485, 451)
 
+# The radio mast stands on the summit, near this spot behind the tea garden.
+MAST = (72, 1088)
+
 PLACES = {
     "centre": {"officeTower": (-6, 446), "townHall": (68, 446), "bank": (-8, 354), "hotel": (68, 354)},
     "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-280, 396), "mosque": (-250, 392), "streetFountain": (-340, 291), "bakery": (-338, 383), "tailor": (-344, 431)},
     "industry": {"oilShop": (210, 462), "repairShop": (266, 454)},
-    "hill": {"teaHouse": (34, 1063), "lookout": (35, 1012)},
+    "hill": {"teaHouse": (34, 1063), "lookout": (35, 1012), "fuelStation": (344, 668), "grillHouse": (226, 978), "roadSpring": (128, 804.5), "fruitStall": (128, 795.5)},
 }
 
 
@@ -478,7 +482,10 @@ def place_everything(town, name):
             # Its back reaches to the border of the centre.
             x0, x1, z0, z1 = town.bounds[place]
             own = (x0, x1, z0 + 3, z1)
-        depth = front_of(place) + GAP if place in OLD_TOWN and own else town.bounds[place][3] + 0.6
+        if place == "fuelStation":
+            # Its canopy reaches over the pavement.
+            own = (*town.bounds[place][:3], CANOPY)
+        depth = front_of(place) + GAP if place in OLD_TOWN and own else CANOPY + 0.4 if place == "fuelStation" else town.bounds[place][3] + 0.6
         for _, _, point, way in choices[:60]:
             if put(place, *(point + way * depth), facing(-way), margin=0 if own else 0.5, bounds=own):
                 if own and name == "oldTown":
@@ -491,6 +498,9 @@ def place_everything(town, name):
                     near, far = spot + ahead * (deep + 0.6), spot + ahead * VIEW[0]
                     town.reserve(np.array([near - side * half, near + side * half, far + side * VIEW[1], far - side * VIEW[1]]))
                     town.lookout = (spot, side)
+                elif place == "fuelStation":
+                    # No lamp stands before the pumps.
+                    town.reserve(town.corners(np.array((*own[:2], CANOPY + 0.6, CANOPY + 5)), *(point + way * depth), facing(-way), 0))
                 elif name == "industry":
                     x0, x1, _, z1 = town.bounds[place]
                     town.reserve(town.corners(np.array((x0, x1, z1 + 0.6, z1 + 2)), *(point + way * depth), facing(-way), 0))
@@ -508,6 +518,9 @@ def place_everything(town, name):
         put("lamp", *(point + way * (1.6 if name == "hill" else 0.75)), facing(-way), PAVEMENT, check="street", bounds=(-0.25, 0.25, -0.25, 0.25))
 
     if name == "hill":
+        tries = [(MAST[0] + np.sin(a) * r, MAST[1] + np.cos(a) * r) for r in range(0, 40, 2) for a in np.arange(8) / 8 * TAU]
+        if not any(town.steep(*at) < 0.14 and put("radioMast", *at, facing(np.array([0, 1])), LAND, margin=1) for at in tries):
+            sys.exit("No room for the radio mast")
         place_canyon(town, rng, spots, kerbs)
 
     if name == "industry":

@@ -47,7 +47,7 @@ test('no grass comes through the floor of an open hall', async () => {
   const glb = await readFile(new URL('../src/assets/sets/coast.glb', import.meta.url));
   const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
   for (const name of Object.keys(map.terrain.halls)) {
-    if (['oilShop', 'teaGarden'].includes(name)) continue; // They stand in other regions, see below.
+    if (!['gallery', 'workshop'].includes(name)) continue; // The others stand in other regions, see below.
     const { translation: [x, y, z], mesh } = nodes.find((node) => node.name === name);
     // The base is the first thing of a hall. Both halls look straight at the coast road.
     const { min, max } = accessors[meshes[mesh].primitives[0].attributes.POSITION];
@@ -77,7 +77,7 @@ const RAISED = 0.42; // `raised` in industry_kit.py
 const TERRACE = 0.345; // `TERRACE` in hill_kit.py
 for (const [region, count, FLOORS] of [
   ['industry', 7, { garageRow: RAISED, tyreShop: RAISED, scrapyard: RAISED, repairShop: RAISED, oilShop: 0.24 }],
-  ['hill', 2, { teaHouse: TERRACE, lookout: TERRACE }],
+  ['hill', 5, { teaHouse: TERRACE, lookout: TERRACE, grillHouse: TERRACE, fuelStation: 0.24, roadSpring: 0.23 }],
 ]) test(`no ground comes through the open floors of the ${region}`, async () => {
   const glb = await readFile(new URL(`../src/assets/sets/${region}.glb`, import.meta.url));
   const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());

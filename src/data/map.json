@@ -47,13 +47,16 @@
     "yard": "334 346 84 64 4",
     "containerYard": "446 440 72 84 4",
     "oilShop": "234 446 40 30 3",
-    "teaGarden": "34 1042 50 34 4"
+    "teaGarden": "34 1042 50 34 4",
+    "fuelStation": "325 668 32 40 4",
+    "springCorner": "112 800 24 26 4",
+    "grillGarden": "226 960 42 28 4"
   },
   "terrain": {
     "cell": 4, "even": 24, "level": 5, "spread": 16, "soften": 3, "bank": 35,
     "bare": { "region": "industry", "lots": ["yard", "containerYard", "oilShop"], "reach": 46, "fade": 14 },
     "canyon": { "wall": 9, "drop": 10, "steep": 6, "crest": 5, "back": 14, "calm": 34 },
-    "halls": { "teaGarden": "34 1068.5 20 17", "oilShop": "205 462.5 14 23", "gallery": "50 73.6 34 19", "workshop": "310 82.4 29 18" },
+    "halls": { "teaGarden": "34 1068.5 20 17", "fuelStation": "353 668 24 32", "springCorner": "130 800 12 24", "grillGarden": "226 986 36 24", "oilShop": "205 462.5 14 23", "gallery": "50 73.6 34 19", "workshop": "310 82.4 29 18" },
     "spots": [
       "-600 60 0", "-460 40 0", "-330 0 0", "-190 8 0", "-60 -4 0", "60 -4 0", "155 18 0", "300 -41 0", "430 0 0", "600 40 0",
       "-400 74 1.5", "-250 30 0", "-100 40 0", "0 13 0", "50 50 0.4", "130 58 0.6", "200 64 1", "300 0 0", "310 58 0.5", "408 86 1.5",
@@ -142,12 +145,25 @@
     "scrapyard": { "at": [3.2, 3.2, 6], "radius": 13, "color": "#ffb066", "strength": 0.55 },
     "smallOffice": { "at": [0.2, 2.6, 5.2], "radius": 8, "color": "#ffe0a8", "strength": 0.7 },
     "lookout": { "at": [0, 2.8, -3], "radius": 8, "color": "#ffc27a", "strength": 0.6 },
+    "fuelStation": { "at": [-2.5, 4.6, 5], "radius": 17, "color": "#eaf2ff", "strength": 0.42 },
+    "roadSpring": { "at": [0, 2.4, 1.4], "radius": 8, "color": "#ffcf94", "strength": 0.35 },
+    "fruitStall": { "at": [0, 2.3, 0.8], "radius": 7, "color": "#ffd29a", "strength": 0.35 },
+    "grillHouse": { "at": [0, 2.8, 2], "radius": 16, "color": "#ffb66e", "strength": 0.7 },
+    "radioMast": { "at": [0, 2.6, 3.2], "radius": 7, "color": "#dbe8ff", "strength": 0.5 },
     "teaHouse": { "at": [0, 2.8, 1.5], "radius": 14, "color": "#ffc27a", "strength": 0.65 },
     "oilShop": { "at": [-1, 3, 6.5], "radius": 15, "color": "#ffc27a", "strength": 0.8 },
     "repairShop": { "at": [-3, 3, 5.5], "radius": 11, "color": "#ffc890", "strength": 0.7 },
     "floodlight": { "at": [0, 12.6, 0.6], "radius": 34, "color": "#dbe8ff", "strength": 0.55, "halo": true },
     "crane": { "at": [0, 3, 12], "radius": 15, "color": "#ffe0a8", "strength": 0.5 },
     "lighthouse": { "at": [0, 5, 0], "radius": 16, "color": "#ffe6b8", "strength": 0.8 }
+  },
+  "beacons": {
+    "at": { "radioMast": ["0 48.45 -1.2", "0 29.5 -0.2", "0 15 0.1"] },
+    "color": "#ff3a26", "size": 9, "strength": 1.3, "growth": 0.025, "seconds": 2.4, "litShare": 0.45, "fog": 0.12
+  },
+  "chimneys": {
+    "at": { "grillHouse": ["0.2 4.6 -6.66", "3.8 4.6 -6.66", "7.4 4.6 -6.66"], "teaHouse": ["3 6.1 -5.6"] },
+    "color": "#8d93a3", "opacity": 0.16, "puffs": 14, "lifeSeconds": 6, "rise": 1.1, "wind": [0.7, 0.25], "startSize": 0.5, "endSize": 3.4, "view": 160
   },
   "colors": {
     "greyWall": "#9a9da3", "greyTrim": "#6d7178", "greyPlace": "#e08a3c",
@@ -170,5 +186,6 @@
   "tinted": ["plaster"],
   "windows": ["window", "shopWindow"],
   "litWindows": 0.38,
+  "alwaysOpen": ["fuelStation"],
   "facades": ["#c9b79c", "#b98f78", "#a9b3a6", "#c7c2b8", "#8fa3ae", "#c4a06a", "#b7a0a0"]
 }
