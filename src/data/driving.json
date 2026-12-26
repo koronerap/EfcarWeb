@@ -69,8 +69,8 @@
     "fullSpeed": 18
   },
   "intensity": {
-    "buildUpSeconds": 5,
-    "recoverSeconds": 12,
-    "holdSeconds": 1.5
+    "buildUpSeconds": 0.38,
+    "recoverSeconds": 4,
+    "holdSeconds": 2
   }
 }

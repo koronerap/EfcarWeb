@@ -13,8 +13,8 @@
   },
   "response": {
     "riseSeconds": 0.38,
-    "fallSeconds": 1.3,
-    "holdSeconds": 0.2
+    "fallSeconds": 4,
+    "holdSeconds": 2
   },
   "smoothingSeconds": 0.08,
   "reverb": {

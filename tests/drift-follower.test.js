@@ -43,7 +43,9 @@ test('music slows right after the handbrake and recovers with the car', (t) => {
   t.diagnostic(`lowest level while changing sides ${flick.toFixed(2)}`);
   assert.ok(flick > 0.5);
 
-  const end = drive(4, {});
+  // The level only comes close to zero within fallSeconds, so it gets twice that to end.
+  const { holdSeconds, fallSeconds } = audio.response;
+  const end = drive(2 + holdSeconds + fallSeconds * 2, {});
   t.diagnostic(`clean ${((end.findIndex((level) => level === 0) + 1) * dt).toFixed(2)} s after letting go`);
   assert.equal(end.at(-1), 0);
 });
