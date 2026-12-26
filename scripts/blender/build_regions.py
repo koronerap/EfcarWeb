@@ -18,6 +18,7 @@ sys.path.append(str(Path(__file__).parent))
 from build_character import paint_materials
 from build_coast import LAND, MAP, PAVEMENT, ROOT, TARGET, TREES, Town, distance, facing, walk
 from centre_kit import CENTRE
+from hill_kit import HILL, LOOKOUT
 from industry_kit import INDUSTRY
 from old_kit import DEPTH, OLD_TOWN
 from town_kit import KIT, TAU, Model
@@ -56,8 +57,12 @@ PLACES = {
     "centre": {"officeTower": (-6, 446), "townHall": (68, 446), "bank": (-8, 354), "hotel": (68, 354)},
     "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-280, 396), "mosque": (-250, 392), "streetFountain": (-340, 291), "bakery": (-338, 383), "tailor": (-344, 431)},
     "industry": {"oilShop": (210, 462), "repairShop": (266, 454)},
-    "hill": {"teaHouse": (34, 1063)},
+    "hill": {"teaHouse": (34, 1063), "lookout": (35, 1012)},
 }
+
+
+# How far and how wide to each side the view from the lookout stays free of trees.
+VIEW = (150, 62)
 
 
 def grey(width, depth, floors, high=3.1, wall="greyWall", spread=3.4, trim="greyTrim"):
@@ -129,9 +134,9 @@ GREY = {
     "bouldersB": lambda: boulders(8),
     "guardRail": guard_rail,
     "chevron": chevron,
-    "teaHouse": lambda: grey(15, 8, 1, 4, wall="greyPlace"),
     **CENTRE,
     **OLD_TOWN,
+    **HILL,
     **INDUSTRY,
     **YARDS,
 }
@@ -315,6 +320,9 @@ def place_canyon(town, rng, spots, kerbs):
     for (point, way), level, next_to in zip(points, here, behind):
         if next_to < level - DROP:
             at, turn = point + way * 0.95, facing(-way)
+            spot, side = town.lookout
+            if np.linalg.norm(at - spot) < 12 and abs((at - spot) @ side) < LOOKOUT[0] + town.bounds["guardRail"][1] - 0.4:
+                continue  # The way to the lookout stays open.
             town.put("guardRail", *at, turn, PAVEMENT, margin=0, check=None)
             town.reserve(town.corners(np.array(town.bounds["guardRail"]), *at, turn, 0))
         elif next_to > level + DROP and rng.random() < 0.3:
@@ -475,6 +483,14 @@ def place_everything(town, name):
             if put(place, *(point + way * depth), facing(-way), margin=0 if own else 0.5, bounds=own):
                 if own and name == "oldTown":
                     keep_door_free(town, place, *(point + way * depth), facing(-way))
+                elif place == "lookout":
+                    # No tree grows in the view over the town.
+                    half, deep = LOOKOUT
+                    ahead, side = way, np.array([-way[1], way[0]])
+                    spot = point + way * depth
+                    near, far = spot + ahead * (deep + 0.6), spot + ahead * VIEW[0]
+                    town.reserve(np.array([near - side * half, near + side * half, far + side * VIEW[1], far - side * VIEW[1]]))
+                    town.lookout = (spot, side)
                 elif name == "industry":
                     x0, x1, _, z1 = town.bounds[place]
                     town.reserve(town.corners(np.array((x0, x1, z1 + 0.6, z1 + 2)), *(point + way * depth), facing(-way), 0))

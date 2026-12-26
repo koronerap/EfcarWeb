@@ -212,6 +212,7 @@ async function start() {
     run = createRun(event?.tuning.load && data.load.order);
     tieLoad();
     caller.begin(event?.tuning.caller);
+    passenger.begin();
     tutorial = undefined;
     nearby = undefined;
     const save = saves.slots[slot];
@@ -922,7 +923,7 @@ async function start() {
       updateGuide(dt / pace);
       if (guest() !== passenger.name) passenger.invite(guest(), event?.tuning.wears).catch(console.error);
       const way = event && { event: event.name, driven: place.along - event.route.start, left: event.route.finish - place.along };
-      const now = { hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, brake: input.brake > 0, ...way };
+      const now = { hit: car.impact > data.scoring.hardHitSpeed, step: run.nearness, speed: car.speed, brake: input.brake > 0, chain: run.chained ? run.chainTime : 0, ...way };
       if (!mission?.phone.busy) passenger.listen(now, dt / pace);
       if (event) caller.listen({ ...now, reached: goal.reached, goals: goal.goals.length }, dt / pace);
     }

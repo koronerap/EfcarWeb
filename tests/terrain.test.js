@@ -47,7 +47,7 @@ test('no grass comes through the floor of an open hall', async () => {
   const glb = await readFile(new URL('../src/assets/sets/coast.glb', import.meta.url));
   const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
   for (const name of Object.keys(map.terrain.halls)) {
-    if (name === 'oilShop') continue; // It stands in the industry, which has a test of its own.
+    if (['oilShop', 'teaGarden'].includes(name)) continue; // They stand in other regions, see below.
     const { translation: [x, y, z], mesh } = nodes.find((node) => node.name === name);
     // The base is the first thing of a hall. Both halls look straight at the coast road.
     const { min, max } = accessors[meshes[mesh].primitives[0].attributes.POSITION];
@@ -73,11 +73,14 @@ test('the car stands on its wheels on a slope', () => {
   assert.equal(ground.height(5, 5), 0);
 });
 
-test('no ground comes through the open floors of the industry', async () => {
-  const glb = await readFile(new URL('../src/assets/sets/industry.glb', import.meta.url));
+const RAISED = 0.42; // `raised` in industry_kit.py
+const TERRACE = 0.345; // `TERRACE` in hill_kit.py
+for (const [region, count, FLOORS] of [
+  ['industry', 7, { garageRow: RAISED, tyreShop: RAISED, scrapyard: RAISED, repairShop: RAISED, oilShop: 0.24 }],
+  ['hill', 2, { teaHouse: TERRACE, lookout: TERRACE }],
+]) test(`no ground comes through the open floors of the ${region}`, async () => {
+  const glb = await readFile(new URL(`../src/assets/sets/${region}.glb`, import.meta.url));
   const { nodes, meshes, accessors } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
-  const RAISED = 0.42; // `raised` in industry_kit.py
-  const FLOORS = { garageRow: RAISED, tyreShop: RAISED, scrapyard: RAISED, repairShop: RAISED, oilShop: 0.24 };
   let floors = 0;
   for (const { mesh, translation: [x, y, z] = [], rotation: [, turn, , turnW] = [0, 0, 0, 1] } of nodes.filter((node) => node.mesh !== undefined)) {
     const { name, primitives } = meshes[mesh];
@@ -91,7 +94,7 @@ test('no ground comes through the open floors of the industry', async () => {
     // The slope in front of the floor may meet the ground.
     for (let aside = min[0]; aside <= max[0]; aside += 0.5) for (let ahead = min[2]; ahead <= max[2] - 1.8; ahead += 0.5) assert.ok(floor - at(aside, ahead) - 0.1 > 0.03, `${name} at ${x.toFixed()} ${z.toFixed()}`);
   }
-  assert.ok(floors >= 7);
+  assert.ok(floors >= count);
 });
 
 test('the old railway ends where its wagons stand', async () => {

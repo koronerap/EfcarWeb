@@ -58,9 +58,22 @@
       "ending": "sixthEnd",
       "exit": "fatherHome",
       "after": ["messageSofa"]
+    },
+    "seventh": {
+      "talk": ["nazim storyStillOil", "efe storyLastNight", "nazim storySaleLonger"],
+      "goal": "garage",
+      "mood": 0.12,
+      "messages": ["messageNoRush", "messageRush", "messageNoOil"],
+      "pace": { "firstAfter": 5, "every": 11 },
+      "meeting": "seventhAcross",
+      "event": "driveSon",
+      "ending": "seventhEnd",
+      "exit": "lookout",
+      "after": ["messageFridge", "messageCat"],
+      "writers": { "messageFridge": "callerMum", "messageCat": "callerLandlord" }
     }
   },
-  "coming": "seventh",
+  "coming": "eighth",
   "title": { "after": 0.7, "seconds": 4.2 },
   "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "pickUpSeconds": 0.9, "lineGap": 0.25 },
   "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },
@@ -71,6 +84,8 @@
     "kebabShop": { "at": "-275.5 400.1 -100.5", "near": 8, "exit": "-275.5 400.1 -100.5", "color": "#ff8a4a" },
     "officeTower": { "at": "1.9 424.9 41.5", "near": 8, "exit": "1.9 424.9 41.5", "color": "#7fb4ff" },
     "oldFlat": { "at": "-250.5 399.1 -90", "near": 8, "exit": "-250.5 399.1 -90", "color": "#ffc65c" },
-    "fatherHome": { "at": "-379.17 347.85 192", "near": 8, "exit": "-379.17 347.85 192", "color": "#ff8a4a" }
+    "fatherHome": { "at": "-379.17 347.85 192", "near": 8, "exit": "-379.17 347.85 192", "color": "#ff8a4a" },
+    "garage": { "at": "262 443 174", "near": 8, "exit": "262 443 174", "color": "#7fb4ff" },
+    "lookout": { "at": "13 1019.6 -89", "near": 8, "exit": "13 1019.6 -89", "color": "#ffc65c" }
   }
 }

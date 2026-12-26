@@ -435,6 +435,38 @@ def workwear(look, m):
     return parts
 
 
+def cardigan(look, m):
+    """A buttoned knitted jacket with a deep neck, over a blouse."""
+    knit = torso_surface(look, 0.013)
+    ys = np.array([-0.13, -0.118, -0.06, 0.0, 0.06, 0.15, 0.22, 0.27, 0.31, 0.36, 0.4, 0.43, 0.45]) + SPINE
+    hull = tube([knit.point(circle(40), y, p) for y, p in zip(ys, [-0.002, 0.008, 0.012, 0.008, 0.003] + [0] * 8)])
+    body = fuse([hull, sleeve(look, 1, 0.485, True), sleeve(look, -1, 0.485, True)], 0.0085, m["jacket"], 5)
+    folds(body, look, 0.007)
+    low = SPINE + 0.17
+    opening = lambda y: float(np.interp(y, [low, SPINE + 0.3, SPINE + 0.38, SPINE + 0.47], [0.0008, 0.044, 0.06, 0.07]))
+    cut(body, wedge(low, SPINE + 0.5, opening, 0.03))
+    trim_neck(body, 1.388)
+    lighten(body, 6500)
+    parts = [body]
+    # One ribbed band runs down the front and splits into the two sides of the neck.
+    placket = [on_front(body, 0, y, 0.0005) for y in np.linspace(SPINE - 0.075, low - 0.002, 22)]
+    parts.append(shade(along(placket, [0.014] * 22, m["cuffs"], 8, 0.3), 30))
+    for side in (1, -1):
+        edge = [on_front(body, side * (opening(y) + 0.006), y, 0) for y in np.linspace(low + 0.002, 1.38, 22)]
+        parts.append(shade(along(edge, [0.0078] * 22, m["cuffs"], 8, 0.65), 40))
+        parts.append(patch(body, side * 0.092 * look["waist"], SPINE + 0.02, 0.036, 0.062, m["jacket"]))
+        parts.append(patch(body, side * 0.092 * look["waist"], SPINE + 0.026, 0.0375, 0.014, m["cuffs"], 0.003))
+        wrist = Surface([[-0.52, 0.036 * look["sleeve"], 0.036 * look["sleeve"]], [-0.47, 0.044 * look["sleeve"], 0.044 * look["sleeve"]]])
+        parts.append(limb_part(ribbed(wrist, -0.52, -0.474, 64, 0.0045, m["cuffs"]), look, side))
+    for y in np.linspace(SPINE - 0.05, low - 0.02, 5):
+        parts.append(shade(ball(on_front(body, 0, y, 0.0045), [0.0078, 0.0078, 0.0036], m["buttons"], 14, 6), 180))
+    parts.append(shade(ribbed(knit, SPINE - 0.15, SPINE - 0.1, 160, 0.009, m["cuffs"]), 30))
+    # The round collar of the blouse lies on the neck of the cardigan.
+    neck_line = Surface([[1.3, 0.088, 0.083, -0.009], [1.37, 0.07, 0.069, -0.011], [1.44, 0.06, 0.062, -0.009]])
+    parts.append(arc_band(neck_line, 1.358, 1.408, 0.32, 0.0055, 0.003, m["collar"]))
+    return parts
+
+
 def patch(body, x, y, half, tall, material, out=0.0):
     """A flat piece of cloth sewn on the front, with its upper edge at `y`."""
     rows = []
@@ -520,8 +552,17 @@ def camp(look, m):
     parts.append(shade(along(seam, [0.0024] * 16, m["cuffs"], 6), 30))
     for y in (-0.12, -0.03, 0.06, 0.15, 0.225):
         parts.append(shade(ball(on_front(body, 0.0, SPINE + y, 0.001), [0.0062, 0.0062, 0.0034], m["buttons"], 12, 6), 180))
-    parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.2, 0.034, 0.07, m["jacket"]))
-    parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.262, 0.036, 0.012, m["cuffs"], 0.003))
+    if "stripe" in m:
+        # A broad stripe on both sides, from the hem up to the collar.
+        for side in (1, -1):
+            rows = []
+            for y in np.linspace(SPINE - 0.172, low + 0.07, 26):
+                top = np.array([on_front(body, side * x, y, 0) for x in np.linspace(0.05, 0.084, 6)])
+                rows.append(np.concatenate([top + [0, 0, 0.0028], top[::-1] - [0, 0, 0.004]]))
+            parts.append(shade(tube(rows, m["stripe"]), 40))
+    else:
+        parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.2, 0.034, 0.07, m["jacket"]))
+        parts.append(patch(body, 0.088 * look["shoulders"], SPINE + 0.262, 0.036, 0.012, m["cuffs"], 0.003))
     # The collar lies open on the chest and goes around the neck.
     for side in (1, -1):
         rows = []
@@ -580,7 +621,7 @@ def gown_weights(points, look):
 
 
 FRONT = np.pi / 2
-JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "slipover": slipover, "workwear": workwear, "scrubs": scrubs, "camp": camp, "gown": gown}
+JACKETS = {"bomber": bomber, "blazer": blazer, "waiter": waiter, "slipover": slipover, "workwear": workwear, "scrubs": scrubs, "camp": camp, "gown": gown, "cardigan": cardigan}
 
 
 def hand(look, side, material):
@@ -679,7 +720,7 @@ def create_body(look, m):
         return finish_body(look, {**m, "trousers": m["skin"]}, parts)
     shirt_surface = torso_surface(look, -0.004)
     shirt = tube([shirt_surface.point(circle(40), y) for y in np.linspace(SPINE - 0.12, SPINE + (0.44 if look["jacket"] == "blazer" else 0.418), 26)], m["shirt"])
-    if look["jacket"] in ("bomber", "workwear", "scrubs", "camp"):
+    if look["jacket"] in ("bomber", "workwear", "scrubs", "camp", "cardigan"):
         move(shirt, lambda p: p + np.stack([np.zeros(len(p)), np.zeros(len(p)), 0.004 * wrinkle(p, (12, 16, 6), 2) * smoothstep(1.36, 1.25, p[:, 1])], 1))
         band = Surface([[1.36, 0.066, 0.064, -0.01], [1.4, 0.0585, 0.058, -0.011]])
         neckband = arc_band(band, 1.372, 1.391, 0.0, 0.004, 0, m["shirt"])

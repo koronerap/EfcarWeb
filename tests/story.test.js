@@ -55,6 +55,10 @@ test('every shot refers to things that exist', () => {
         const inside = story.held.props[who] && anchors[who]?.includes(side);
         assert.ok(story.held.props[prop] && (['', 'bonnet'].includes(place) || anchored || inside || (characters.cast[who] && side === 'both' && carried) || (characters.cast[who] && ['left', 'right'].includes(side))), `${where} ${prop} at ${place}`);
       }
+      if (shot.falls) {
+        const { prop, to, turn, after, seconds } = shot.falls;
+        assert.ok(shot.props?.[prop] && to.length === 3 && turn.length === 3 && after + seconds < shot.seconds, `${where} falls`);
+      }
       if (shot.cue) assert.ok(shot.cue.name in sounds.cues, `${where} ${shot.cue.name}`);
     }
   }

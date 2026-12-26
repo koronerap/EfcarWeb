@@ -74,10 +74,11 @@ export function createPassenger({ model, cabin, sounds, ui }) {
   function look() {
     const { character, prop } = guest;
     const at = line?.look ?? 'road';
+    const { watches, aside } = data.passengers;
     if (at === 'food' && prop) prop.getWorldPosition(target);
     else {
       const { eyes } = data.interiors[vehicle.name];
-      target.set(...(at === 'driver' ? eyes : data.passengers.watches));
+      target.set(...(at === 'driver' ? eyes : at === 'aside' ? aside : watches));
       holder.parent.localToWorld(target);
     }
     character.lookAt(target);
@@ -121,6 +122,10 @@ export function createPassenger({ model, cabin, sounds, ui }) {
       if (line) hush();
     },
     hush,
+    // A new try at an event.
+    begin() {
+      guest?.chatter.begin();
+    },
     // One step of driving in real seconds: whether he has something to say.
     listen(now, dt) {
       if (!guest) return;

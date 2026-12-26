@@ -278,6 +278,62 @@
         "shoes": "#5a4030",
         "soles": "#2a1d15"
       }
+    },
+    "mother": {
+      "height": 0.94,
+      "colors": {
+        "hair": "#96694a",
+        "skin": "#e2ae8b",
+        "eyes": "#5a4630",
+        "brows": "#5a3a26",
+        "lips": "#b3524e",
+        "jacket": "#5f8f86",
+        "cuffs": "#4a756d",
+        "collar": "#f1e7d6",
+        "shirt": "#f1e7d6",
+        "buttons": "#e9dcc0",
+        "chain": "#efe6d8",
+        "trousers": "#3d3a48",
+        "shoes": "#4a2f2c",
+        "soles": "#231714"
+      }
+    },
+    "rifat": {
+      "height": 1.02,
+      "colors": {
+        "hair": "#0f0e12",
+        "skin": "#c98f66",
+        "eyes": "#4a3826",
+        "brows": "#121015",
+        "lips": "#ab6250",
+        "jacket": "#e2ab32",
+        "cuffs": "#b98722",
+        "collar": "#a92f26",
+        "stripe": "#a92f26",
+        "buttons": "#f3ead6",
+        "shirt": "#efe9dc",
+        "chain": "#d8ac3c",
+        "trousers": "#25242c",
+        "shoes": "#7a2c22",
+        "soles": "#1a1210",
+        "watchStrap": "#cf9f38",
+        "watchCase": "#e0b64c",
+        "watchFace": "#f4f1e6"
+      }
+    },
+    "tolgaTea": {
+      "as": "tolga",
+      "model": "tolga",
+      "height": 1.05,
+      "colors": {
+        "jacket": "#efe9dc",
+        "vest": "#2f5a45",
+        "apron": "#e6ddca",
+        "bow": "#c0392f",
+        "trousers": "#2a2622",
+        "shoes": "#33241c",
+        "soles": "#15100d"
+      }
     }
   },
   "shared": {
@@ -1469,6 +1525,120 @@
       "rightKnee": 62,
       "leftGrip": 16,
       "rightGrip": 16
+    },
+    "rideCalm": {
+      "spine": [
+        -9,
+        0,
+        0
+      ],
+      "head": [
+        6,
+        0,
+        0
+      ],
+      "leftArm": [
+        26,
+        0,
+        2
+      ],
+      "leftElbow": 62,
+      "rightArm": [
+        26,
+        0,
+        2
+      ],
+      "rightElbow": 62,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 30,
+      "rightGrip": 30
+    },
+    "rideTell": {
+      "spine": [
+        -7,
+        0,
+        0
+      ],
+      "head": [
+        6,
+        0,
+        0
+      ],
+      "leftArm": [
+        44,
+        4,
+        8
+      ],
+      "leftElbow": 74,
+      "rightArm": [
+        26,
+        0,
+        2
+      ],
+      "rightElbow": 62,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 12,
+      "rightGrip": 30
+    },
+    "rideBrace": {
+      "spine": [
+        -4,
+        0,
+        0
+      ],
+      "head": [
+        8,
+        0,
+        0
+      ],
+      "leftArm": [
+        40,
+        2,
+        4
+      ],
+      "leftElbow": 84,
+      "rightArm": [
+        40,
+        2,
+        4
+      ],
+      "rightElbow": 84,
+      "leftLeg": [
+        98,
+        5,
+        2
+      ],
+      "leftKnee": 74,
+      "rightLeg": [
+        98,
+        5,
+        2
+      ],
+      "rightKnee": 74,
+      "leftGrip": 14,
+      "rightGrip": 14
     }
   },
   "motion": {

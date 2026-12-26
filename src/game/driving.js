@@ -90,6 +90,14 @@ function updateGear(car, { shiftSpeeds, shiftSeconds }, dt) {
   return car.shiftLeft > 0 ? 0.1 : 1;
 }
 
+// Slows a car that rolls against `way` and returns the seconds left after it stood.
+function stopFirst(car, way, braking, dt) {
+  const against = Math.max(0, -way * car.speed);
+  const needed = Math.min(dt, against / braking);
+  car.speed += way * braking * needed;
+  return dt - needed;
+}
+
 function updateSpeed(car, input, engine, nitro, slope, dt) {
   const before = car.speed;
   const power = updateGear(car, engine, dt);
@@ -99,13 +107,15 @@ function updateSpeed(car, input, engine, nitro, slope, dt) {
     const share = mix(1, nitro.driftPush, car.looseness * clamp(Math.abs(Math.sin(driftAngle(car))) * 2, 0, 1));
     car.speed += nitro.acceleration * share * (1 - car.speed / maxSpeed) * dt;
   }
+  // Either pedal first stops a car that rolls the other way. The rest of the step already
+  // drives it off, or a slope would push it back a little in every step and hold it there.
   if (input.throttle > 0) {
-    if (car.speed < 0) car.speed = Math.min(0, car.speed + engine.braking * input.throttle * dt);
-    else car.speed += engine.acceleration * power * input.throttle * (1 - car.speed / maxSpeed) * dt;
+    const left = stopFirst(car, 1, engine.braking * input.throttle, dt);
+    car.speed += engine.acceleration * power * input.throttle * (1 - car.speed / maxSpeed) * left;
   }
   if (input.brake > 0) {
-    if (car.speed > 0) car.speed = Math.max(0, car.speed - engine.braking * input.brake * dt);
-    else car.speed = Math.max(-engine.reverseSpeed, car.speed - engine.acceleration * input.brake * dt);
+    const left = stopFirst(car, -1, engine.braking * input.brake, dt);
+    if (left) car.speed = Math.max(-engine.reverseSpeed, car.speed - engine.acceleration * input.brake * left);
   }
   // Hills slow the car down or push it. This comes after the throttle, so that the car
   // can pull away uphill, and before coasting, which is stronger and keeps it standing.

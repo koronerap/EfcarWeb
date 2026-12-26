@@ -81,6 +81,17 @@ test('a frame without any time changes nothing', () => {
   for (const [name, value] of Object.entries(car)) if (typeof value === 'number') assert.ok(!Number.isNaN(value), name);
 });
 
+test('a car that rolls the wrong way on a hill stops and drives off', () => {
+  for (const slope of [0.22, 0.05, 0, -0.05, -0.22]) {
+    for (const pedal of [{ throttle: 0.6 }, { throttle: 1 }, { brake: 1 }]) {
+      const way = pedal.brake ? -1 : 1;
+      const car = Object.assign(createCarState(), { pitch: Math.atan(slope), speed: -5 * way });
+      drive(car, 3, pedal);
+      assert.ok(car.speed * way > 3, `${JSON.stringify(pedal)} on ${slope}: ${car.speed.toFixed(2)}`);
+    }
+  }
+});
+
 test('hills pull at the car, but it pulls away uphill and stands still by itself', () => {
   const drive = (slope, input, seconds) => {
     const car = Object.assign(createCarState(), { pitch: Math.atan(slope) });

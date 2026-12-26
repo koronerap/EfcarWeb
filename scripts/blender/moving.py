@@ -223,7 +223,7 @@ def sofa(m, name="sofa"):
     return join([part if part.data.polygons[0].use_smooth else shade(part, 35) for part in parts], name)
 
 
-def tea_glass(m, name="teaGlass"):
+def tea_glass_parts(m):
     shape = [[0.004, 0.0165], [0.012, 0.0205], [0.03, 0.0185], [0.048, 0.0155], [0.068, 0.0195], [0.076, 0.0215]]
     parts = [
         loft([[0, 0.022, 0.022], [0.003, 0.034, 0.034], [0.0085, 0.043, 0.043], [0.0095, 0.042, 0.042], [0.0045, 0.022, 0.022]], m["china"], 24),
@@ -231,7 +231,24 @@ def tea_glass(m, name="teaGlass"):
         move(loft([[0.0685, 0.0201, 0.0201], [0.0765, 0.0221, 0.0221], [0.0765, 0.021, 0.021], [0.0725, 0.0195, 0.0195]], m["glassPane"], 20), lambda p: p + [0, 0.004, 0]),
     ]
     parts.append(along([[0.03, 0.0125, 0.012], [0.0, 0.0145, 0.03], [-0.032, 0.0125, 0.02]], [0.0032, 0.0016, 0.0016], m["steel"], 6))
-    return flat(parts, name, 40)
+    return parts
+
+
+def tea_glass(m, name="teaGlass"):
+    return flat(tea_glass_parts(m), name, 40)
+
+
+def tea_tray(m):
+    """A round tray with three teas. A flat hand carries it at the origin."""
+    a = circle(40)
+    ring = lambda y, r: np.stack([np.cos(a) * r, np.full(40, y), np.sin(a) * r], 1)
+    # Its rim folds back inwards, so the rings do not simply go up.
+    parts = [tube([ring(y, r) for y, r in ((0, 0.13), (0.002, 0.15), (0.02, 0.172), (0.023, 0.178), (0.0245, 0.176), (0.021, 0.169), (0.0045, 0.147))], m["steel"])]
+    for k in range(3):
+        a = k * np.pi * 2 / 3 + 0.4
+        for part in tea_glass_parts(m):
+            parts.append(move(part, lambda p: p + [np.cos(a) * 0.082, 0.005, np.sin(a) * 0.082]))
+    return flat(parts, "teaTray", 40)
 
 
 def home_load(m):
@@ -332,4 +349,41 @@ def plant_pot(m):
     flat(potted_plant(m, np.array([0, 0.118, 0])), "pottedPlant", 30)
 
 
-PLACES = {"pottedPlant": plant_pot, "homeLoad": home_load, "livingRoom": living_room, "ropeCoil": rope_coil, "fatherHome": father_home}
+def tea_pair(m):
+    """Two teas on the table of the lookout, one for each chair. The origin is the middle of the table."""
+    parts = []
+    for x, z in ((-0.25, 0.06), (0.24, -0.05)):
+        for part in tea_glass_parts(m):
+            parts.append(move(part, lambda p: p + [x, 0, z]))
+    flat(parts, "teaPair", 40)
+
+
+def oil_tin(m):
+    """One tin of Rifat's tower, the size of the others in his window. It stands on its origin."""
+    parts = [
+        box([0, 0.3, 0], [0.5, 0.6, 0.34], m["tinYellow"], 0.012),
+        box([0, 0.606, 0], [0.44, 0.03, 0.28], m["tinRed"], 0.006),
+        loft([[0.6, 0.05, 0.05], [0.664, 0.05, 0.05], [0.67, 0.044, 0.044]], m["tinRed"], 18),
+    ]
+    for side in (1, -1):
+        parts.append(box([0, 0.3, side * 0.171], [0.36, 0.38, 0.018], m["label"], 0.004))
+        t = np.linspace(-2.2, 2.2, 15)
+        drop = np.array([(np.sin(a) * 0.36 * (1 if np.cos(a) < 0.3 else 0.86), -0.16 - np.cos(a) * 0.36) for a in t] + [(0, 0.56)]) * 0.3
+        rows = [np.stack([drop[:, 0] * side, drop[:, 1] + 0.3, np.full(16, z * side)], 1) for z in (0.172, 0.19)]
+        parts.append(tube(rows, m["tinRed"]))
+    flat(parts, "oilTin", 35)
+
+
+def oil_stain(m):
+    """What the car of Efe leaves behind: a flat drop with two small ones beside it."""
+    rng = np.random.default_rng(8)
+    parts = []
+    for x, z, size in ((0, 0, 0.2), (0.27, 0.1, 0.045), (0.2, -0.17, 0.028)):
+        a = circle(36)
+        edge = 1 + 0.13 * np.sin(a * 2 + rng.uniform(0, 6)) + 0.06 * np.sin(a * 5 + rng.uniform(0, 6))
+        rows = [np.stack([np.cos(a) * edge * size * r + x, np.full(36, y), np.sin(a) * edge * size * r * 0.8 + z], 1) for y, r in ((-0.02, 1.0), (0.008, 1.0), (0.012, 0.93), (0.0135, 0.5))]
+        parts.append(tube(rows, m["oil"]))
+    flat(parts, "oilStain", 60)
+
+
+PLACES = {"teaPair": tea_pair, "oilTin": oil_tin, "oilStain": oil_stain, "teaTray": tea_tray, "pottedPlant": plant_pot, "homeLoad": home_load, "livingRoom": living_room, "ropeCoil": rope_coil, "fatherHome": father_home}

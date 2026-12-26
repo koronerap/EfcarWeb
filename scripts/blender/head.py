@@ -396,6 +396,34 @@ def bun_hair(material):
     return join([shade(lighten(hair, 4500), 50), shade(lighten(fuse(knot, 0.003, material, 2), 1500), 50)], "hair")
 
 
+def curly_hair(material):
+    """Short curls, fresh from the hairdresser."""
+    def line(a):
+        away = from_front(a)
+        return np.interp(away, [0, 0.4, 0.8, 1.05, 1.3, 1.75, 2.0, 2.4, np.pi], [0.215, 0.214, 0.19, 0.145, 0.118, 0.12, 0.06, 0.035, 0.03])
+
+    parts = [shell(line, 0.014, 0, 96, volume=0.008)]
+    rng = np.random.default_rng(23)
+    for k, y in enumerate((0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.247, 0.265, 0.277)):
+        around = 2 * np.pi * np.mean(HEAD.at(np.array([y]))[:2])
+        count = max(3, int(around / 0.031))
+        for a in (np.arange(count) + 0.5 * (k % 2)) * np.pi * 2 / count + rng.uniform(-0.06, 0.06, count):
+            if y < line(np.array([a]))[0] + 0.004:
+                continue
+            # Every curl is a small ring that lies on the head.
+            out = HEAD.point(np.array([a]), y, 0.012)[0]
+            normal = out - HEAD.point(np.array([a]), y, 0)[0]
+            normal /= np.linalg.norm(normal)
+            across = np.cross([0, 1, 0], normal)
+            across /= np.linalg.norm(across)
+            up = np.cross(normal, across)
+            start, size = rng.uniform(0, np.pi * 2), rng.uniform(0.0088, 0.0112)
+            turn = start + np.linspace(0, np.pi * 1.75, 10)
+            path = out + size * (np.cos(turn)[:, None] * across + np.sin(turn)[:, None] * up) + np.linspace(0.001, 0.009, 10)[:, None] * normal
+            parts.append(along(path, np.array([0.7, 0.9, 1, 1, 1, 1, 1, 0.95, 0.8, 0.5]) * 0.0088, None, 8))
+    return shade(lighten(fuse(parts, 0.0029, material, 2), 7000), 60)
+
+
 def flat_cap(material):
     """Lies on the head and hangs over a short brim."""
     a = circle(40)
@@ -468,7 +496,16 @@ def moustache(material, size=1.0):
     return join(parts, "moustache")
 
 
-HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "cropped": cropped_hair, "receding": receding_hair, "swept": swept_hair, "bun": bun_hair, "balding": balding_hair}
+def earrings(material):
+    """A pearl below each ear."""
+    parts = []
+    for side in (1, -1):
+        at = HEAD.point(np.array([0.0 if side > 0 else np.pi]), 0.082, 0.009)[0] + [0, 0, 0.004]
+        parts.append(shade(ball(at, 0.0085, material, 16, 10), 180))
+    return join(parts, "earrings")
+
+
+HAIR = {"messy": messy_hair, "bob": bob_hair, "slick": slick_hair, "cropped": cropped_hair, "receding": receding_hair, "swept": swept_hair, "bun": bun_hair, "balding": balding_hair, "curly": curly_hair}
 
 
 def cap(radius, spread_, material):

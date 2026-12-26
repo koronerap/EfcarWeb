@@ -7,6 +7,7 @@ const SHINY = ['bottleA', 'bottleB', 'china', 'metal', 'steel', 'glassDark', 'gl
 function finish(part, color) {
   const glow = data.story.glow[part];
   if (glow) return { emissive: color, emissiveIntensity: glow };
+  if (part === 'oil') return { roughness: 0.08 };
   if (SHINY.includes(part)) return { roughness: 0.35 };
   return part === 'leather' ? { roughness: 0.55 } : {};
 }

@@ -130,6 +130,105 @@
           }
         }
       }
+    },
+    "nazim": {
+      "name": "nameNazim",
+      "voice": "nazim",
+      "pose": "rideCalm",
+      "talk": {
+        "rest": 1.2,
+        "rules": {
+          "hit": {
+            "hit": true,
+            "interrupts": true,
+            "again": 4,
+            "texts": [
+              "nazimNoise"
+            ],
+            "face": "puzzled",
+            "pose": "rideBrace",
+            "look": "road",
+            "glance": 0.5
+          },
+          "broke": {
+            "broke": 3,
+            "interrupts": true,
+            "again": 4,
+            "texts": [
+              "nazimWhere",
+              "nazimWhen"
+            ],
+            "face": "puzzled",
+            "pose": "rideCalm",
+            "look": "driver",
+            "glance": 0.7
+          },
+          "finish": {
+            "leftWithin": 110,
+            "again": 15,
+            "texts": [
+              "nazimTea"
+            ],
+            "face": "neutral",
+            "pose": "rideTell",
+            "look": "road",
+            "glance": 0
+          },
+          "start": {
+            "drivenWithin": 40,
+            "after": 0.6,
+            "again": 15,
+            "texts": [
+              "nazimDrive"
+            ],
+            "face": "neutral",
+            "pose": "rideCalm",
+            "look": "aside",
+            "glance": 0
+          },
+          "story": {
+            "again": 0,
+            "face": "neutral",
+            "pose": "rideCalm",
+            "look": "road",
+            "glance": 0,
+            "parts": {
+              "years": {
+                "at": 4,
+                "text": "nazimYears"
+              },
+              "met": {
+                "at": 8,
+                "text": "nazimMet",
+                "pose": "rideTell"
+              },
+              "leak": {
+                "at": 12,
+                "text": "nazimLeak",
+                "pose": "rideTell"
+              },
+              "slow": {
+                "at": 16,
+                "text": "nazimSlow",
+                "face": "smug",
+                "look": "aside"
+              },
+              "months": {
+                "at": 21,
+                "text": "nazimMonths",
+                "face": "smug"
+              },
+              "good": {
+                "at": 26,
+                "text": "nazimGood",
+                "face": "happy",
+                "look": "driver",
+                "glance": 0.7
+              }
+            }
+          }
+        }
+      }
     }
   },
   "seat": [
@@ -213,6 +312,11 @@
     -0.7,
     0.8,
     9
+  ],
+  "aside": [
+    -4,
+    0.75,
+    2.6
   ],
   "lean": {
     "frequency": 7,

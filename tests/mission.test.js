@@ -31,7 +31,7 @@ test('the story goes from the event to the call, the way and the gift', () => {
   assert.deepEqual(next(), ['first', false, undefined, 'seafront', undefined, []]);
   assert.deepEqual(next({ done: ['first'], seen: ['first'] }), ['second', true, undefined, undefined, undefined, []]);
   assert.deepEqual(next({ done: ['first'], seen: ['first', 'second'], read: ['messageOil'] }), ['second', false, 'hospital', undefined, undefined, ['messageCheap', 'messageAnswer']]);
-  assert.deepEqual(next({ done: Object.keys(chapters), read: ['messageGift', 'messageOilOnMe', 'messageSofa'] }), [undefined, false, undefined, undefined, undefined, []]);
+  assert.deepEqual(next({ done: Object.keys(chapters), read: Object.values(chapters).flatMap(({ after = [] }) => after) }), [undefined, false, undefined, undefined, undefined, []]);
 });
 
 test('the third chapter meets at the light, needs one star and then ends', () => {
@@ -89,6 +89,24 @@ test('the sixth chapter goes from the pavement to its event with the load and en
   assert.equal(plan(save({ ...met, events: { [event]: { best: 9, reached: 1 } } }), missions).ending, ending);
   assert.equal(story.scenes[ending].goal, exit);
   assert.deepEqual(conversation(after, missions), { caller: 'callerLandlord', read: after });
+});
+
+test('the seventh chapter goes from the garage up the hill, and two people write afterwards', () => {
+  const { meeting, event, ending, exit, after } = chapters.seventh;
+  const scene = openingOf(chapters, 'seventh');
+  const done = Object.keys(chapters).slice(0, 6);
+  const before = { done, read: done.flatMap((name) => chapters[name].after ?? []) };
+  assert.deepEqual([plan(save(before), missions).call, plan(save(before), missions).caller], [true, 'callerDad']);
+  assert.ok(hiddenEvents(save({ ...before, seen: [scene] }), missions).includes(event));
+  const met = { ...before, seen: [scene, meeting] };
+  assert.equal(plan(save(met), missions).event, event);
+  assert.deepEqual([events.list[event].passenger, events.list[event].type], ['nazim', 'chain']);
+  assert.equal(plan(save({ ...met, events: { [event]: { best: 9, reached: 1 } } }), missions).ending, ending);
+  assert.equal(story.scenes[ending].goal, exit);
+  assert.deepEqual(plan(save({ ...met, done: [...done, 'seventh'] }), missions).messages, after);
+  assert.deepEqual(conversation(after.slice(0, 1), missions), { caller: 'callerMum', read: after.slice(0, 1) });
+  // The landlord goes on below what he wrote a chapter ago.
+  assert.deepEqual(conversation([...chapters.sixth.after, ...after], missions), { caller: 'callerLandlord', read: [...chapters.sixth.after, after[1]] });
 });
 
 test('a chapter without an event goes from its meeting to its ending', () => {
@@ -174,6 +192,7 @@ test('every chapter refers to things that exist', () => {
     assert.ok(en[callerIn(chapter)] && tr[callerIn(chapter)], name);
     for (const scene of [chapter.scene, chapter.meeting, chapter.ending]) if (scene) assert.equal(chapterOfScene(chapters, scene), name);
     for (const text of [...(chapter.messages ?? []), ...(chapter.after ?? [])]) assert.ok(en[text] && tr[text], text);
+    for (const [text, writer] of Object.entries(chapter.writers ?? {})) assert.ok([...chapter.messages, ...chapter.after].includes(text) && en[writer] && tr[writer], text);
   }
   assert.ok(!chapters[missions.coming] && en[`chapter${missions.coming[0].toUpperCase()}${missions.coming.slice(1)}`]);
 });

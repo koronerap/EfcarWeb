@@ -3,6 +3,7 @@ of the oil dealer Rifat, the garage of Master Nazim across the road, walls of
 containers, the crane, floodlights and the old railway. build_regions.py places them.
 
 The rules of town_kit.py hold here as well."""
+import bmesh
 import bpy
 import numpy as np
 
@@ -21,6 +22,12 @@ def text(b, body, x, y, z, size, material, deep=0.05):
     letters = bpy.data.objects.new("sign", curve)
     bpy.context.scene.collection.objects.link(letters)
     mesh = bpy.data.meshes.new_from_object(letters.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    # The front and the sides are separate pieces. Joined, their normals can point outwards.
+    build = bmesh.new()
+    build.from_mesh(mesh)
+    bmesh.ops.remove_doubles(build, verts=build.verts, dist=1e-5)
+    build.to_mesh(mesh)
+    build.free()
     points = np.array([v.co[:] for v in mesh.vertices])
     b.add(points + [x, y, z + deep * 0.6], [p.vertices[:] for p in mesh.polygons], material)
     bpy.data.objects.remove(letters)

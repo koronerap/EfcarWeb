@@ -10,6 +10,18 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Texts and logos are part of the game, not a document. Only text boxes can be selected in. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 body {
   margin: 0;
   height: 100dvh;
@@ -49,7 +61,6 @@ h3 { margin: 12px 0 0; font-size: 18px; }
   margin-bottom: clamp(0px, 4vh, 40px);
   overflow: clip;
   touch-action: pan-y;
-  user-select: none;
   background: linear-gradient(90deg, transparent, rgb(8 10 16 / 0.82) 22%, rgb(8 10 16 / 0.82) 78%, transparent);
 }
 .items::before, .items::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent 8%, var(--accent) 50%, transparent 92%); }

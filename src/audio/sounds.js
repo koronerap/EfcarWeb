@@ -140,6 +140,16 @@ export async function createSoundEngine(context, output) {
       burst({ type: 'bandpass', from: 2300, to: 1500, seconds: 0.03, volume, Q: 2.2 });
       burst({ type: 'lowpass', from: 340, to: 120, seconds: 0.07, volume: volume * 0.9 });
     },
+    // A full tin meets a stone floor and hops once.
+    tin: (volume) => {
+      const hit = (share) => {
+        burst({ type: 'lowpass', from: 420, to: 90, seconds: 0.16, volume: volume * share });
+        burst({ type: 'bandpass', from: 1250, to: 900, seconds: 0.22, volume: volume * share * 0.7, Q: 7 });
+      };
+      hit(1);
+      setTimeout(() => hit(0.45), 210);
+      setTimeout(() => hit(0.2), 340);
+    },
     // Two small bells.
     money: (volume) => bells([1319, 1976], 0.08, volume),
     message: (volume) => bells([784, 1175, 1568], 0.09, volume),

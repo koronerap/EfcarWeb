@@ -25,8 +25,8 @@ const BESIDE_HEAD = ['ear', 'mouth']; // Points that move with the own head.
 const nameKey = (who) => `name${who[0].toUpperCase()}${who.slice(1)}`;
 // Somebody in other clothes keeps the name and the voice.
 const personOf = (who) => data.characters.cast[who]?.as ?? who;
-const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower', 'flat', 'home']; // Places that show the car from outside with Efe in it.
-const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'home']; // Places where people walk on the ground of the town.
+const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower', 'flat', 'home', 'garage', 'lookout']; // Places that show the car from outside with Efe in it.
+const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'home', 'garage', 'lookout', 'oilShop']; // Places where people walk on the ground of the town.
 
 export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, roofLoad, car, calm, getPaint }) {
   const carModel = ownCar.root;
@@ -132,9 +132,12 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     return { x, z, heading: radians(degrees) };
   }
 
-  // The street rises towards the square. A pavement is a little higher than the road.
+  // The street rises towards the square. A pavement is a little higher than the road, and
+  // a building with a level `floor` has it up to a line in front.
   function streetAt(x, z) {
     const place = locations[playing.location];
+    const { floor } = data.story.places[playing.location];
+    if (floor && z < floor.front) return floor.height;
     place.localToWorld(point.set(x, 0, z));
     return ground.height(point.x, point.z) + (data.story.places[playing.location].pavement ?? 0) - place.position.y;
   }
@@ -171,6 +174,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     playing.location = state.location;
     for (const name of Object.keys(shot.actors ?? {})) playing.movedAt[name] = index;
     if (shot.car) playing.carShot = index;
+    if (shot.falls) playing.fallShot = index;
     if (shot.stretcher) playing.stretcherShot = index;
     ui.subtitle.hidden = true;
     for (const character of Object.values(parts.cast)) character.setTalking(false);
@@ -369,6 +373,26 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     }
   }
 
+  // Flat things lie on the road the way it rises there.
+  function layOnGround(prop) {
+    const { x, z } = prop.position;
+    prop.position.y += streetAt(x, z);
+    const slope = (dx, dz) => (streetAt(x + dx, z + dz) - streetAt(x - dx, z - dz)) / 2;
+    prop.rotation.set(-Math.atan(slope(0, 1)), 0, Math.atan(slope(1, 0)), 'YXZ');
+  }
+
+  // Tips over an edge and turns on its way to the floor, where it stays.
+  function fall(prop) {
+    const { to, turn, after, seconds } = playing.state.falls;
+    const progress = playing.fallShot === playing.index ? clamp((playing.time - after) / seconds, 0, 1) : 1;
+    const { x, y, z } = prop.position;
+    const off = 1 - (1 - progress) ** 1.6; // It is over the edge before it drops far.
+    prop.position.set(mix(x, to[0], off), mix(y, to[1], progress ** 2), mix(z, to[2], off));
+    prop.rotation.x += radians(turn[0]) * progress;
+    prop.rotation.y += radians(turn[1]) * progress;
+    prop.rotation.z += radians(turn[2]) * progress;
+  }
+
   // In somebody's hand, such as "tolga left", on the bonnet, at a point of the place or
   // of another prop, such as "cart cartTop".
   function placeProps() {
@@ -396,9 +420,11 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       }
       if (lying) {
         if (prop.parent !== locations[playing.location]) locations[playing.location].add(prop);
-        const { lies, above = 0 } = data.story.held.props[name];
+        const { lies, above = 0, ground: follows } = data.story.held.props[name];
         prop.position.set(...lying).y += above;
         prop.rotation.set(...lies.map(radians), 'YXZ');
+        if (follows) layOnGround(prop);
+        if (playing.state.falls?.prop === name) fall(prop);
         continue;
       }
       const parent = holder.root.parent;

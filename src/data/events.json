@@ -9,7 +9,8 @@
     "oldStreets": { "type": "nearWall", "route": "stairStreet 20 336, wallStreet 399 79", "goals": [4, 8, 12], "money": [250, 400, 600], "mood": 0.1, "passenger": "ferdi", "wears": ["tear"] },
     "closingTime": { "type": "points", "route": "plazaWest 16 92, clinicStreet 166 268, northStreet 0 227, officeStreet 270 66, southStreet 386 200", "goals": [500, 1000, 2000], "money": [250, 400, 650], "mood": 0.15, "caller": "klod" },
     "movingHouse": { "type": "points", "route": "gardenLane 95 0, fountainLane 160 102, stairStreet 94 272, potterLane 77 0, wallStreet 287 160", "goals": [3000, 8000, 15000], "money": [250, 400, 650], "mood": 0.12, "load": true },
-    "nightShift": { "type": "chain", "route": "railRoad 25 415, factoryRoad 444 90", "goals": [5, 11, 19], "money": [200, 300, 500], "mood": 0.3 }
+    "nightShift": { "type": "chain", "route": "railRoad 25 415, factoryRoad 444 90", "goals": [5, 11, 19], "money": [200, 300, 500], "mood": 0.3 },
+    "driveSon": { "type": "chain", "route": "hillRoad 25 960", "goals": [8, 16, 26], "money": [250, 400, 650], "mood": 0.15, "passenger": "nazim" }
   },
   "repeatShare": 0.4,
   "freeDrift": { "moneyPerThousand": 4, "smallest": 5 },

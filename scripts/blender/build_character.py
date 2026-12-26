@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 from body import BONES, HEAD_JOINT, create_body, joints  # noqa: E402
 from extras import EXTRAS  # noqa: E402
-from head import EYE, HAIR, HEAD, BROW_Y, brow, create_face, eye, flat_cap, glasses, lid, moustache  # noqa: E402
+from head import EYE, HAIR, HEAD, BROW_Y, brow, create_face, earrings, eye, flat_cap, glasses, lid, moustache  # noqa: E402
 from shapes import *  # noqa: E402,F403
 
 LOOKS = {
@@ -69,6 +69,16 @@ LOOKS = {
         "head": 1.13, "shoulders": 1.08, "waist": 1.16, "hips": 1.1, "bust": 0.0, "belly": 0.05, "neck": 1.24, "sleeve": 1.12, "leg": 1.04, "hand": 1.08, "faceScale": (1.03, 0.98, 1.0),
         "jacket": "workwear", "trouserFolds": 0.9, "laces": False, "hair": "balding", "scalp": (9, 9),
         "nose": 1.42, "jaw": 1.7, "chin": 0.8, "stubble": 0.3, "blush": 0.45, "lipSize": 0.7, "eyeSize": 0.95, "lashes": 0.0, "brows": 2.2, "glasses": False, "moustache": 2.2,
+    },
+    "mother": {
+        "head": 1.14, "shoulders": 0.96, "waist": 1.18, "hips": 1.2, "bust": 0.028, "belly": 0.028, "neck": 1.1, "sleeve": 1.06, "leg": 1.04, "hand": 0.92, "faceScale": (1.1, 0.94, 1.0),
+        "jacket": "cardigan", "trouserFolds": 0.6, "laces": False, "hair": "curly", "scalp": (0.15, -0.045),
+        "nose": 1.0, "jaw": 1.1, "chin": 0.2, "stubble": 0.0, "blush": 0.95, "lipSize": 0.95, "eyeSize": 1.0, "lashes": 0.2, "brows": 0.72, "glasses": False, "earrings": True,
+    },
+    "rifat": {
+        "head": 1.12, "shoulders": 1.03, "waist": 0.98, "hips": 0.96, "bust": 0.0, "belly": 0.014, "neck": 1.06, "sleeve": 1.0, "leg": 0.94, "hand": 1.02, "faceScale": (0.94, 1.05, 1.0),
+        "jacket": "camp", "trouserFolds": 0.7, "laces": False, "hair": "slick", "scalp": (0.17, -0.055),
+        "nose": 1.18, "jaw": 0.9, "chin": 1.7, "stubble": 0.15, "blush": 0.3, "lipSize": 0.8, "eyeSize": 0.95, "lashes": 0.12, "brows": 1.5, "glasses": False, "moustache": 0.72, "extras": ("watch",),
     },
     "derya": {
         "head": 1.13, "shoulders": 0.88, "waist": 0.8, "hips": 1.0, "bust": 0.012, "sleeve": 0.84, "leg": 0.86, "hand": 0.88,
@@ -185,6 +195,8 @@ def build(name, target):
         place(moustache(materials["brows"], look["moustache"]), face)
     if look.get("hat"):
         place(flat_cap(materials["hat"]), face)
+    if look.get("earrings"):
+        place(earrings(materials["chain"]), face)
     if look["glasses"]:
         place(glasses(materials["glasses"]), face)
 

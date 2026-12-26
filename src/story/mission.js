@@ -12,7 +12,7 @@ export const callerIn = (chapter) => chapter?.caller ?? 'callerDad';
 export function conversation(read, { chapters }) {
   const writer = (text) => {
     const chapter = Object.values(chapters).find(({ messages = [], after = [] }) => [...messages, ...after].includes(text));
-    return (chapter?.after?.includes(text) && chapter.afterCaller) || callerIn(chapter);
+    return chapter?.writers?.[text] ?? ((chapter?.after?.includes(text) && chapter.afterCaller) || callerIn(chapter));
   };
   const caller = writer(read.at(-1));
   return { caller, read: read.filter((text) => writer(text) === caller) };
