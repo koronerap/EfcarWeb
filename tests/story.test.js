@@ -8,7 +8,7 @@ const read = async (file) => JSON.parse(await readFile(new URL(`../src/data/${fi
 const [story, characters, sounds] = await Promise.all(['story', 'characters', 'sounds'].map(read));
 
 // The named places in the models that things are put on.
-const anchors = Object.fromEntries(await Promise.all(['office', 'cart'].map(async (name) => {
+const anchors = Object.fromEntries(await Promise.all(['office', 'cart', 'serverRoom'].map(async (name) => {
   const glb = await readFile(new URL(`../src/assets/sets/${name}.glb`, import.meta.url));
   return [name, JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).nodes.map((node) => node.name)];
 })));

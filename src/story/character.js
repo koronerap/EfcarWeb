@@ -7,7 +7,7 @@ import { loadModel } from '../models.js';
 import { addRim } from '../picture/rim.js';
 
 const EYE_HEIGHT = 0.17; // Metres above the head joint.
-const SMOOTH = { eyeWhite: 0.3, eyes: 0.3, pupil: 0.2, lips: 0.55, glasses: 0.35, hair: 0.6, skin: 0.72 }; // Roughness, 0.85 for the rest.
+const SMOOTH = { eyeWhite: 0.3, eyes: 0.3, pupil: 0.2, lips: 0.55, glasses: 0.35, hair: 0.6, skin: 0.72, sweat: 0.12 }; // Roughness, 0.85 for the rest.
 const PALM = new THREE.Vector3(0, 0.062, 0); // In the hand.
 const euler = new THREE.Euler();
 const turned = (x, y, z, order) => new THREE.Quaternion().setFromEuler(euler.set(x, y, z, order));

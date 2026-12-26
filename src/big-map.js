@@ -67,6 +67,17 @@ export function createBigMap(ui, { menu, onPick }) {
       const [x, z] = at.split(' ').map(Number);
       context.fillText(t(`region${capital(name)}`), ...place({ x, z }));
     }
+    for (const start of shown.starts) {
+      if (start.type !== 'search') continue;
+      context.beginPath();
+      context.arc(...place(start), start.radius * view.scale, 0, Math.PI * 2);
+      context.fillStyle = context.strokeStyle = start.color;
+      context.globalAlpha = minimap.searchFill;
+      context.fill();
+      context.globalAlpha = 1;
+      context.lineWidth = minimap.searchLine;
+      context.stroke();
+    }
     if (way) {
       line(way.points);
       context.lineWidth = minimap.guideWidth;
@@ -88,14 +99,15 @@ export function createBigMap(ui, { menu, onPick }) {
     context.fill();
   }
 
-  const titleOf = ({ name, type, shop }) => (type === 'goal' ? t(`goal${capital(name)}`) : shop ? shopTitle(name) : eventTitle(name));
+  const ofStory = (type) => type === 'goal' || type === 'search';
+  const titleOf = ({ name, type, shop }) => (ofStory(type) ? t(`${type}${capital(name)}`) : shop ? shopTitle(name) : eventTitle(name));
 
   function describe({ name, type, shop, color }) {
     const result = shown.save?.events[name];
     ui.placeCard.style.setProperty('--event', color);
     ui.placeName.replaceChildren(element('i', { innerHTML: signIcons[type] }), titleOf({ name, type, shop }));
-    ui.placeTask.textContent = type === 'goal' ? t(`goal${capital(name)}Line`) : shop ? t(`shop${capital(name)}Line`) : t(`task${capital(type)}`);
-    const goals = shop || type === 'goal' ? [] : data.events.list[name].goals;
+    ui.placeTask.textContent = ofStory(type) ? t(`${type}${capital(name)}Line`) : shop ? t(`shop${capital(name)}Line`) : t(`task${capital(type)}`);
+    const goals = shop || ofStory(type) ? [] : data.events.list[name].goals;
     ui.placeStars.hidden = !goals.length;
     drawStars(ui.placeStars, result?.reached ?? 0, goals.length);
     ui.placeBest.textContent = result ? `${t('bestScore')}: ${formatGoal(type, result.best)}` : '';

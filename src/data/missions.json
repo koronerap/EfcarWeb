@@ -71,9 +71,54 @@
       "exit": "lookout",
       "after": ["messageFridge", "messageCat"],
       "writers": { "messageFridge": "callerMum", "messageCat": "callerLandlord" }
+    },
+    "eighth": {
+      "caller": "callerLandlord",
+      "talk": ["landlord storyCatWithYou", "efe storyNotWithYou", "landlord storyCountedCat"],
+      "search": [["weddingHall", "tyreStack"], ["kebabQueue"]],
+      "goal": "oldFlat",
+      "mood": 0.12,
+      "messages": ["messageLostIt", "messageWontRun", "messageDontTouch"],
+      "writers": { "messageLostIt": "callerDad", "messageWontRun": "callerDad", "messageDontTouch": "callerDad", "messageCooler": "nameKlod", "messageNoReturns": "nameRifat" },
+      "pace": { "firstAfter": 6, "every": 12 },
+      "meeting": "eighthFlat",
+      "ending": "eighthEnd",
+      "exit": "garage",
+      "gift": 1300,
+      "giftName": "endingCatFood",
+      "after": ["messageCooler", "messageNoReturns"]
     }
   },
-  "coming": "eighth",
+  "coming": "ninth",
+  "search": {
+    "slideSeconds": 0.6,
+    "every": 2.4,
+    "signSeconds": 3,
+    "near": 12.5,
+    "stopSpeed": 1.5,
+    "stopWithin": 24,
+    "seenWithin": 180,
+    "looksWithin": 26,
+    "places": {
+      "weddingHall": {
+        "place": "weddingHall", "circle": "-268 896 62", "color": "#ff9ecb", "sound": "meow",
+        "who": "tolga", "at": [1.9, 14.2, 20], "pose": "stand", "expression": "happy",
+        "prop": "veil", "propAt": [3.1, 0, 14.0, 10],
+        "talk": ["tolga storyGroomSide", "efe storySearchingCat", "tolga storyItsName", "efe storyCarburettor", "tolga storyNotOnList"]
+      },
+      "tyreStack": {
+        "place": "garage", "circle": "246 462 62", "color": "#7fd6ff", "sound": "creak",
+        "who": "nazim", "at": [6.14, 5.9, 24], "lift": -0.33, "pose": "lounge", "expression": "neutral", "leftHand": "kneeLeft", "rightHand": "kneeRight",
+        "prop": "polishingCloth", "propAt": [4.4, 0, 6.2, 25],
+        "talk": ["efe storyIsItHere", "nazim storyWhichOne", "efe storyTheCatOne", "nazim storyNoOilInIt"]
+      },
+      "kebabQueue": {
+        "place": "shop", "circle": "-262 418 58", "color": "#ffa24a", "sound": "meow",
+        "who": "ferdi", "at": [-0.6, 5.0, 20], "pose": "stand", "expression": "neutral",
+        "talk": ["ferdi storyCatWasHere", "efe storyWhereTo", "ferdi storyWentHome", "efe storyNoHome", "ferdi storyDidntTell"]
+      }
+    }
+  },
   "title": { "after": 0.7, "seconds": 4.2 },
   "call": { "firstAfter": 8, "ringSeconds": 12, "again": 14, "ringEvery": 3, "musicVolume": 0.35, "pickUpSeconds": 0.9, "lineGap": 0.25 },
   "messages": { "firstAfter": 25, "every": 50, "shownSeconds": 9, "onScreen": 3 },

@@ -57,6 +57,7 @@ export async function createSoundEngine(context, output) {
   const rain = hiss('highpass', 2600, 0.4);
   const scrape = hiss('bandpass', 2300, 5);
   const sea = hiss('lowpass', 420, 0.4);
+  const servers = [hiss('lowpass', 210, 1.2), hiss('bandpass', 1150, 1.6)]; // The fans: a low hum and the air.
 
   function burst({ type, from, to, seconds, volume, Q = 1 }) {
     const now = context.currentTime;
@@ -129,7 +130,32 @@ export async function createSoundEngine(context, output) {
     });
   }
 
+  // A tone through two resonances that move like a mouth. `path` has the points
+  // [seconds, pitch, first resonance, second, loudness].
+  function cry(path, { volume, pan, wave, Q, wobble = [0, 0] }) {
+    const now = context.currentTime;
+    const [[, pitch, low, high]] = path;
+    const tone = new OscillatorNode(context, { type: wave, frequency: pitch });
+    const shiver = new OscillatorNode(context, { frequency: wobble[0] });
+    const mouth = [low, high].map((frequency) => new BiquadFilterNode(context, { type: 'bandpass', frequency, Q }));
+    const gain = new GainNode(context, { gain: 0.0001 });
+    for (const [seconds, ...values] of path) {
+      [tone.frequency, mouth[0].frequency, mouth[1].frequency].forEach((parameter, i) => parameter.linearRampToValueAtTime(values[i], now + seconds));
+      gain.gain.linearRampToValueAtTime(Math.max(0.0001, values[3] * volume), now + seconds);
+    }
+    shiver.connect(new GainNode(context, { gain: wobble[1] })).connect(tone.frequency);
+    for (const filter of mouth) tone.connect(filter).connect(gain);
+    gain.connect(new StereoPannerNode(context, { pan })).connect(bus);
+    for (const source of [tone, shiver]) {
+      source.start(now);
+      source.stop(now + path.at(-1)[0] + 0.02);
+    }
+  }
+
   const cues = {
+    meow: (volume, pan) => cry([[0, 460, 420, 2300, 0], [0.09, 560, 520, 2250, 0.7], [0.3, 720, 980, 1700, 1], [0.55, 620, 760, 1250, 0.75], [0.82, 430, 430, 900, 0]], { volume, pan, wave: 'sawtooth', Q: 4, wobble: [6, 9] }),
+    // The hinge of a door that nearly says the same.
+    creak: (volume, pan) => cry([[0, 92, 700, 1900, 0], [0.12, 118, 820, 2300, 0.8], [0.45, 186, 1250, 2900, 1], [0.8, 142, 900, 2100, 0.7], [1.05, 84, 640, 1500, 0]], { volume, pan, wave: 'square', Q: 11, wobble: [23, 16] }),
     page: (volume) => burst({ type: 'bandpass', from: 1400, to: 4200, seconds: 0.45, volume, Q: 0.8 }),
     belt: (volume) => {
       burst({ type: 'bandpass', from: 3400, to: 2600, seconds: 0.05, volume, Q: 3 });
@@ -212,9 +238,10 @@ export async function createSoundEngine(context, output) {
   return {
     setVolume: (value) => follow(bus.gain, value),
     speak,
-    cue: (name, strength = 1) => cues[name]?.(data.sounds.cues[name] * strength),
+    // `pan` is -1 for the left and 1 for the right.
+    cue: (name, strength = 1, pan = 0) => cues[name]?.(data.sounds.cues[name] * strength, pan),
     // `pace` is the game speed. Slow motion lowers every pitch with it.
-    update({ car, input, weather, scraping, pace, dt, engineOn = 1, seaside = 0 }) {
+    update({ car, input, weather, scraping, pace, dt, engineOn = 1, seaside = 0, hum = 0 }) {
       const { sounds } = data;
       const { driving, engine } = vehicle;
       const speed = clamp(Math.abs(car.speed) / driving.engine.maxSpeed, 0, 1.3);
@@ -257,6 +284,7 @@ export async function createSoundEngine(context, output) {
       follow(wind.filter.frequency, (250 + speed * 700) * pace);
       const swell = 0.6 + 0.4 * Math.sin((context.currentTime / sounds.sea.waveSeconds) * Math.PI * 2);
       follow(sea.gain.gain, seaside * sounds.sea.volume * swell);
+      servers.forEach(({ gain }, i) => follow(gain.gain, hum * sounds.servers.volume * (i ? sounds.servers.air : 1)));
       follow(rain.gain.gain, weather.rain * sounds.rain.volume);
       follow(scrape.gain.gain, scraping ? Math.min(1, speed * 1.5) * sounds.scrape.volume : 0);
       for (const { source } of [rubber, jet, roar, wind, rain, scrape]) follow(source.playbackRate, pace);

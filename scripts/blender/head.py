@@ -536,6 +536,16 @@ def eye(radius, materials):
     return join([white, cap(radius * 1.025, 0.64, materials["eyes"]), cap(radius * 1.05, 0.34, materials["pupil"]), glint], "eye")
 
 
+def sweat(material):
+    """Drops on the forehead, the temples and the cheeks. They hang on the skin."""
+    parts = []
+    for x, y, size in ((-0.036, BROW_Y + 0.041, 1.0), (0.021, BROW_Y + 0.052, 0.8), (0.047, BROW_Y + 0.026, 1.1), (-0.009, BROW_Y + 0.03, 0.7), (-0.061, BROW_Y - 0.052, 1.15), (0.063, BROW_Y - 0.068, 0.95)):
+        r = 0.0042 * size
+        drop = loft([[-r, r * 0.45, r * 0.4], [-r * 0.6, r * 0.92, r * 0.7], [0, r, r * 0.75], [r * 1.0, r * 0.62, r * 0.5], [r * 2.2, r * 0.16, r * 0.16]], material, 12)
+        parts.append(shade(move(drop, lambda p, x=x, y=y: p + [x, y, HEAD.front(x, y) + 0.0006]), 180))
+    return join(parts, "sweat")
+
+
 def brow(thickness, side, material):
     """Centred on its own turning point and curved to fit the forehead."""
     t = np.linspace(0, 1, 9)

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 from body import BONES, HEAD_JOINT, create_body, joints  # noqa: E402
 from extras import EXTRAS  # noqa: E402
-from head import EYE, HAIR, HEAD, BROW_Y, brow, create_face, earrings, eye, flat_cap, glasses, lid, moustache  # noqa: E402
+from head import EYE, HAIR, HEAD, BROW_Y, brow, create_face, earrings, eye, flat_cap, glasses, lid, moustache, sweat  # noqa: E402
 from shapes import *  # noqa: E402,F403
 
 LOOKS = {
@@ -88,6 +88,7 @@ LOOKS = {
 }
 # The same people in other clothes.
 LOOKS["nazimGown"] = {**LOOKS["nazim"], "jacket": "gown", "trouserFolds": 0.0}
+LOOKS["landlordWarm"] = {**LOOKS["landlord"], "jacket": "camp", "sweat": True, "extras": ()}
 LOOKS["tolgaPorter"] = {**LOOKS["tolga"], "jacket": "scrubs"}
 
 
@@ -193,6 +194,8 @@ def build(name, target):
         item.name = "brow" + letter
     if look.get("moustache"):
         place(moustache(materials["brows"], look["moustache"]), face)
+    if look.get("sweat"):
+        place(sweat(materials["sweat"]), face)
     if look.get("hat"):
         place(flat_cap(materials["hat"]), face)
     if look.get("earrings"):

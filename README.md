@@ -165,6 +165,10 @@ A chapter may also have a `meeting`, a scene shown at its goal, followed by its 
 
 An event with `"load": true` in `events.json` ties the things of Efe's flat on the roof. `src/data/load.json`, the Load tab, holds their places, how hard a hit shakes one off and where it lands. Each thing still there multiplies the points. The last scene shows only what was left. The models were made by `scripts/blender/moving.py`.
 
+The cat, asleep, sitting and held, comes from `scripts/blender/cat.py`, and the flat full of servers with the front of its house from `server_flat.py`. In a shot `cat` names its pose, what it looks at and between which seconds it opens one eye (`wakes`), and `servers` says from 0 to 1 how hard the servers work. How they move is under `cat` and `servers` in `story.json`.
+
+A chapter with a `search` begins its way with looking for something. It holds rounds of places: those of a round come in any order, and the next round opens after the last of them. The maps show a wide circle for each (`circle`: x, z and radius) instead of a point. A drift inside the circle lets the player hear the `sound` of the place, and the edge of the small map shows where it came from, so it works without sound as well. Whoever stops within `near` metres of the person there talks with them without leaving the road. The `places` under `search` hold who stands where, measured from a place in `story.json`, with what beside them and the lines of the talk. Once everything is found, the chapter goes on to its `goal`. `giftName` is another name for the money on the last screen. The rules are in `src/story/search.js`, the people in `src/story/search-stage.js`.
+
 After an event the car rolls out by itself while the camera swings to its front, and the result opens then. `src/data/finish.json`, the Finish tab, holds the time, the shot and the braking.
 
 `call` and `messages` hold the times. The font of the mission names is Yesteryear (SIL Open Font License), from the package `@fontsource/yesteryear`. Texts are in the locale files. `coming` is the title shown on the last screen as the next chapter.

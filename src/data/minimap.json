@@ -11,6 +11,9 @@
   "guideEvery": 0.5,
   "arrivedAt": 14,
   "startsWithin": 320,
+  "searchFill": 0.28,
+  "searchLine": 2,
+  "sound": { "degrees": 46, "width": 7, "icon": 22 },
   "town": {
     "margin": 22,
     "sea": "#1c3f5c",

@@ -64,15 +64,54 @@ export function createMinimap(canvas) {
     context.stroke(path);
   }
 
+  // Something is in here, but the map does not know where.
+  function drawCircles(scale, pixel, { searchFill, searchLine }) {
+    for (const { type, x, z, radius, color } of starts) {
+      if (type !== 'search') continue;
+      context.beginPath();
+      context.arc(x, z, radius, 0, Math.PI * 2);
+      context.fillStyle = context.strokeStyle = color;
+      context.globalAlpha = searchFill;
+      context.fill();
+      context.globalAlpha = 1;
+      context.lineWidth = (searchLine * pixel) / scale;
+      context.stroke();
+    }
+  }
+
+  // The direction a sound came from, on the edge of the map.
+  function drawSound(car, sound, pixel, { sound: { degrees, width, icon } }) {
+    const [dx, dz] = [sound.x - car.x, sound.z - car.z];
+    const [sin, cos] = [Math.sin(car.heading), Math.cos(car.heading)];
+    const angle = Math.atan2(-(dx * sin + dz * cos), -(dx * cos - dz * sin));
+    const half = (degrees * Math.PI) / 360;
+    const edge = size / pixel / 2;
+    context.setTransform(pixel, 0, 0, pixel, size / 2, size / 2);
+    context.globalAlpha = Math.min(1, sound.share * 3);
+    context.lineCap = 'butt';
+    context.lineWidth = width;
+    context.strokeStyle = context.fillStyle = sound.color;
+    context.beginPath();
+    context.arc(0, 0, edge - width / 2, angle - half, angle + half);
+    context.stroke();
+    const [x, y] = [Math.cos(angle), Math.sin(angle)].map((part) => part * (edge - width - icon * 0.75));
+    context.beginPath();
+    context.arc(x, y, icon * 0.68, 0, Math.PI * 2);
+    context.fill();
+    if (icons.search.complete) context.drawImage(icons.search, x - icon / 2, y - icon / 2, icon, icon);
+    context.globalAlpha = 1;
+  }
+
   // Starts a little too far away wait at the edge of the map and show the way. From
   // farther away only the chosen place and the goal of the story do.
   function drawStarts(car, scale, pixel, centerY, { startsWithin }) {
     context.setTransform(pixel, 0, 0, pixel, size / 2, size / 2);
     const reach = size / pixel / 2 - RIM;
     const [sin, cos] = [Math.sin(car.heading), Math.cos(car.heading)];
-    for (const { name, x, z, type, color } of starts) {
+    for (const { name, x, z, type, color, radius } of starts) {
       const [dx, dz] = [x - car.x, z - car.z];
-      if (Math.hypot(dx, dz) > startsWithin && type !== 'goal' && name !== guide?.name) continue;
+      if (type === 'search' && Math.hypot(dx, dz) < radius) continue; // It is all around the car.
+      if (Math.hypot(dx, dz) > startsWithin && type !== 'goal' && type !== 'search' && name !== guide?.name) continue;
       let right = (-(dx * cos - dz * sin) * scale) / pixel;
       let down = (-(dx * sin + dz * cos) * scale + centerY - size / 2) / pixel;
       const far = Math.hypot(right, down) / reach;
@@ -101,7 +140,8 @@ export function createMinimap(canvas) {
     setStarts: (next) => (starts = next),
     // The way to follow as { name, points, color }, or nothing.
     setGuide: (next) => (guide = next),
-    update(car, place) {
+    // `sound` is where something was heard, as { x, z, color, share } of its time left.
+    update(car, place, sound) {
       if (!road || !place) return;
       resize();
       const tuning = data.minimap;
@@ -121,8 +161,10 @@ export function createMinimap(canvas) {
       context.fill(road, 'evenodd');
       if (route) drawRoute(place, scale, pixel, tuning);
       else {
+        drawCircles(scale, pixel, tuning);
         if (guide) drawGuide(scale, pixel, tuning);
         drawStarts(car, scale, pixel, centerY, tuning);
+        if (sound) drawSound(car, sound, pixel, tuning);
       }
 
       context.setTransform(pixel, 0, 0, pixel, size / 2, centerY);

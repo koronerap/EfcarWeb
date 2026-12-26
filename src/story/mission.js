@@ -19,7 +19,7 @@ export function conversation(read, { chapters }) {
 }
 
 // What the running chapter still wants from a saved game: `call` while the phone
-// has to be answered, `goal` once there is a place to drive to, `event` when a drift
+// has to be answered, `search` while places have to be found, `goal` once there is a place to drive to, `event` when a drift
 // event comes next, `ending` when only the last scene is left, and the messages that
 // were not read yet. A chapter with a `meeting` shows that scene at its goal and goes
 // on with its event, which needs one star. Without an event its last scene follows.
@@ -31,11 +31,14 @@ export function plan(save, { chapters }) {
   const met = Boolean(answered && chapter.meeting && save.seen.includes(chapter.meeting));
   const won = met && (!chapter.event || save.events?.[chapter.event]?.reached > 0);
   const onTheWay = answered && !met;
+  // What is searched for lies in several places. Those of a round come in any order.
+  const search = (onTheWay && chapter.search?.map((round) => round.filter((name) => !save.seen.includes(name))).find((round) => round.length)) || [];
   const texts = [...names.filter((name) => save.done.includes(name)).flatMap((name) => chapters[name].after ?? []), ...(onTheWay ? chapter.messages : [])];
   return {
     chapter: next,
     call: Boolean(chapter?.goal && !answered),
-    goal: onTheWay ? chapter.goal : undefined,
+    search,
+    goal: onTheWay && !search.length ? chapter.goal : undefined,
     event: chapter?.goal && (!met || won) ? undefined : chapter?.event,
     ending: won ? chapter.ending : undefined,
     caller: callerIn(chapter),
@@ -49,8 +52,30 @@ export function plan(save, { chapters }) {
 export const hiddenEvents = (save, { chapters }) =>
   Object.values(chapters).filter(({ meeting, event }) => meeting && event && !save.seen.includes(meeting)).map(({ event }) => event);
 
-// `talk` are the lines of the call. "wait 2" is a silence of two seconds.
-// `secondsOf` tells how long one of them takes.
+// Says one line after the other. "wait 2" is a silence of two seconds. `secondsOf`
+// tells how long a line takes.
+export function createTalk(lines, { pickUpSeconds, lineGap }, secondsOf) {
+  let line = 0;
+  let nextIn = pickUpSeconds;
+  return {
+    // Tells which line begins, and when the last one is over.
+    update(dt) {
+      nextIn -= dt;
+      if (nextIn > 0) return {};
+      if (line === lines.length) return { ended: true };
+      const next = lines[line++];
+      const [who, seconds] = next.split(' ');
+      if (who === 'wait') {
+        nextIn = Number(seconds);
+        return {};
+      }
+      nextIn = secondsOf(next) + lineGap;
+      return { line: next };
+    },
+  };
+}
+
+// `talk` are the lines of the call.
 export function createMission({ call, talk = [], messages: texts, pace }, { call: phone, messages: usual }, secondsOf) {
   const messages = pace ?? usual;
   const waiting = [...texts];
@@ -58,12 +83,11 @@ export function createMission({ call, talk = [], messages: texts, pace }, { call
   let ringLeft = 0;
   let toneIn = 0;
   let talked; // Seconds since the phone was picked up.
-  let line;
-  let nextIn;
+  let running;
   return {
     answer() {
-      ringLeft = talked = line = 0;
-      nextIn = phone.pickUpSeconds;
+      ringLeft = talked = 0;
+      running = createTalk(talk, phone, secondsOf);
     },
     get talked() {
       return talked;
@@ -80,20 +104,9 @@ export function createMission({ call, talk = [], messages: texts, pace }, { call
     update(dt) {
       if (talked !== undefined) {
         talked += dt;
-        nextIn -= dt;
-        if (nextIn > 0) return {};
-        if (line === talk.length) {
-          talked = undefined;
-          return { ended: true };
-        }
-        const next = talk[line++];
-        const [who, seconds] = next.split(' ');
-        if (who === 'wait') {
-          nextIn = Number(seconds);
-          return {};
-        }
-        nextIn = secondsOf(next) + phone.lineGap;
-        return { line: next };
+        const step = running.update(dt);
+        if (step.ended) talked = undefined;
+        return step;
       }
       if (ringLeft > 0) {
         ringLeft -= dt;

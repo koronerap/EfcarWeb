@@ -6,6 +6,7 @@ import { clamp, ease, mix, radians } from '../game/math.js';
 import { t } from '../i18n.js';
 import { vehicle } from '../game/vehicles.js';
 import { createWipers } from '../cabin/wipers.js';
+import { createCat } from './cat.js';
 import { createChart } from './chart.js';
 import { createCharacter } from './character.js';
 import { createKlodFace } from './klod-face.js';
@@ -14,7 +15,8 @@ import { createSignText } from '../sign-text.js';
 import { createPhoneProp } from './phone-prop.js';
 import { bonnetSpot } from './loose-part.js';
 import { callerIn, chapterOfScene } from './mission.js';
-import { loadPlace, setCarPaint } from './place.js';
+import { loadPlace, setCarPaint, streetHeight } from './place.js';
+import { createServerRoom } from './server-room.js';
 
 const HIDDEN_LAYER = 1;
 const KLOD = 'klod'; // Speaks from a screen, or on the phone where the screen is not.
@@ -25,8 +27,8 @@ const BESIDE_HEAD = ['ear', 'mouth']; // Points that move with the own head.
 const nameKey = (who) => `name${who[0].toUpperCase()}${who.slice(1)}`;
 // Somebody in other clothes keeps the name and the voice.
 const personOf = (who) => data.characters.cast[who]?.as ?? who;
-const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower', 'flat', 'home', 'garage', 'lookout']; // Places that show the car from outside with Efe in it.
-const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'home', 'garage', 'lookout', 'oilShop']; // Places where people walk on the ground of the town.
+const SEEN_AT_WHEEL = ['crossing', 'shop', 'tower', 'flat', 'flatDoor', 'home', 'garage', 'lookout']; // Places that show the car from outside with Efe in it.
+const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'flatDoor', 'home', 'garage', 'lookout', 'oilShop']; // Places where people walk on the ground of the town.
 
 export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, roofLoad, car, calm, getPaint }) {
   const carModel = ownCar.root;
@@ -80,6 +82,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
       sign.add(createSignText('signEmergency', new THREE.Box3().setFromBufferAttribute(sign.geometry.attributes.position)));
       parts.doors = ['doorLeft', 'doorRight'].map((part) => group.getObjectByName(part));
     }
+    if (name === 'serverRoom') parts.servers = createServerRoom(group);
     if (name === 'office') {
       parts.lift = ['liftNear', 'liftFar'].map((part) => group.getObjectByName(part));
       parts.liftClosed = parts.lift.map((half) => half.position.z);
@@ -108,6 +111,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
         parts.face = createKlodFace(parts.props[KLOD]);
       }) : [],
       shots.some((shot) => shot.load) ? once('roofLoad', roofLoad.prepare) : [],
+      shots.some(({ cat }) => cat) ? once('catMoves', async () => (parts.cat = createCat(parts.props.cat = await once('cat', () => loadPlace('cat'))))) : [],
       once('bouquet', async () => (parts.flowers = await loadPlace('bouquet'))),
       once('phone', async () => (parts.phone = createPhoneProp(await loadPlace('phone')))),
     ));
@@ -132,15 +136,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     return { x, z, heading: radians(degrees) };
   }
 
-  // The street rises towards the square. A pavement is a little higher than the road, and
-  // a building with a level `floor` has it up to a line in front.
-  function streetAt(x, z) {
-    const place = locations[playing.location];
-    const { floor } = data.story.places[playing.location];
-    if (floor && z < floor.front) return floor.height;
-    place.localToWorld(point.set(x, 0, z));
-    return ground.height(point.x, point.z) + (data.story.places[playing.location].pavement ?? 0) - place.position.y;
-  }
+  const streetAt = (x, z) => streetHeight(locations[playing.location], data.story.places[playing.location], x, z);
 
   function pointFor(name, own) {
     const { points, held } = data.story;
@@ -258,6 +254,15 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     parts.chair.rotation.y = radians(mix(first, last, progress));
   }
 
+  // The cat after it was put in its place, and the servers around it.
+  function moveCat(time, dt) {
+    const { cat, servers = 0 } = playing.state;
+    if (parts.servers) parts.servers.update(servers, playing.settle, dt);
+    if (!cat || !parts.props.cat?.visible) return;
+    const { wakes } = playing.shots[playing.index].cat ?? {};
+    parts.cat.show({ ...cat, wakes }, time, cat.look && pointFor(cat.look), playing.settle ? 1 : dt);
+  }
+
   // Back and forth over the glass, with a sound at each end. They are heard best
   // when nothing else is.
   function moveWipers(dt) {
@@ -328,6 +333,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     placeFlowers(playing.settle ? Infinity : dt);
     placePhone();
     placeProps();
+    moveCat(time, dt);
     playing.settle = false;
   }
 
@@ -422,7 +428,8 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
         if (prop.parent !== locations[playing.location]) locations[playing.location].add(prop);
         const { lies, above = 0, ground: follows } = data.story.held.props[name];
         prop.position.set(...lying).y += above;
-        prop.rotation.set(...lies.map(radians), 'YXZ');
+        const [nod, turn, tilt] = lies;
+        prop.rotation.set(radians(nod), radians(turn + (data.story.places[playing.location].turns?.[name] ?? 0)), radians(tilt), 'YXZ');
         if (follows) layOnGround(prop);
         if (playing.state.falls?.prop === name) fall(prop);
         continue;
@@ -547,6 +554,10 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     },
     get engineOn() {
       return playing.state.engine;
+    },
+    // How loud the servers are.
+    get hum() {
+      return playing.location === 'serverRoom' ? parts.servers.level : (playing.state.servers ?? 0) * data.story.servers.outside;
     },
     // How loud the sea is.
     get seaside() {

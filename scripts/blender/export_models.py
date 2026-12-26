@@ -1,5 +1,5 @@
 """Writes everything in art/ as models the game loads, or only the named files.
-Vehicles and cockpits have so many parts that their shapes are stored compressed.
+Vehicles, cockpits and a few large sets have so many parts that their shapes are stored compressed.
 
 blender --background --python scripts/blender/export_models.py -- efe cafe"""
 import json
@@ -10,7 +10,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[2]
 VEHICLES = json.loads((ROOT / "src/data/vehicles.json").read_text(encoding="utf-8"))
-PACKED = {vehicle["model"] for vehicle in VEHICLES.values()} | {f"cockpit_{name}" for name in VEHICLES}
+PACKED = {vehicle["model"] for vehicle in VEHICLES.values()} | {f"cockpit_{name}" for name in VEHICLES} | {"cat", "serverRoom"}
 CAST = json.loads((ROOT / "src/data/characters.json").read_text(encoding="utf-8"))["cast"]
 
 

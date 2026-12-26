@@ -9881,6 +9881,1226 @@
           }
         }
       }
+    },
+    "eighthFlat": {
+      "goal": "oldFlat",
+      "shots": {
+        "arrive": {
+          "seconds": 4.8,
+          "location": "flatDoor",
+          "mood": 0.12,
+          "engine": 1,
+          "wipers": false,
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {},
+          "servers": 1,
+          "camera": {
+            "from": [
+              -4.6,
+              1.7,
+              16.4
+            ],
+            "to": [
+              -3.6,
+              1.7,
+              14.6
+            ],
+            "lookFrom": [
+              0.3,
+              9.8,
+              5
+            ],
+            "lookTo": [
+              0.6,
+              1.7,
+              7.4
+            ],
+            "fov": 54,
+            "fovTo": 48
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.6
+          },
+          "car": {
+            "from": -13,
+            "to": 0,
+            "seconds": 3.8
+          },
+          "headlights": 1,
+          "actors": {
+            "landlordWarm": {
+              "at": [
+                0.25,
+                7.1,
+                15
+              ],
+              "to": [
+                0.25,
+                7.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "ahead",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "yourself": {
+          "seconds": 3.4,
+          "engine": 0,
+          "headlights": 0,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.3
+          },
+          "camera": {
+            "from": [
+              -1.9,
+              1.7,
+              9.7
+            ],
+            "to": [
+              -1.75,
+              1.68,
+              9.55
+            ],
+            "lookFrom": [
+              0.75,
+              1.45,
+              7.7
+            ],
+            "lookTo": [
+              0.75,
+              1.45,
+              7.7
+            ],
+            "fov": 44,
+            "fovTo": 41
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWouldLiveHere",
+            "after": 1.3
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                2.3,
+                10.0,
+                205
+              ],
+              "to": [
+                1.15,
+                8.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "landlordWarm",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "landlordWarm": {
+              "at": [
+                0.25,
+                7.1,
+                15
+              ],
+              "to": [
+                0.25,
+                7.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "lived": {
+          "seconds": 3.4,
+          "camera": {
+            "from": [
+              0.8,
+              1.7,
+              8.55
+            ],
+            "to": [
+              0.8,
+              1.7,
+              8.55
+            ],
+            "lookFrom": [
+              0.25,
+              1.57,
+              7.1
+            ],
+            "lookTo": [
+              0.25,
+              1.57,
+              7.1
+            ],
+            "fov": 40,
+            "fovTo": 37
+          },
+          "line": {
+            "who": "landlordWarm",
+            "text": "storyLivedThere",
+            "after": 0.6
+          },
+          "actors": {
+            "landlordWarm": {
+              "at": [
+                0.25,
+                7.1,
+                15
+              ],
+              "to": [
+                0.25,
+                7.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "who": {
+          "seconds": 1.9,
+          "light": "flatDoorBack",
+          "camera": {
+            "from": [
+              0.35,
+              1.72,
+              7.35
+            ],
+            "to": [
+              0.35,
+              1.72,
+              7.35
+            ],
+            "lookFrom": [
+              1.15,
+              1.66,
+              8.75
+            ],
+            "lookTo": [
+              1.15,
+              1.66,
+              8.75
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyWhoDid",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.15,
+                8.75,
+                205
+              ],
+              "to": [
+                1.15,
+                8.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "landlordWarm",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "room": {
+          "seconds": 5.0,
+          "location": "serverRoom",
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.1
+          },
+          "cat": {
+            "pose": "sleep"
+          },
+          "props": {
+            "klod": "klodPlace"
+          },
+          "mind": "calm",
+          "camera": {
+            "from": [
+              -1.5,
+              1.75,
+              1.95
+            ],
+            "to": [
+              -1.3,
+              1.7,
+              1.8
+            ],
+            "lookFrom": [
+              1.0,
+              1.0,
+              -0.8
+            ],
+            "lookTo": [
+              1.2,
+              0.98,
+              -0.75
+            ],
+            "fov": 58,
+            "fovTo": 54
+          },
+          "line": {
+            "who": "klod",
+            "text": "storyTaken",
+            "after": 1.7
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.0,
+                1.95,
+                190
+              ],
+              "to": [
+                0.2,
+                0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "serverSide",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "looking": {
+          "seconds": 2.2,
+          "light": "serverRoomSide",
+          "camera": {
+            "from": [
+              1.75,
+              1.45,
+              -0.75
+            ],
+            "to": [
+              1.75,
+              1.45,
+              -0.75
+            ],
+            "lookFrom": [
+              0.2,
+              1.6,
+              0.55
+            ],
+            "lookTo": [
+              0.2,
+              1.6,
+              0.55
+            ],
+            "fov": 40,
+            "fovTo": 37
+          },
+          "line": {
+            "who": "efe",
+            "text": "storySearchingCat",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.2,
+                0.55,
+                122
+              ],
+              "to": [
+                0.2,
+                0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "klod",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "noCat": {
+          "seconds": 4.8,
+          "mind": "calm",
+          "camera": {
+            "from": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "to": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "lookFrom": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "lookTo": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "fov": 40,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "klod",
+            "text": "storyNoCatHere",
+            "after": 0.6
+          }
+        },
+        "rise": {
+          "seconds": 4.6,
+          "props": {
+            "cat": "catPlace",
+            "klod": "klodPlace"
+          },
+          "camera": {
+            "from": [
+              0.7,
+              0.5,
+              -0.3
+            ],
+            "to": [
+              0.5,
+              1.62,
+              -0.6
+            ],
+            "lookFrom": [
+              0.2,
+              0.45,
+              -1.7
+            ],
+            "lookTo": [
+              0.12,
+              1.26,
+              -1.68
+            ],
+            "fov": 42,
+            "fovTo": 36
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyFoundIt",
+            "after": 3.1
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.75,
+                -0.1,
+                150
+              ],
+              "to": [
+                -0.75,
+                -0.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "serverSide",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "eye": {
+          "seconds": 3.0,
+          "cat": {
+            "pose": "sleep",
+            "wakes": [
+              0.9,
+              2.1
+            ]
+          },
+          "camera": {
+            "from": [
+              0.3,
+              1.37,
+              -1.0
+            ],
+            "to": [
+              0.3,
+              1.37,
+              -1.0
+            ],
+            "lookFrom": [
+              0.13999999999999999,
+              1.274,
+              -1.68
+            ],
+            "lookTo": [
+              0.13999999999999999,
+              1.274,
+              -1.68
+            ],
+            "fov": 30,
+            "fovTo": 27
+          }
+        },
+        "right": {
+          "seconds": 2.8,
+          "mind": "glad",
+          "camera": {
+            "from": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "to": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "lookFrom": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "lookTo": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "fov": 37,
+            "fovTo": 34
+          },
+          "line": {
+            "who": "klod",
+            "text": "storyRightCat",
+            "after": 0.8
+          }
+        },
+        "takes": {
+          "seconds": 4.0,
+          "servers": 0,
+          "cat": {
+            "pose": "hang"
+          },
+          "props": {
+            "cat": "efe both",
+            "klod": "klodPlace"
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.2
+          },
+          "camera": {
+            "from": [
+              1.55,
+              1.5,
+              0.75
+            ],
+            "to": [
+              1.4,
+              1.48,
+              0.6
+            ],
+            "lookFrom": [
+              0.3,
+              1.32,
+              -0.55
+            ],
+            "lookTo": [
+              0.3,
+              1.32,
+              -0.55
+            ],
+            "fov": 44,
+            "fovTo": 40
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                0.3,
+                -0.55,
+                62
+              ],
+              "to": [
+                0.3,
+                -0.55
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "happy",
+              "look": "klod",
+              "leftHand": "catLeft",
+              "rightHand": "catRight"
+            }
+          }
+        },
+        "cold": {
+          "seconds": 2.6,
+          "mind": "calm",
+          "camera": {
+            "from": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "to": [
+              0.75,
+              1.12,
+              -0.35
+            ],
+            "lookFrom": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "lookTo": [
+              2.1,
+              0.8,
+              -0.72
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "klod",
+            "text": "storyColdNow",
+            "after": 0.8
+          }
+        },
+        "five": {
+          "seconds": 4.2,
+          "light": "serverRoomSide",
+          "camera": {
+            "from": [
+              0.35,
+              1.6,
+              0.2
+            ],
+            "to": [
+              0.35,
+              1.6,
+              0.2
+            ],
+            "lookFrom": [
+              -0.55,
+              1.52,
+              1.6
+            ],
+            "lookTo": [
+              -0.55,
+              1.52,
+              1.6
+            ],
+            "fov": 42,
+            "fovTo": 39
+          },
+          "line": {
+            "who": "landlordWarm",
+            "text": "storyFiveTimes",
+            "after": 0.8
+          },
+          "actors": {
+            "landlordWarm": {
+              "at": [
+                -0.55,
+                1.6,
+                140
+              ],
+              "to": [
+                -0.55,
+                1.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "smug",
+              "look": "cat",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                1.1,
+                -1.0,
+                -20
+              ],
+              "to": [
+                1.1,
+                -1.0
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "angry",
+              "look": "landlordWarm",
+              "leftHand": "catLeft",
+              "rightHand": "catRight"
+            }
+          }
+        }
+      }
+    },
+    "eighthEnd": {
+      "goal": "garage",
+      "shots": {
+        "bonnet": {
+          "seconds": 4.4,
+          "location": "garage",
+          "mood": 0.12,
+          "engine": 0,
+          "wipers": false,
+          "phone": "",
+          "phoneHand": "right",
+          "flowers": "",
+          "props": {
+            "cat": "bonnet"
+          },
+          "headlights": 0,
+          "light": "garageBonnet",
+          "cat": {
+            "pose": "sit",
+            "look": "camera"
+          },
+          "camera": {
+            "from": [
+              0.2,
+              1.35,
+              15.2
+            ],
+            "to": [
+              0.2,
+              1.5,
+              16.2
+            ],
+            "lookFrom": [
+              0.75,
+              1.15,
+              13
+            ],
+            "lookTo": [
+              0.75,
+              1.35,
+              12.6
+            ],
+            "fov": 36,
+            "fovTo": 46
+          },
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.45
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyIsThisIt",
+            "after": 2.4
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.35,
+                11.75,
+                20
+              ],
+              "to": [
+                -0.35,
+                11.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "cat",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                1.75,
+                11.7,
+                -45
+              ],
+              "to": [
+                1.75,
+                11.7
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "cat",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "this": {
+          "seconds": 1.8,
+          "light": "garageBonnet",
+          "camera": {
+            "from": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "to": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "lookFrom": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "lookTo": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyThisIsIt",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.75,
+                11.7,
+                -45
+              ],
+              "to": [
+                1.75,
+                11.7
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "happy",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "burns": {
+          "seconds": 2.4,
+          "light": "garageBonnet",
+          "camera": {
+            "from": [
+              1.35,
+              1.75,
+              12.0
+            ],
+            "to": [
+              1.35,
+              1.75,
+              12.0
+            ],
+            "lookFrom": [
+              -0.35,
+              1.6,
+              11.75
+            ],
+            "lookTo": [
+              -0.35,
+              1.6,
+              11.75
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyBurnsMuch",
+            "after": 0.6
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.35,
+                11.75,
+                85
+              ],
+              "to": [
+                -0.35,
+                11.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "bowls": {
+          "seconds": 2.2,
+          "light": "garageBonnet",
+          "camera": {
+            "from": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "to": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "lookFrom": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "lookTo": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyTwoBowls",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.75,
+                11.7,
+                -45
+              ],
+              "to": [
+                1.75,
+                11.7
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "tuned": {
+          "seconds": 3.4,
+          "light": "garageBonnet",
+          "cat": {
+            "pose": "sit",
+            "look": "nazim"
+          },
+          "camera": {
+            "from": [
+              0.2,
+              1.4,
+              15.0
+            ],
+            "to": [
+              0.2,
+              1.4,
+              15.0
+            ],
+            "lookFrom": [
+              0.3,
+              1.35,
+              12.4
+            ],
+            "lookTo": [
+              0.3,
+              1.35,
+              12.4
+            ],
+            "fov": 42,
+            "fovTo": 39
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyWellTuned",
+            "after": 1.0
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.35,
+                11.75,
+                30
+              ],
+              "to": [
+                -0.35,
+                11.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "happy",
+              "look": "cat",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "crossing": {
+          "seconds": 3.4,
+          "light": "garageBonnet",
+          "props": {
+            "cat": "bonnet",
+            "oilTin": "nazim right"
+          },
+          "camera": {
+            "from": [
+              1.9,
+              1.6,
+              14.9
+            ],
+            "to": [
+              1.9,
+              1.6,
+              14.9
+            ],
+            "lookFrom": [
+              -0.2,
+              1.3,
+              11.8
+            ],
+            "lookTo": [
+              -0.2,
+              1.3,
+              11.8
+            ],
+            "fov": 44,
+            "fovTo": 41
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyCrossingNow",
+            "after": 0.9
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.35,
+                11.75,
+                28
+              ],
+              "to": [
+                -0.35,
+                11.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "acrossShop",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "late": {
+          "seconds": 2.2,
+          "light": "garageBonnet",
+          "camera": {
+            "from": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "to": [
+              0.1,
+              1.75,
+              11.75
+            ],
+            "lookFrom": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "lookTo": [
+              1.75,
+              1.68,
+              11.7
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyThisLate",
+            "after": 0.5
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.75,
+                11.7,
+                -45
+              ],
+              "to": [
+                1.75,
+                11.7
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "returns": {
+          "seconds": 2.8,
+          "light": "garageBonnet",
+          "camera": {
+            "from": [
+              1.35,
+              1.75,
+              12.0
+            ],
+            "to": [
+              1.35,
+              1.75,
+              12.0
+            ],
+            "lookFrom": [
+              -0.35,
+              1.6,
+              11.75
+            ],
+            "lookTo": [
+              -0.35,
+              1.6,
+              11.75
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyReturnHours",
+            "after": 0.7
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -0.35,
+                11.75,
+                80
+              ],
+              "to": [
+                -0.35,
+                11.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "smug",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "walk": {
+          "seconds": 7.0,
+          "light": "garageRoad",
+          "music": {
+            "radio": 0.6,
+            "slow": 0.5,
+            "volume": 0.8
+          },
+          "cat": {
+            "pose": "sit",
+            "look": "nazim"
+          },
+          "camera": {
+            "from": [
+              1.55,
+              1.5,
+              11.4
+            ],
+            "to": [
+              1.6,
+              1.6,
+              11.1
+            ],
+            "lookFrom": [
+              1.6,
+              1.15,
+              18
+            ],
+            "lookTo": [
+              2.4,
+              1.3,
+              20
+            ],
+            "fov": 44,
+            "fovTo": 40
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                -1.6,
+                14.6,
+                22
+              ],
+              "to": [
+                4.2,
+                28.5
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "acrossShop",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "efe": {
+              "at": [
+                3.1,
+                11.6,
+                10
+              ],
+              "to": [
+                3.1,
+                11.6
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        }
+      }
     }
   },
   "forecourt": 6,
@@ -9966,7 +11186,7 @@
       "spot": "275.4226 442.1225 -96.2",
       "raised": 0.1,
       "floor": {
-        "front": 6.4,
+        "front": 6.9,
         "height": 0.49
       }
     },
@@ -9988,6 +11208,38 @@
         "front": -0.05,
         "height": 0.345
       }
+    },
+    "weddingHall": {
+      "models": [],
+      "spot": "-319.8 914.093 90",
+      "raised": 0.1,
+      "pavement": 0.12,
+      "floor": {
+        "front": 12,
+        "height": 0.24
+      }
+    },
+    "serverRoom": {
+      "models": [
+        "serverRoom"
+      ],
+      "at": [
+        120,
+        0.05,
+        -420
+      ],
+      "dry": 1000,
+      "turns": {
+        "klod": -90
+      }
+    },
+    "flatDoor": {
+      "models": [
+        "flatFront"
+      ],
+      "spot": "-255.47 387.05 0",
+      "pavement": 0.12,
+      "raised": 0.576
     }
   },
   "camera": {
@@ -10222,6 +11474,20 @@
         0,
         4.75
       ]
+    },
+    "flatDoor": {
+      "ahead": [
+        4,
+        1.3,
+        14
+      ]
+    },
+    "serverRoom": {
+      "serverSide": [
+        -0.6,
+        1.1,
+        -1.6
+      ]
     }
   },
   "held": {
@@ -10417,6 +11683,16 @@
         ]
       },
       "oilTin": {
+        "shift": [
+          0,
+          -0.66,
+          0.02
+        ],
+        "turn": [
+          0,
+          90,
+          0
+        ],
         "lies": [
           0,
           0,
@@ -10430,6 +11706,18 @@
           0
         ],
         "ground": true
+      },
+      "cat": {
+        "carried": [
+          0,
+          1.24,
+          0.31
+        ],
+        "lies": [
+          0,
+          0,
+          0
+        ]
       }
     },
     "mouth": [
@@ -10481,6 +11769,16 @@
       -0.22,
       1.3,
       0.36
+    ],
+    "catLeft": [
+      0.085,
+      1.23,
+      0.3
+    ],
+    "catRight": [
+      -0.085,
+      1.23,
+      0.3
     ]
   },
   "interior": {
@@ -11578,6 +12876,240 @@
           4.6
         ]
       }
+    },
+    "flatDoor": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 34,
+        "position": [
+          2.4,
+          3.4,
+          11.0
+        ],
+        "target": [
+          0.5,
+          1.4,
+          7.4
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 24,
+        "position": [
+          -3.2,
+          4.2,
+          8.4
+        ],
+        "target": [
+          0.6,
+          1.5,
+          7.8
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 1.8,
+        "position": [
+          1.2,
+          2.6,
+          9.2
+        ]
+      }
+    },
+    "serverRoom": {
+      "key": {
+        "color": "#fff0d8",
+        "strength": 24,
+        "position": [
+          0.1,
+          2.5,
+          1.7
+        ],
+        "target": [
+          0.9,
+          0.9,
+          -0.9
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 20,
+        "position": [
+          -2.2,
+          2.3,
+          -0.4
+        ],
+        "target": [
+          0.6,
+          1.2,
+          -0.4
+        ]
+      },
+      "fill": {
+        "color": "#b9d2ff",
+        "strength": 4.5,
+        "position": [
+          0.8,
+          2.2,
+          0.5
+        ]
+      }
+    },
+    "garageBonnet": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 40,
+        "position": [
+          2.6,
+          3.8,
+          16.2
+        ],
+        "target": [
+          0.6,
+          1.2,
+          12.4
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 24,
+        "position": [
+          -3.0,
+          4.0,
+          10.0
+        ],
+        "target": [
+          0.6,
+          1.5,
+          12.2
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 2.0,
+        "position": [
+          0.7,
+          2.6,
+          13.6
+        ]
+      }
+    },
+    "garageRoad": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 40,
+        "position": [
+          3.4,
+          3.8,
+          10.4
+        ],
+        "target": [
+          1.2,
+          1.0,
+          14.0
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 24,
+        "position": [
+          -3.0,
+          4.0,
+          16.0
+        ],
+        "target": [
+          1.0,
+          1.2,
+          13.2
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 2.0,
+        "position": [
+          1.4,
+          2.6,
+          11.8
+        ]
+      }
+    },
+    "flatDoorBack": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 30,
+        "position": [
+          -1.4,
+          3.0,
+          7.0
+        ],
+        "target": [
+          1.15,
+          1.5,
+          8.75
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 22,
+        "position": [
+          3.6,
+          3.6,
+          9.6
+        ],
+        "target": [
+          1.1,
+          1.5,
+          8.7
+        ]
+      },
+      "fill": {
+        "color": "#ffd9a8",
+        "strength": 1.8,
+        "position": [
+          0.4,
+          2.4,
+          7.6
+        ]
+      }
+    },
+    "serverRoomSide": {
+      "key": {
+        "color": "#fff0d8",
+        "strength": 20,
+        "position": [
+          1.6,
+          2.4,
+          -0.2
+        ],
+        "target": [
+          -0.1,
+          1.4,
+          0.9
+        ]
+      },
+      "rim": {
+        "color": "#7fa8ff",
+        "strength": 18,
+        "position": [
+          -2.2,
+          2.3,
+          -0.4
+        ],
+        "target": [
+          0,
+          1.4,
+          0.7
+        ]
+      },
+      "fill": {
+        "color": "#b9d2ff",
+        "strength": 4,
+        "position": [
+          0.8,
+          2.2,
+          0.3
+        ]
+      }
     }
   },
   "colors": {
@@ -11665,7 +13197,23 @@
     "fatherDoor": "#3f7a68",
     "tinYellow": "#f4c552",
     "tinRed": "#dc4a36",
-    "oil": "#0b090a"
+    "oil": "#0b090a",
+    "catCoat": "#d98a45",
+    "catStripe": "#a9571f",
+    "catWhite": "#f1e6d6",
+    "catPink": "#d98f86",
+    "catEye": "#a9b84a",
+    "catDark": "#1b1512",
+    "ledBlue": "#49a6ff",
+    "ledGreen": "#5fe08a",
+    "ledAmber": "#ffb347",
+    "serverLit": "#4f8fe0",
+    "cableBlue": "#2f6db5",
+    "cableYellow": "#d8a63a",
+    "veil": "#f3eee6",
+    "cloth": "#cf8746",
+    "clothPale": "#e2a869",
+    "rubber": "#2c2e33"
   },
   "saveSlots": 3,
   "glow": {
@@ -11676,7 +13224,11 @@
     "alarm": 0.8,
     "skylineLit": 0.8,
     "lampLit": 1.3,
-    "hallLit": 0.3
+    "hallLit": 0.3,
+    "ledBlue": 3,
+    "ledGreen": 2.4,
+    "ledAmber": 2.4,
+    "serverLit": 1.1
   },
   "bumper": 2.1,
   "darkSeconds": 0.45,
@@ -11701,5 +13253,26 @@
     "plant": [
       "plant"
     ]
+  },
+  "cat": {
+    "breathSeconds": 3.4,
+    "breath": 0.03,
+    "blinkEvery": 3.1,
+    "blinkSeconds": 0.14,
+    "tailDegrees": 9,
+    "tailSeconds": 2.6,
+    "maxTurn": 75,
+    "turnRate": 3
+  },
+  "servers": {
+    "blinkSeconds": [
+      0.13,
+      0.21,
+      0.17
+    ],
+    "calmSeconds": 1.3,
+    "fanTurns": 4,
+    "settleRate": 2.2,
+    "outside": 0.35
   }
 }

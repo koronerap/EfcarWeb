@@ -265,6 +265,18 @@
         "brass": "#c79a3e"
       }
     },
+    "landlordWarm": {
+      "as": "landlord",
+      "height": 0.98,
+      "colors": {
+        "jacket": "#dfd8c4",
+        "cuffs": "#c9c0a6",
+        "collar": "#dfd8c4",
+        "shirt": "#f0ece0",
+        "chain": "#c79a3e",
+        "sweat": "#d6ecf7"
+      }
+    },
     "tolgaMover": {
       "as": "tolga",
       "model": "tolgaPorter",
