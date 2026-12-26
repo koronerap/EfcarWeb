@@ -436,6 +436,7 @@ export default {
   eventMovingHouse: 'Moving House',
   eventNightShift: 'Night Shift',
   eventDriveSon: 'Drive, Son',
+  eventDescent: 'The Descent',
   enterShop: 'Enter',
   buy: 'Buy',
   askBuy: 'Buy the {car} for {price}?',

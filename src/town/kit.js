@@ -123,7 +123,7 @@ async function loadCarOnShow(name, paint, at, view) {
   }
   const parts = partsOf(chosen);
   for (const part of parts) if (part.name === 'paint') part.color = paint;
-  return { places: [placeAt(at)], parts, colors: 'car', view };
+  return { places: [placeAt(at)], parts, colors: 'car', view, isLevel: true }; // They stand on level floors.
 }
 
 const chance = (x, z) => {
@@ -174,7 +174,7 @@ export async function loadKit() {
 // in front of their door and get a base for the side where the ground falls away. Low
 // things lean with the ground and the rest stands upright.
 const lean = new THREE.Matrix4();
-function onGround(matrix, box, { height }) {
+function onGround(matrix, box, { height }, isLevel) {
   const under = (x, z) => {
     const at = new THREE.Vector3(x, 0, z).applyMatrix4(matrix);
     return height(at.x, at.z);
@@ -185,7 +185,7 @@ function onGround(matrix, box, { height }) {
     result.elements[13] = y + under((box.min.x + box.max.x) / 2, box.max.z);
     return result;
   }
-  if (box.max.y > LOW) return result.setPosition(x, y + height(x, z), z);
+  if (box.max.y > LOW || isLevel) return result.setPosition(x, y + height(x, z), z);
   const [left, right, back, front] = [Math.min(box.min.x, -0.3), Math.max(box.max.x, 0.3), Math.min(box.min.z, -0.3), Math.max(box.max.z, 0.3)];
   const [aside, ahead] = [(under(right, 0) - under(left, 0)) / (right - left), (under(0, front) - under(0, back)) / (front - back)];
   lean.set(1, 0, 0, 0, aside, 1, ahead, 0, 0, 0, 1, 0, 0, 0, 0, 1); // Its upright edges stay upright.
@@ -220,7 +220,7 @@ export function createKit(kinds, map, material, terrain) {
   const place = new THREE.Vector3();
   const { story, car } = data;
   const paints = { story: { colors: { ...story.colors, paint: car.colors.paint }, glow: story.glow }, car: { colors: car.colors, glow: { headlight: 0.4, taillight: 0.3 } } };
-  const drawn = Object.entries(kinds).map(([name, { places, parts, colors, view = Infinity }]) => {
+  const drawn = Object.entries(kinds).map(([name, { places, parts, colors, view = Infinity, isLevel = false }]) => {
     const box = new THREE.Box3();
     for (const { geometry, matrix } of parts) {
       geometry.computeBoundingBox();
@@ -249,7 +249,7 @@ export function createKit(kinds, map, material, terrain) {
     geometry.setAttribute('own', own);
     group.add(mesh);
     const spots = places.map((flat) => {
-      const matrix = terrain ? onGround(flat, box, terrain) : flat;
+      const matrix = terrain ? onGround(flat, box, terrain, isLevel) : flat;
       place.setFromMatrixPosition(matrix);
       const seed = chance(place.x, place.z);
       return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() };

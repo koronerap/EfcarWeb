@@ -436,6 +436,7 @@ export default {
   eventMovingHouse: 'Evden Eve',
   eventNightShift: 'Gece Vardiyası',
   eventDriveSon: 'Sür Oğlum',
+  eventDescent: 'İniş',
   enterShop: 'Gir',
   buy: 'Satın al',
   askBuy: '{car} {price} karşılığında senin olsun mu?',

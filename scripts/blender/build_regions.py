@@ -2,7 +2,7 @@
 around their roads in src/data/map.json. Lamps, trees and street furniture are
 links to the models of art/coast.blend. The centre has its buildings from centre_kit.py,
 the old town from old_kit.py and the industry from industry_kit.py, the hill from
-hill_kit.py. Places of the story without a model are plain orange boxes.
+hill_kit.py and hill_west_kit.py. Places of the story without a model are plain orange boxes.
 
 From then on things are moved by hand in Blender, so an existing file is never
 touched without --replace. A region is read from its own roads only.
@@ -19,6 +19,7 @@ from build_character import paint_materials
 from build_coast import LAND, MAP, PAVEMENT, ROOT, TARGET, TREES, Town, distance, facing, walk
 from centre_kit import CENTRE
 from hill_kit import HILL, LOOKOUT
+from hill_west_kit import HILL_WEST
 from industry_kit import INDUSTRY
 from old_kit import DEPTH, OLD_TOWN
 from town_kit import KIT, TAU, Model
@@ -57,16 +58,23 @@ CRANE = (485, 451)
 # The radio mast stands on the summit, near this spot behind the tea garden.
 MAST = (72, 1088)
 
+# Signs of the hill road: the model, the metre of the road, and 1 for those who
+# drive on from there or -1 for those who come back.
+SIGNS = (("slopeSign", 48, -1), ("slopeSign", 975, 1), ("viewSign", 1364, -1), ("viewSign", 1428, 1), ("slopeSign", 1500, 1), ("viewSign", 1876, -1))
+# This car on show is dressed for the wedding.
+BRIDAL = "classic"
+
 PLACES = {
     "centre": {"officeTower": (-6, 446), "townHall": (68, 446), "bank": (-8, 354), "hotel": (68, 354)},
     "oldTown": {"homeFlat": (-256, 434), "kebabShop": (-280, 396), "mosque": (-250, 392), "streetFountain": (-340, 291), "bakery": (-338, 383), "tailor": (-344, 431)},
     "industry": {"oilShop": (210, 462), "repairShop": (266, 454)},
-    "hill": {"teaHouse": (34, 1063), "lookout": (35, 1012), "fuelStation": (344, 668), "grillHouse": (226, 978), "roadSpring": (128, 804.5), "fruitStall": (128, 795.5)},
+    "hill": {"teaHouse": (34, 1063), "lookout": (35, 1012), "fuelStation": (344, 668), "grillHouse": (226, 978), "roadSpring": (128, 804.5), "fruitStall": (128, 795.5), "weddingHall": (-307, 914), "villaPool": (-340, 678), "villaTerrace": (-340, 660), "villaSale": (-340, 642), "viewTerrace": [(-128, 923), (-192, 713)]},
 }
 
 
 # How far and how wide to each side the view from the lookout stays free of trees.
 VIEW = (150, 62)
+SMALL_VIEW = (70, 26)  # The same for the terraces beside the road.
 
 
 def grey(width, depth, floors, high=3.1, wall="greyWall", spread=3.4, trim="greyTrim"):
@@ -141,6 +149,7 @@ GREY = {
     **CENTRE,
     **OLD_TOWN,
     **HILL,
+    **HILL_WEST,
     **INDUSTRY,
     **YARDS,
 }
@@ -316,6 +325,22 @@ def place_washing(town, step=46):
             wanted = metres[k] + step
 
 
+def place_signs(town):
+    """Road signs on the right of the driver who should read them, behind the guard rail."""
+    road = next(road for road in town.roads if road["name"] == "hillRoad")
+    line = np.array(road["samples"])
+    metres = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
+    for kind, wanted, way in SIGNS:
+        for shift in range(0, 24, 2):
+            k = int(np.clip(np.searchsorted(metres, wanted - way * shift), 1, len(line) - 2))
+            ahead = (line[k + 1] - line[k - 1]) / np.linalg.norm(line[k + 1] - line[k - 1]) * way
+            right = np.array([-ahead[1], ahead[0]])
+            if town.put(kind, *(line[k] + right * (road["width"] / 2 + 2.35)), facing(-ahead), PAVEMENT, margin=0.05, check="street"):
+                break
+        else:
+            print("NO SIGN", kind, wanted)
+
+
 def place_canyon(town, rng, spots, kerbs):
     """Rails where the ground falls away, signs in sharp bends, rocks below the walls."""
     points = [(point, way) for _, point, way in spots(kerbs, 3.94)]
@@ -475,7 +500,7 @@ def place_everything(town, name):
         for a, thing in ((0.55, "simitCart"), (2.6, "kiosk"), (4.1, "teaSet"), (4.5, "teaSet"), (4.9, "teaSet")):
             put(thing, x + np.sin(a) * 13.6, z + np.cos(a) * 13.6, a + np.pi, LAND)
 
-    for place, wanted in PLACES[name].items():
+    for place, wanted in [(place, at) for place, found in PLACES[name].items() for at in (found if isinstance(found, list) else [found])]:
         choices = sorted(((np.hypot(*(point - wanted)), k, point, way) for k, (_, point, way) in enumerate(spots(backs, 1.6))), key=lambda c: c[:2])
         own = at_street(town, place) if place in OLD_TOWN and place not in ("mosque", "homeFlat", "streetFountain") else None
         if place == "oilShop":
@@ -487,7 +512,7 @@ def place_everything(town, name):
             own = (*town.bounds[place][:3], CANOPY)
         depth = front_of(place) + GAP if place in OLD_TOWN and own else CANOPY + 0.4 if place == "fuelStation" else town.bounds[place][3] + 0.6
         for _, _, point, way in choices[:60]:
-            if put(place, *(point + way * depth), facing(-way), margin=0 if own else 0.5, bounds=own):
+            if put(place, *(point + way * depth), facing(-way), margin=0 if own else 0.1 if place in HILL_WEST else 0.5, bounds=own):
                 if own and name == "oldTown":
                     keep_door_free(town, place, *(point + way * depth), facing(-way))
                 elif place == "lookout":
@@ -498,6 +523,11 @@ def place_everything(town, name):
                     near, far = spot + ahead * (deep + 0.6), spot + ahead * VIEW[0]
                     town.reserve(np.array([near - side * half, near + side * half, far + side * VIEW[1], far - side * VIEW[1]]))
                     town.lookout = (spot, side)
+                elif place == "viewTerrace":
+                    # The town stays in sight here as well.
+                    half, side = town.bounds[place][1], np.array([-way[1], way[0]])
+                    near, far = point + way * (depth - town.bounds[place][2] + 0.6), point + way * SMALL_VIEW[0]
+                    town.reserve(np.array([near - side * half, near + side * half, far + side * SMALL_VIEW[1], far - side * SMALL_VIEW[1]]))
                 elif place == "fuelStation":
                     # No lamp stands before the pumps.
                     town.reserve(town.corners(np.array((*own[:2], CANOPY + 0.6, CANOPY + 5)), *(point + way * depth), facing(-way), 0))
@@ -522,6 +552,11 @@ def place_everything(town, name):
         if not any(town.steep(*at) < 0.14 and put("radioMast", *at, facing(np.array([0, 1])), LAND, margin=1) for at in tries):
             sys.exit("No room for the radio mast")
         place_canyon(town, rng, spots, kerbs)
+        place_signs(town)
+        show = MAP["carsOnShow"]
+        if BRIDAL in show["vehicles"]:
+            x, y, z, turn = map(float, show["at"][show["vehicles"].index(BRIDAL)].split())
+            put("weddingRibbon", x, z, np.radians(turn), y, check=None)
 
     if name == "industry":
         large = place_large(town, spots, backs)
