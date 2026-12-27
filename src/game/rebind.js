@@ -20,11 +20,21 @@ export function repairKeys(saved, defaults, isCode) {
   if (!saved || typeof saved !== 'object') return undefined;
   const set = {};
   const used = new Set();
-  for (const [action, codes] of Object.entries(defaults)) {
-    const own = Array.isArray(saved[action]) && saved[action].length ? saved[action] : codes;
+  const isSaved = (action) => Array.isArray(saved[action]) && saved[action].length;
+  for (const action of Object.keys(defaults).filter(isSaved)) {
+    const own = saved[action];
     if (!own.every(isCode) || own.some((code) => used.has(code))) return undefined;
     own.forEach((code) => used.add(code));
     set[action] = own;
   }
-  return set;
+  // An action added later takes its default, or a default key nobody uses any more
+  // if the player has given that one to something else.
+  const isFree = (code) => !used.has(code);
+  for (const action of Object.keys(defaults).filter((name) => !set[name])) {
+    const free = defaults[action].filter(isFree);
+    set[action] = free.length ? free : Object.values(defaults).flat().filter(isFree).slice(0, 1);
+    if (!set[action].length) return undefined;
+    set[action].forEach((code) => used.add(code));
+  }
+  return Object.fromEntries(Object.keys(defaults).map((action) => [action, set[action]]));
 }

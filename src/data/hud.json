@@ -1,5 +1,6 @@
 {
   "moneySeconds": 3,
+  "noticeSeconds": 1.8,
   "loading": {
     "fadeSeconds": 0.35,
     "wheelAfterSeconds": 0.15,

@@ -26,7 +26,7 @@ The default keys are in `src/data/controls.json`. What a player changes in the s
 - `mist` is the fog that lamps, headlights and the moon shine through. It lies up to about `height` metres above the ground. The haze in the distance is `fog` in `src/data/world.json`.
 - `bloom` lets everything brighter than `threshold` glow.
 - `caustics` is the net of light on shallow water and on the quay, up to `reach` metres from the shore.
-- `sorrow` takes the colours away between `startsAt` and `fullAt` of the drift mood.
+- `sorrow` takes the colours away between `startsAt` and `fullAt` of the drift mood. Players switch the whole sorrow mode with F, LB or in the display settings: without it drifting neither slows the music and the game nor brings rain and the grey picture. `on` is what new players start with, and it fades within `turnSeconds`. The weather of a chapter and the story scenes stay as they are.
 - `headlightShadow` belongs to the two headlights, which draw their shadows in turns.
 - `surroundings` is what paint, glass and metal mirror: a cube of six pictures around the car, redrawn one side per frame with everything within `range` metres.
 - `beads` are the rain drops standing on the car. The water its tyres throw up is `spray` in `src/data/atmosphere.json`.

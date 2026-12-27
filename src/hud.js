@@ -1,4 +1,6 @@
 // In-game gauges.
+import sorrowOffIcon from 'lucide-static/icons/cloud-off.svg?raw';
+import sorrowOnIcon from 'lucide-static/icons/cloud-rain.svg?raw';
 import moneyIcon from 'lucide-static/icons/coins.svg?raw';
 import timerIcon from 'lucide-static/icons/timer.svg?raw';
 import { data } from './data/index.js';
@@ -21,6 +23,7 @@ export function createHud(ui) {
   let lostLeft = 0;
   let praised = 0;
   let moneyLeft = 0;
+  let noticeLeft = 0;
   let stars = '';
   const setText = (element, text) => element.textContent !== text && (element.textContent = text);
 
@@ -64,12 +67,21 @@ export function createHud(ui) {
       moneyLeft = data.hud.moneySeconds;
       ui.money.classList.add('shown');
     },
+    // The player just switched the sorrow of the drifts on or off.
+    showSorrow(on) {
+      ui.noticeIcon.innerHTML = on ? sorrowOnIcon : sorrowOffIcon;
+      ui.noticeText.textContent = t(on ? 'sorrowOn' : 'sorrowOff');
+      ui.notice.hidden = false;
+      noticeLeft = data.hud.noticeSeconds;
+    },
     // Without a goal the score of the running chain shows up while there is one.
     // `realDt` runs on in slow motion.
     update(car, run, { goal, throttle, countdown }, dt, realDt) {
       showClock(countdown, car.scoreRate > 0);
       nitroGauge.update(car);
       speedometer.update(car, throttle, dt);
+      noticeLeft = Math.max(0, noticeLeft - realDt);
+      ui.notice.hidden = noticeLeft <= 0;
       moneyLeft = goal ? 0 : Math.max(0, moneyLeft - realDt);
       ui.money.classList.toggle('shown', moneyLeft > 0);
       ui.nearWall.dataset.level = run.nearness;

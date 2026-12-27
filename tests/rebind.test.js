@@ -25,7 +25,9 @@ test('saved keys are used only when they are sound', () => {
   assert.deepEqual(repairKeys(JSON.parse(JSON.stringify(saved)), keys, isCode), saved);
   // An action added later takes its default.
   assert.deepEqual(repairKeys({ throttle: ['KeyI'] }, keys, isCode), { ...keys, throttle: ['KeyI'] });
-  for (const broken of [null, 5, { throttle: [7] }, { throttle: ['Space'] }]) assert.equal(repairKeys(broken, keys, isCode), undefined);
+  // Its default may belong to something else by now. The player's own keys stay.
+  assert.deepEqual(repairKeys({ throttle: ['Space'], brake: ['KeyS'] }, keys, isCode), { throttle: ['Space'], brake: ['KeyS'], handbrake: ['KeyW'] });
+  for (const broken of [null, 5, { throttle: [7] }, { throttle: ['Space'], brake: ['Space'] }]) assert.equal(repairKeys(broken, keys, isCode), undefined);
 });
 
 test('every graphics level has a name and the first is the full picture', async () => {

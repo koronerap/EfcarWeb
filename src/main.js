@@ -18,7 +18,7 @@ import { createCarState, driftAngle, updateCar } from './game/driving.js';
 import { createFinish } from './game/finish.js';
 import { currentPad, listenForInput, readInput, releaseKeys } from './game/input.js';
 import { createRain } from './game/rain.js';
-import { mix } from './game/math.js';
+import { clamp, mix } from './game/math.js';
 import { createLightning } from './game/lightning.js';
 import { createRun, isPerfect, updateRun } from './game/run.js';
 import { createShowcaseCamera } from './game/showcase.js';
@@ -420,6 +420,11 @@ async function start() {
   const isDriving = () => mode === 'drive' || mode === 'pause' || mode === 'finish' || mode === 'result';
   const wantedView = () => (settings.view === 'driver' && !cabin.ready ? Object.keys(data.camera.views)[0] : settings.view);
   const isInside = () => isDriving() && !finish.active && chase.view === 'driver';
+
+  function toggleSorrow() {
+    settings.sorrow = !settings.sorrow;
+    hud.showSorrow(settings.sorrow);
+  }
 
   function changeView() {
     settings.nextView();
@@ -883,6 +888,7 @@ async function start() {
     interact: () => onTheRoad() && interact(),
     map: () => !busy && !loading.covers && openMap(),
     view: () => onTheRoad() && changeView(),
+    sorrow: () => onTheRoad() && toggleSorrow(),
   };
   listenForInput({ isDriving: () => mode === 'drive', onMenu: onMenuKey, onPress });
   addEventListener('keydown', (event) => event.key === 'Enter' && !event.repeat && mode === 'finish' && finish.skip());
@@ -1111,6 +1117,7 @@ async function start() {
   let held = false; // A shot frozen from the browser console.
   let fixedView; // A view held from there.
   const followDrift = createDriftFollower();
+  let sorrow = settings.sorrow ? 1 : 0; // The share of it that is felt. It fades when it is switched.
   const padSteps = createPadSteps();
   let previous = performance.now();
   load(null);
@@ -1146,8 +1153,9 @@ async function start() {
     // A late frame in a hidden tab must not switch the sound back on.
     const driving = (mode === 'drive' || mode === 'finish' || mode === 'result') && !document.hidden && !loading.covers;
     const sliding = driving || mode === 'title';
+    sorrow = clamp(sorrow + ((settings.sorrow ? 1 : -1) * realDt) / data.effects.sorrow.turnSeconds, 0, 1);
     // One level slows the song and the game, so they always move together.
-    const drift = followDrift(sliding ? car.scoreRate : 0, data.audio.response, realDt);
+    const drift = followDrift(sliding ? car.scoreRate : 0, data.audio.response, realDt) * sorrow;
     const dt = realDt * mix(1, data.driving.slowMotion.drifting, sliding ? drift : 0);
     // The menu and hidden tabs play the song as it is.
     music.setDrift(driving ? drift : 0);
@@ -1181,7 +1189,7 @@ async function start() {
     sounds.setActive(driving || Boolean(visited));
     const { camera } = { title: showcase, garage: garageCamera }[mode] ?? (finish.active ? finish : chase);
     if (mode === 'garage') Object.assign(weather, { storm: data.garage.storm, rain: 0, wet: data.garage.wet });
-    else updateWeather(weather, preview.mood ?? Math.max(car.intensity, calmestMood()), data.atmosphere, dt);
+    else updateWeather(weather, preview.mood ?? Math.max(car.intensity * sorrow, calmestMood()), data.atmosphere, dt);
     // Only on the road. Players who ask for less motion just hear it.
     const strike = driving ? lightning.update(weather.storm, data.sky.lightning, dt) : dark;
     if (driving && strike.thunder) sounds.cue('thunder', data.sky.lightning.thunder);
@@ -1198,7 +1206,7 @@ async function start() {
       scenery: world.scenery(weather, track?.terrain),
       blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, (finish.active ? finish : chase).focus, dt) : undefined,
       inside: inside ? (road) => cabin.render(camera, road) : undefined,
-      sorrow: isDriving() ? preview.mood ?? car.intensity : 0,
+      sorrow: isDriving() ? preview.mood ?? car.intensity * sorrow : 0,
       dt: realDt,
     });
   });

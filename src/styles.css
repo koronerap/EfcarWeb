@@ -321,6 +321,9 @@ kbd { min-width: 32px; padding: 7px 9px; border: 1px solid var(--muted); border-
   }
 }
 
+/* What a key just switched, above the small map. */
+#notice { position: absolute; left: 24px; bottom: calc(var(--gauge) + 50px); display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 14px; border-radius: 8px; background: rgb(10 13 19 / 0.78); font-weight: 600; line-height: 1.3; animation: appear 200ms ease-out; }
+#noticeIcon { line-height: 0; color: var(--accent); }
 #mapBox { left: 24px; }
 #speedBox { right: 24px; }
 #mapBox, #speedBox { position: absolute; bottom: 30px; width: var(--gauge); aspect-ratio: 1; }

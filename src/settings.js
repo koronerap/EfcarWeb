@@ -6,7 +6,7 @@ import { readNumber, readValue, saveValue } from './storage.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isCode = { keyboard: (code) => typeof code === 'string' && code !== '', gamepad: Number.isInteger };
-const DRIVING = { keyboard: ['throttle', 'brake', 'left', 'right', 'handbrake', 'nitro', 'interact', 'restart', 'map', 'view'], gamepad: ['throttle', 'brake', 'handbrake', 'nitro', 'interact', 'restart', 'map', 'view'] };
+const DRIVING = { keyboard: ['throttle', 'brake', 'left', 'right', 'handbrake', 'nitro', 'interact', 'restart', 'map', 'view', 'sorrow'], gamepad: ['throttle', 'brake', 'handbrake', 'nitro', 'interact', 'restart', 'map', 'view', 'sorrow'] };
 const listeners = [];
 const changed = () => listeners.forEach((listener) => listener());
 export const onSettingsChange = (listener) => listeners.push(listener);
@@ -19,6 +19,7 @@ let shake = clamp(readNumber('shake', calm ? 0 : 1), 0, 1);
 const views = Object.keys(data.camera.views);
 let view = readValue('view', '');
 if (!views.includes(view)) [view] = views;
+let sorrow = readValue('sorrow', data.effects.sorrow.on) !== false;
 const own = {}; // Keys changed by the player, by device.
 let keys;
 
@@ -56,6 +57,15 @@ export const settings = {
   nextView() {
     view = views[(views.indexOf(view) + 1) % views.length];
     saveValue('view', view);
+  },
+  // Whether drifting brings the slow music, the slow motion, the rain and the grey picture.
+  get sorrow() {
+    return sorrow;
+  },
+  set sorrow(value) {
+    sorrow = value;
+    saveValue('sorrow', value);
+    changed();
   },
   // Codes by action for 'keyboard' or 'gamepad'.
   keys: (device) => keys[device],

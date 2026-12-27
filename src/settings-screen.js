@@ -2,10 +2,10 @@
 import { data } from './data/index.js';
 import { codeName } from './control-labels.js';
 import { language, languages, onLanguageChange, setLanguage, t } from './i18n.js';
-import { qualities, settings } from './settings.js';
+import { onSettingsChange, qualities, settings } from './settings.js';
 
 const PRESSED = 0.5;
-const rows = { throttle: 'throttle', brake: 'brake', left: 'steerLeft', right: 'steerRight', handbrake: 'handbrake', nitro: 'nitro', interact: 'interact', restart: 'restart', map: 'map', view: 'view' };
+const rows = { throttle: 'throttle', brake: 'brake', left: 'steerLeft', right: 'steerRight', handbrake: 'handbrake', nitro: 'nitro', interact: 'interact', restart: 'restart', map: 'map', view: 'view', sorrow: 'sorrow' };
 const element = (tag, properties = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), properties);
   node.append(...children);
@@ -79,10 +79,13 @@ export function createSettingsScreen(ui) {
       box.append(button);
     }
     show();
+    onSettingsChange(show); // A key may have changed it.
   }
   choices(ui.languages, languages.map(({ tag, name }) => ({ value: tag, lang: tag, textContent: name })), (tag) => tag === language, setLanguage);
   choices(ui.qualities, qualities.map((name) => ({ value: name })), (name) => name === settings.quality, (name) => (settings.quality = name));
+  choices(ui.sorrowChoices, ['on', 'off'].map((value) => ({ value })), (value) => (value === 'on') === settings.sorrow, (value) => (settings.sorrow = value === 'on'));
   function translate() {
+    for (const button of ui.sorrowChoices.children) button.textContent = t(button.dataset.value);
     for (const button of ui.qualities.children) button.textContent = t(`quality${button.dataset.value[0].toUpperCase()}${button.dataset.value.slice(1)}`);
     drawControls();
   }

@@ -66,6 +66,8 @@
     "shallow": "#2f7c82"
   },
   "sorrow": {
+    "on": true,
+    "turnSeconds": 1.2,
     "startsAt": 0.12,
     "fullAt": 0.9,
     "blackWhite": 1,

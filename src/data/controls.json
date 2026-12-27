@@ -36,6 +36,9 @@
     "view": [
       "KeyC"
     ],
+    "sorrow": [
+      "KeyF"
+    ],
     "menu": [
       "Escape"
     ]
@@ -49,6 +52,7 @@
     "restart": 3,
     "map": 8,
     "view": 5,
+    "sorrow": 4,
     "menu": 9,
     "steerAxis": 0,
     "lookAxis": 2,
