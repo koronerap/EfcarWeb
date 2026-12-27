@@ -22,13 +22,18 @@ export function createReflection(renderer) {
   const clip = new THREE.Vector4();
   const corner = new THREE.Vector4();
 
+  const coarser = { value: 0 };
+
   return {
     texture: target.texture,
     matrix,
+    coarser, // How many times the size of the image was halved.
     // `hidden` lists objects that must not show up in their own reflection. The road
-    // counts as flat, with the slope it has around the car.
-    render(scene, camera, hidden, car) {
-      renderer.getDrawingBufferSize(size).multiplyScalar(data.atmosphere.reflectionScale * settings.graphics.reflections * settings.resolution).floor();
+    // counts as flat, with the slope it has around the car. A damp road blurs so much that
+    // a smaller image, a `share` of the size, will do.
+    render(scene, camera, hidden, car, share = 1) {
+      coarser.value = -Math.log2(share);
+      renderer.getDrawingBufferSize(size).multiplyScalar(data.atmosphere.reflectionScale * settings.graphics.reflections * settings.resolution * share).floor();
       target.setSize(Math.max(1, size.x), Math.max(1, size.y));
 
       camera.updateMatrixWorld();

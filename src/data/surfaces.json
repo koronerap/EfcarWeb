@@ -5,7 +5,9 @@
     "patchTone": 0.72,
     "coverShare": 0.35,
     "coverRadius": 0.36,
-    "coverColor": "#4b4e54"
+    "coverColor": "#4b4e54",
+    "lampShine": 0.45,
+    "lampRoughness": 0.42
   },
   "walls": {
     "brickShare": 0.25,

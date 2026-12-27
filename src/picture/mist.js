@@ -5,20 +5,12 @@ import { data } from '../data/index.js';
 import { beamUniforms, declareBeams } from '../game/car-lamps.js';
 import { mix } from '../game/math.js';
 import { settings } from '../settings.js';
+import { createHeightMap } from '../town/height-map.js';
 import { BRIGHTEST, lightUniforms, readLight } from '../town/light-map.js';
 import { common, createPass, depthTools } from './pass.js';
 
 const MOST_STEPS = 32;
 const LAMP_HEIGHT = 7; // Metres. Above it the lamps light no mist.
-
-// The heights of the terrain as a texture. A flat world has a single one.
-function heightMap(terrain) {
-  const { across = 1, heights = [0] } = terrain ?? {};
-  const texture = new THREE.DataTexture(Uint16Array.from(heights, (y) => THREE.DataUtils.toHalfFloat(y)), across, heights.length / across, THREE.RedFormat, THREE.HalfFloatType);
-  texture.minFilter = texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
 
 export function createMist(renderer, shared) {
   const options = { type: THREE.HalfFloatType, depthBuffer: false };
@@ -37,7 +29,7 @@ export function createMist(renderer, shared) {
     patchSize: value(1),
     drift: value(new THREE.Vector2()),
     toWorld: value(new THREE.Matrix4()),
-    heights: value(heightMap()),
+    heights: value(createHeightMap().texture),
     heightArea: value(new THREE.Vector4(0, 0, 1, 1)),
     inTown: value(0),
     air: value(new THREE.Color()),
@@ -142,9 +134,9 @@ export function createMist(renderer, shared) {
       if (terrain !== known) {
         known = terrain;
         uniforms.heights.value.dispose();
-        uniforms.heights.value = heightMap(terrain);
-        const { cell = 1, x0 = 0, z0 = 0, across = 1, heights: { length } = [0] } = terrain ?? {};
-        uniforms.heightArea.value.set(x0 - cell / 2, z0 - cell / 2, across * cell, (length / across) * cell);
+        const { texture, area } = createHeightMap(terrain);
+        uniforms.heights.value = texture;
+        uniforms.heightArea.value.copy(area);
         uniforms.inTown.value = terrain ? 1 : 0;
       }
       raw.setSize(width, height);

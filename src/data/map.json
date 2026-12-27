@@ -93,7 +93,13 @@
   "view": 0.012,
   "paint": { "dash": 3, "gap": 4.5, "line": 0.12, "crossing": 3.2 },
   "ground": { "grass": "#33492f", "slab": "#8d8a84", "promenade": "#a08d78", "stone": "#75777c", "gravel": "#7d6b58", "yard": "#77736b", "rail": "#565a5f", "groove": "#141518", "sand": "#b59c74", "barrier": "#a9a8a4" },
-  "lamps": { "strength": 2.4, "fog": 0.35 },
+  "lamps": { "strength": 4.2, "fog": 0.35, "spread": 0.45, "shade": 0.85, "bounce": 0.25, "thrown": 0.4, "thrownFar": 5, "skyShade": 1, "shadowCell": 0.5, "size": 0.25 },
+  "signs": {
+    "strength": 2,
+    "radius": 9,
+    "highest": 7,
+    "parts": { "neonA": 0.8, "neonB": 0.8, "boardA": 0.3, "boardB": 0.25, "boardC": 0.6, "clinic": 0.8, "awningA": 0.6, "awningC": 0.7, "awningD": 0.6 }
+  },
   "landmarks": {
     "cafe": { "model": "cafe", "at": "0 0.12 0 0", "without": ["harbour"] },
     "hospital": { "model": "entrance", "at": "-60 0.1 248 180", "without": [] }
@@ -108,8 +114,8 @@
     "cafe": { "at": [0, 2.8, 0], "radius": 11, "color": "#ffc27a", "strength": 0.9 },
     "hospital": { "at": [0, 3, 7], "radius": 16, "color": "#eaf4ff", "strength": 1.1 },
     "hospitalSign": { "at": [0, 2.5, 1.5], "radius": 6, "color": "#9cc4ff", "strength": 0.6 },
-    "lamp": { "at": [0, 6.7, 1.75], "radius": 15, "color": "#ffc27a", "strength": 1, "halo": true },
-    "smallLamp": { "at": [0, 3.2, 0], "radius": 8, "color": "#ffcf94", "strength": 0.7 },
+    "lamp": { "at": [0, 6.7, 1.75], "radius": 15, "strength": 1, "halo": true },
+    "smallLamp": { "at": [0, 3.2, 0], "radius": 8, "strength": 0.7 },
     "gallery": { "at": [0, 3, 8], "radius": 17, "color": "#dfeaff", "strength": 1.1 },
     "workshop": { "at": [0, 3, 7], "radius": 13, "color": "#ffc890", "strength": 1 },
     "restaurant": { "at": [0, 3, 2], "radius": 13, "color": "#ffc27a", "strength": 0.9 },

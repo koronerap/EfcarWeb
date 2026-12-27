@@ -11,6 +11,7 @@ import { causticUniforms } from '../town/caustics.js';
 import { standOn } from './footing.js';
 import { createAsphalt, createLot } from './ground.js';
 import { mix } from './math.js';
+import { createRegionLook } from './region-look.js';
 import { createReflection } from './reflection.js';
 import { createRoadMarks } from '../town/road-marks.js';
 import { createSky } from './sky.js';
@@ -77,6 +78,7 @@ export function createWorld(renderer) {
   // Clear and storm colours are kept ready so frames only blend them.
   const clear = { zenith: new THREE.Color(), horizon: new THREE.Color() };
   const bright = new THREE.Color();
+  const regions = createRegionLook();
   const subject = new THREE.Vector3();
   const size = new THREE.Vector2();
   const storm = { zenith: new THREE.Color(), horizon: new THREE.Color() };
@@ -85,6 +87,7 @@ export function createWorld(renderer) {
     const { world, atmosphere } = data;
     asphalt.applyWorld(world);
     asphalt.applyAtmosphere(atmosphere);
+    asphalt.applyCar(data.car);
     asphalt.applySurfaces(data.surfaces);
     lot.apply(world);
     skyline.apply(world);
@@ -94,6 +97,7 @@ export function createWorld(renderer) {
       // The data has the colours as they look on the screen, after the film curve.
       for (const [colors, from] of [[clear, world.sky], [storm, atmosphere.storm]]) colors[name].fromArray(lightFor(colors[name].set(from[name]).toArray(), world.light.exposure));
     }
+    regions.apply(clear);
     ambient.color.set(world.light.sky);
     ambient.groundColor.set(world.light.ground);
     moon.color.set(world.light.moon);
@@ -109,6 +113,8 @@ export function createWorld(renderer) {
   applyData();
   onDataChange('world', applyData);
   onDataChange('atmosphere', applyData);
+  onDataChange('regions', applyData);
+  onDataChange('car', () => asphalt.applyCar(data.car));
   onDataChange('surfaces', () => {
     asphalt.applySurfaces(data.surfaces);
     if (town.track) createRoadMarks(town.track, data.surfaces.asphalt);
@@ -150,7 +156,7 @@ export function createWorld(renderer) {
       // The town takes a moment to build, so it is kept.
       if (track && town.track !== track) {
         town.stage?.dispose();
-        town = { track, stage: createTownStage(track, kit, asphalt) };
+        town = { track, stage: createTownStage(track, kit, asphalt, renderer) };
       }
       stage = track && town.stage;
       lotGroup.visible = !stage;
@@ -165,7 +171,8 @@ export function createWorld(renderer) {
       sky.mesh.position.copy(camera.position);
 
       const level = weather.storm;
-      for (const name of ['zenith', 'horizon']) sky.uniforms[name].value.lerpColors(clear[name], storm[name], level);
+      const { colors } = regions.update(stage?.regionsAt, camera.position, dt);
+      for (const name of ['zenith', 'horizon']) sky.uniforms[name].value.lerpColors(colors[name], storm[name], level);
       sky.uniforms.hazeFalloff.value = mix(world.sky.hazeFalloff, atmosphere.storm.hazeFalloff, level);
       scene.fog.color.copy(sky.uniforms.horizon.value);
       scene.fog.density = mix(world.fog.density, atmosphere.storm.fogDensity, level) * settings.graphics.fog;
@@ -196,8 +203,7 @@ export function createWorld(renderer) {
       }
       if (!stage) return;
       const { lamp } = data.roadside;
-      lampLight.color.set(lamp.color);
-      lampLight.intensity = stage.lampNear(lampLight.position, car) * lamp.carLight;
+      lampLight.intensity = stage.lampNear(lampLight.position, lampLight.color, car) * lamp.carLight;
     },
     // The signs and barriers of the drift events, once the town is there.
     get events() {
@@ -216,7 +222,7 @@ export function createWorld(renderer) {
       studio = light;
     },
     // What shines through the mist. In a room there is none.
-    scenery: (weather, terrain) => ({ terrain, moon, fog: scene.fog, storm: weather.storm }),
+    scenery: (weather, terrain) => ({ terrain, moon, fog: scene.fog, storm: weather.storm, look: regions.look }),
     // For the inside of the car, which is a scene of its own.
     lights: { ambient, moon, lamp: lampLight },
     // What paint and glass mirror.
@@ -227,9 +233,9 @@ export function createWorld(renderer) {
       else draw();
     },
     withoutSurroundings: surroundings.without,
-    // Dry ground needs no mirror image.
+    // Only dry ground needs no mirror image.
     renderReflection(camera, weather, hidden, car) {
-      if (weather.wet > 0) reflection.render(scene, camera, [lot.mesh, ...(stage?.below ?? []), ...hidden], car);
+      if (Math.max(weather.wet, data.atmosphere.damp.amount) > 0) reflection.render(scene, camera, [lot.mesh, ...(stage?.below ?? []), ...hidden], car, weather.wet > 0 ? 1 : data.atmosphere.damp.reflectionScale);
     },
   };
 }

@@ -6,12 +6,15 @@ import { data } from '../data/index.js';
 import { clamp } from '../game/math.js';
 import { settings } from '../settings.js';
 import { createBloom } from './bloom.js';
+import { createEye } from './eye.js';
 import { createMist } from './mist.js';
 import { createOcclusion } from './occlusion.js';
 import { createPass, depthTools, setLens } from './pass.js';
 import './soft-shadow.js';
 
 const SAMPLES = 4; // Smooth edges.
+const CUT = 5; // Metres. A camera that moves further in one frame shows another view.
+const PLAIN = { shadows: [1, 1, 1], lights: [1, 1, 1], saturation: 1 };
 
 export function createPicture(renderer) {
   const open = { type: THREE.HalfFloatType };
@@ -25,6 +28,8 @@ export function createPicture(renderer) {
   const occlusion = createOcclusion(renderer, shared);
   const mist = createMist(renderer, shared);
   const bloom = createBloom(renderer, exposure);
+  const eye = createEye(renderer);
+  const before = new THREE.Vector3(Infinity, 0, 0);
 
   // Lays the half-size pictures over the scene without crossing its edges.
   const combine = createPass(
@@ -74,8 +79,8 @@ export function createPicture(renderer) {
 
   const film = createPass(
     renderer,
-    { picture: { value: null }, glow: { value: bloom.texture }, glowing: { value: 0 }, sorrow: { value: 0 }, contrast: { value: 0 }, grain: { value: 0 }, grainSize: { value: 1 }, frame: { value: 0 }, sharpness: { value: 0 }, exposure },
-    `uniform sampler2D picture, glow; uniform float exposure, sharpness, glowing, sorrow, contrast, grain, grainSize, frame;
+    { picture: { value: null }, glow: { value: bloom.texture }, glowing: { value: 0 }, sorrow: { value: 0 }, contrast: { value: 0 }, grain: { value: 0 }, grainSize: { value: 1 }, frame: { value: 0 }, sharpness: { value: 0 }, eye: eye.gain, used: { value: 0 }, shadows: { value: new THREE.Vector3(1, 1, 1) }, lights: { value: new THREE.Vector3(1, 1, 1) }, saturation: { value: 1 }, exposure },
+    `uniform sampler2D picture, glow, eye; uniform float used, saturation; uniform vec3 shadows, lights; uniform float exposure, sharpness, glowing, sorrow, contrast, grain, grainSize, frame;
     float speck(vec2 at) {
       vec3 p = fract(vec3(at.xyx + frame * 17.13) * vec3(0.1031, 0.1030, 0.0973));
       p += dot(p, p.yzx + 33.33);
@@ -103,8 +108,12 @@ export function createPicture(renderer) {
     void main() {
       vec3 light = sharpness > 0.0 ? sharpened() : textureLod(picture, vUv, 0.0).rgb;
       if (glowing > 0.0) light += textureLod(glow, vUv, 0.0).rgb * glowing;
+      light *= mix(1.0, texelFetch(eye, ivec2(0), 0).r, used);
       gl_FragColor = vec4(light, 1.0);
       #include <tonemapping_fragment>
+      // The colours of the region, one for the dark parts and one for the bright ones.
+      float level = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      gl_FragColor.rgb = max(mix(vec3(level), gl_FragColor.rgb, saturation), 0.0) * mix(shadows, lights, smoothstep(0.05, 0.6, sqrt(level)));
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722))), sorrow);
       #include <colorspace_fragment>
       vec3 shown = gl_FragColor.rgb;
@@ -132,7 +141,7 @@ export function createPicture(renderer) {
   let time = 0;
   renderer.info.autoReset = false; // One frame is several drawings.
 
-  function develop(source, width, sorrow, dt, target = null) {
+  function develop(source, width, sorrow, dt, look, target = null) {
     const { bloom: tuning, sorrow: mood, sharpness } = data.effects;
     const { uniforms } = film;
     exposure.value = renderer.toneMappingExposure;
@@ -140,6 +149,9 @@ export function createPicture(renderer) {
     if (glowing) bloom.draw(source);
     time = (time + dt) % 1000;
     uniforms.picture.value = source.texture;
+    uniforms.used.value = look ? 1 : 0;
+    if (look) eye.draw(source, exposure.value, dt);
+    setLook(look);
     uniforms.sharpness.value = source.width < width ? sharpness : 0;
     uniforms.glowing.value = glowing ? tuning.strength : 0;
     const share = clamp((sorrow - mood.startsAt) / (mood.fullAt - mood.startsAt), 0, 1);
@@ -150,6 +162,13 @@ export function createPicture(renderer) {
     uniforms.grainSize.value = Math.max(1, (mood.grainSize * width) / 1920);
     uniforms.frame.value = Math.floor(time * mood.framesPerSecond) % 97;
     film.draw(target);
+  }
+
+  function setLook({ shadows, lights, saturation } = PLAIN) {
+    const { uniforms } = film;
+    uniforms.shadows.value.fromArray(shadows);
+    uniforms.lights.value.fromArray(lights);
+    uniforms.saturation.value = saturation;
   }
 
   return {
@@ -213,7 +232,9 @@ export function createPicture(renderer) {
         inside(backdrop);
         source = world;
       }
-      develop(source, across, sorrow, dt);
+      if (before.distanceTo(camera.position) > CUT) eye.restart();
+      before.copy(camera.position);
+      develop(source, across, sorrow, dt, scenery?.look);
     },
     // A small picture in the lower left corner of the canvas, without effects.
     snapshot(scene, camera, width, height) {
@@ -224,6 +245,8 @@ export function createPicture(renderer) {
       renderer.getSize(size);
       renderer.setRenderTarget(null);
       renderer.setViewport(0, 0, width / ratio, height / ratio);
+      setLook();
+      film.uniforms.used.value = 0;
       film.uniforms.glowing.value = film.uniforms.sorrow.value = film.uniforms.contrast.value = film.uniforms.sharpness.value = film.uniforms.grain.value = 0;
       film.uniforms.picture.value = small.texture;
       film.draw(null);

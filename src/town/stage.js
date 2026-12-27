@@ -5,17 +5,23 @@ import { data } from '../data/index.js';
 import { findCrossings, findStops } from './crossings.js';
 import { createBeacons } from './beacons.js';
 import { createChimneys } from './chimneys.js';
+import { AROUND_LAYER } from '../game/layers.js';
 import { createEventStage } from './event-stage.js';
 import { glowMaterial, instances } from './glow.js';
 import { createKit, signalUniforms } from './kit.js';
-import { createLightMap, lightUniforms } from './light-map.js';
+import { drawLampShadows } from './lamp-shadows.js';
+import { BRIGHTEST, createLightMap, falloffCode, lightUniforms } from './light-map.js';
 import { createTownMaterials } from './materials.js';
 import { cutIntoPieces } from './pieces.js';
+import { createRegions, mainRegion } from './regions.js';
 import { createRoadMarks } from './road-marks.js';
 import { createSea } from './sea.js';
 import { LAMPS, lampsOn, planStops, stopOf } from './signals.js';
+import { signLights } from './sign-lights.js';
+import { drawSoftLight } from './soft-light.js';
 import { createSurfaces } from './surfaces.js';
 
+const POSTS = ['lamp', 'smallLamp', 'floodlight']; // They would stand in their own light.
 const SIGNALS = ['trafficLight', 'trafficMast'];
 
 // Every traffic light belongs to the stop line beside it.
@@ -52,7 +58,7 @@ function createSignals(kit, town, map) {
   };
 }
 
-export function createTownStage(town, { kinds = {}, events: models } = {}, asphalt) {
+export function createTownStage(town, { kinds = {}, events: models } = {}, asphalt, renderer) {
   const { map } = data;
   const group = new THREE.Group();
   const materials = createTownMaterials(asphalt.uniforms.wet, map);
@@ -80,22 +86,51 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
 
   // The lights stand where the lamps, shops and signs were placed.
   const lights = [];
-  for (const [kind, light] of Object.entries(map.lights)) {
+  const regionsAt = createRegions(town.roads);
+  const lampOf = (x, z) => data.regions.looks[mainRegion(regionsAt(x, z, 0))].lamp;
+  // Street lamps have no colour of their own but the one of their region.
+  const shine = (kind, light) => {
     for (const { matrix } of kit.places(kind)) {
       const at = new THREE.Vector3(...light.at).applyMatrix4(matrix);
-      lights.push({ ...light, x: at.x, y: at.y, z: at.z });
+      lights.push({ color: light.color ?? lampOf(at.x, at.z), ...light, x: at.x, y: at.y, z: at.z });
     }
-  }
-  createLightMap(town, lights);
-  lightUniforms.lampStrength.value = map.lamps.strength;
+  };
+  for (const [kind, light] of Object.entries(map.lights)) shine(kind, light);
+  // Models with colours of their own, such as the cars on show, have no signs.
+  for (const [kind, { parts, colors }] of Object.entries(kinds)) if (!colors) for (const light of signLights(parts, map)) shine(kind, light);
+  const eye = new THREE.Camera(); // The shaders know where everything is, but not on which layer.
+  eye.layers.enable(AROUND_LAYER);
+  createLightMap(town, lights, map.lamps, (area, sources) =>
+    drawLampShadows(
+      renderer,
+      { area, cell: map.lamps.shadowCell, lampSize: map.lamps.size, terrain: town.terrain, lights: sources, falloff: falloffCode },
+      (materialFor) => kit.drawAll(renderer, eye, POSTS, materialFor),
+      ({ shadows, ...heights }) =>
+        drawSoftLight(renderer, {
+          ...heights,
+          area,
+          spread: map.lamps.thrownFar,
+          brightest: BRIGHTEST,
+          uniforms: { townLight: lightUniforms.townLight, shadows: { value: shadows }, shade: { value: map.lamps.shade } },
+          lampLight: `uniform sampler2D townLight, shadows; uniform float shade;
+            vec3 lightAt(vec2 at) {
+              vec2 spot = (at - area.xy) / area.zw;
+              vec3 root = texture2D(townLight, spot).rgb;
+              return root * root * ${BRIGHTEST.toFixed(1)} * mix(1.0, texture2D(shadows, spot).r, shade);
+            }`,
+        }),
+    ),
+  );
 
   const glow = glowMaterial();
   const { lamp } = data.roadside;
-  glow.uniforms.color.value.set(lamp.color);
+  glow.uniforms.color.value.set('#ffffff');
   glow.uniforms.size.value = lamp.glowSize;
   glow.uniforms.strength.value = lamp.glow;
   const shining = lights.filter((light) => light.halo);
   const glows = instances(new THREE.PlaneGeometry(1, 1), glow, shining);
+  const own = new THREE.Color();
+  shining.forEach(({ color }, i) => glows.setColorAt(i, own.set(color)));
   glows.renderOrder = 2;
   glows.frustumCulled = false;
   group.add(glows);
@@ -108,6 +143,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
     signals,
     group,
     below,
+    regionsAt,
     events,
     within: (metres, error, draw) => kit.within(metres, error, () => events.within(metres, error, draw)),
     // A story scene shows its own model of a place, and no events.
@@ -115,14 +151,15 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       kit.hide(name);
       events.group.visible = !name;
     },
-    // Position of the lamp light that shines on the car.
-    lampNear(target, car) {
+    // Position and colour of the lamp light that shines on the car.
+    lampNear(target, shade, car) {
       let nearest = Infinity;
-      for (const { x, y, z, radius } of shining) {
+      for (const { x, y, z, radius, color } of shining) {
         const distance = Math.hypot(x - car.x, z - car.z) / radius;
         if (distance < nearest) {
           nearest = distance;
           target.set(x, y, z);
+          shade.set(color);
         }
       }
       return Math.max(0, 1 - nearest * nearest);

@@ -368,7 +368,7 @@ export function createKit(kinds, map, material, terrain) {
       const seed = chance(place.x, place.z);
       return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: (geometry.boundingSphere.radius + geometry.boundingSphere.center.length()) * matrix.getMaxScaleOnAxis() };
     });
-    return { name, mesh, around, inView, levels, useLevel, spots, view, kindOf };
+    return { name, isHouse: isHouse(box), mesh, around, inView, levels, useLevel, spots, view, kindOf };
   });
 
   let from;
@@ -402,6 +402,22 @@ export function createKit(kinds, map, material, terrain) {
         mesh.count = counts[i];
         useLevel(0);
       });
+    },
+    // Draws the whole town, except some kinds, with the material that `materialFor` gives for
+    // a house or another thing.
+    drawAll(renderer, camera, without, materialFor) {
+      seen.visible = false;
+      for (const { name, isHouse, mesh, around, spots } of drawn) {
+        around.show(spots);
+        mesh.visible = !without.includes(name);
+        mesh.material = materialFor(isHouse);
+      }
+      const { parent } = group;
+      renderer.render(new THREE.Scene().add(group), camera);
+      parent?.add(group);
+      for (const { mesh } of drawn) mesh.material = material;
+      seen.visible = true;
+      from = undefined; // Look again for what is near.
     },
     places: (name) => drawn.find((kind) => kind.name === name)?.spots ?? [],
     // Changes which lamps of a traffic light are on.

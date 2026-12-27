@@ -32,6 +32,13 @@
     "blur": 3,
     "ripples": 0.02
   },
+  "damp": {
+    "amount": 0.4,
+    "roughness": 0.5,
+    "stretch": 3,
+    "reflection": 0.95,
+    "reflectionScale": 0.5
+  },
   "spray": {
     "color": "#c3cedf",
     "opacity": 0.2,

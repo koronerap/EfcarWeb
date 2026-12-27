@@ -4,7 +4,7 @@ import { addRim } from '../picture/rim.js';
 import { causticUniforms, caustics } from './caustics.js';
 import { facadeBend, facadeCode, facadePaint, facadeUniforms, facadeVertex } from './facades.js';
 import { signalUniforms } from './kit.js';
-import { SHORE_RANGE, lightUniforms, readLight } from './light-map.js';
+import { SHORE_RANGE, lightUniforms, readLamps, readLight, readSoft } from './light-map.js';
 
 export const hash = `
 float hash(vec2 cell) {
@@ -51,15 +51,24 @@ function lit(material, wetness, { key, vertex = '', assign = '', declare = '', p
         ${assign}`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nvarying float vAbove; // Metres above the ground.\nuniform float wet;\n${readLight}\n${noise}\n${declare}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vTown;\nvarying float vAbove; // Metres above the ground.\nuniform float wet;\n${readLight}\n${readLamps}\n${readSoft}\n${noise}\n${declare}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 spot = townSpot(vTown.xz);\n${paint}\ndiffuseColor.rgb *= 1.0 - wet * 0.3;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${bend}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - wet * 0.45;\n${rough}`)
       .replace(
+        '#include <aomap_fragment>',
+        `#include <aomap_fragment>
+        vec3 facing = inverseTransformDirection(normal, viewMatrix);
+        vec4 soft = softAt(vTown.xz, facing);
+        float skyShare = skyOpen(soft, vAbove);
+        reflectedLight.indirectDiffuse *= skyShare;
+        reflectedLight.indirectSpecular *= skyShare;`,
+      )
+      .replace(
         '#include <opaque_fragment>',
-        `vec3 facing = inverseTransformDirection(normal, viewMatrix);
-        // Lamps hang about seven metres high and shine down.
-        outgoingLight += diffuseColor.rgb * lampsAt(spot) * (0.6 + 0.4 * facing.y) * smoothstep(9.0, 2.5, vAbove);
+        `        // What is in the shadow counts a little before the face, where its light comes from.
+        outgoingLight += diffuseColor.rgb * lampsAt(spot) * lampsOpen(vTown.xz + facing.xz * 1.2) * lampsFacing(vTown.xz, vAbove, facing);
+        outgoingLight += diffuseColor.rgb * lightThrown(soft, vAbove, facing);
         ${glow}
         #include <opaque_fragment>`,
       );

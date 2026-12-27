@@ -2,7 +2,7 @@
 // surface so nothing overlaps the ground. The open lot and the town share it. In the
 // town the painted lines are a second surface.
 import * as THREE from 'three';
-import { lightUniforms, readLight } from '../town/light-map.js';
+import { CLOSEST, falloffCode, lightUniforms, readLamps, readLight, readSoft, readTable } from '../town/light-map.js';
 import { SQUARE, roadMarks } from '../town/road-marks.js';
 
 const DETAIL_TILES = 8; // Asphalt texture repeats per ground tile.
@@ -29,14 +29,23 @@ function asphaltTexture() {
 const declarations = `
 #ifdef TOWN
 ${readLight}
+${readLamps}
+${readSoft}
+${readTable}
+${falloffCode}
+uniform float lampShine, lampRoughness;
 #else
 varying vec2 vGround;
 #endif
 varying vec3 vWorld;
 uniform vec3 paintColor;
 uniform float paintWear, tileSize;
+// How damp the road is without any rain. Only the rain makes puddles.
+uniform float damp, dampRoughness, dampStretch, dampReflection;
+uniform float beamGrain;
 uniform float wet, rain, time, darkening, wetRoughness, puddles, puddleSize, reflectionStrength, reflectionBlur, ripples;
 uniform sampler2D reflectionMap;
+uniform float reflectionCoarser;
 uniform mat4 reflectionMatrix;
 
 float stripe(float distanceToLine, float halfWidth) {
@@ -184,12 +193,40 @@ float iron = 0.0;
 float hollow = smoothNoise(vWorld.xz / puddleSize) * 0.7 + smoothNoise(vWorld.xz / puddleSize * 3.1 + 17.0) * 0.3;
 float waterline = 1.0 - puddles * wet;
 float puddle = smoothstep(waterline, waterline + 0.12, hollow) * step(0.001, wet);
-diffuseColor.rgb *= 1.0 - darkening * max(wet * 0.8, puddle);`;
+float moist = max(wet, damp);
+diffuseColor.rgb *= 1.0 - darkening * max(moist * 0.8, puddle);`;
+
+// Light that comes in low, as from the headlights, still catches the grains that stand up.
+const BY_SPOTS = /(NUM_SPOT_LIGHTS; i \+\+[\s\S]*?RE_Direct\([^;]*;)/;
+const lights = THREE.ShaderChunk.lights_fragment_begin.replace(BY_SPOTS, `$1
+    reflectedLight.directDiffuse += directLight.color * beamGrain * (1.0 - 0.7 * wet) * pow(1.0 - saturate(dot(geometryNormal, directLight.direction)), 4.0) * BRDF_Lambert(material.diffuseColor);`);
+
+const ambient = `#include <aomap_fragment>
+#ifdef TOWN
+float skyShare = skyOpen(softAt(vWorld.xz, vec3(0.0)), 0.0);
+reflectedLight.indirectDiffuse *= skyShare;
+reflectedLight.indirectSpecular *= skyShare;
+#endif`;
 
 const reflections = `#ifdef TOWN
-outgoingLight += diffuseColor.rgb * lampsAt(townSpot(vWorld.xz));
+{
+  float open = lampsOpen(vWorld.xz);
+  outgoingLight += diffuseColor.rgb * lampsAt(townSpot(vWorld.xz)) * open;
+  outgoingLight += diffuseColor.rgb * lightThrown(softAt(vWorld.xz, vec3(0.0)), 0.0, vec3(0.0, 1.0, 0.0));
+  // The lamps nearby glitter on the grains. What is wet mirrors them anyway.
+  PhysicalMaterial polished = material;
+  polished.roughness = lampRoughness;
+  float glitter = lampShine * open * (1.0 - 0.7 * wet) * (0.4 + 1.2 * texture2D(map, vMapUv).g) * lampStrength;
+  for (int i = 0; i < ${CLOSEST}; i++) {
+    vec4 place, light;
+    if (!lampAt(vWorld.xz, i, place, light)) break;
+    vec3 toLamp = normalize((viewMatrix * vec4(place.xyz - vWorld, 0.0)).xyz);
+    float arrives = lampFalloff(length(place.xz - vWorld.xz), place.w, light.w);
+    outgoingLight += light.rgb * arrives * glitter * PI * BRDF_GGX(toLamp, normalize(vViewPosition), normal, polished);
+  }
+}
 #endif
-if (wet > 0.0) {
+if (moist > 0.0) {
   vec3 toCamera = cameraPosition - vWorld;
   float away = length(toCamera);
   float grazing = pow(1.0 - clamp(dot(toCamera, inverseTransformDirection(normal, viewMatrix)) / away, 0.0, 1.0), 2.0);
@@ -200,8 +237,9 @@ if (wet > 0.0) {
   vec2 rings = (ripple(vWorld.xz * 1.7, 0.0) + ripple(vWorld.xz * 2.3 + 5.0, 9.0)) * ripples * rain * smoothstep(22.0, 4.0, away);
   at += (grain + rings) * near;
   // Rough wet asphalt stretches reflections toward the viewer.
-  float smear = mix(0.02, 0.003, puddle) * reflectionBlur * 0.5;
-  float level = reflectionBlur * mix(1.0, 0.15, puddle);
+  float rough = mix(dampStretch, 1.0, smoothstep(damp, 1.0, wet));
+  float smear = mix(0.02 * rough, 0.003, puddle) * reflectionBlur * 0.5;
+  float level = max(reflectionBlur * mix(1.0, 0.15, puddle) - reflectionCoarser, 0.0);
   vec3 mirrored = vec3(0.0);
   float total = 0.0;
   float jitter = hash(gl_FragCoord.xy) - 0.5; // Breaks up steps between the samples.
@@ -210,7 +248,7 @@ if (wet > 0.0) {
     mirrored += textureLod(reflectionMap, clamp(at + vec2(0.0, (float(i) + jitter) * smear), 0.001, 0.999), level).rgb * weight;
     total += weight;
   }
-  float shine = reflectionStrength * mix(wet * 0.7, 1.0, puddle) * (0.1 + 0.9 * grazing);
+  float shine = reflectionStrength * mix(max(wet * 0.7, damp * dampReflection), 1.0, puddle) * (0.1 + 0.9 * grazing);
   outgoingLight = mix(outgoingLight, mirrored / total, clamp(shine, 0.0, 0.95) * step(0.0, projected.w));
 }
 #include <opaque_fragment>`;
@@ -228,6 +266,11 @@ export function createAsphalt(anisotropy, reflection) {
     time: value(0),
     darkening: value(0),
     wetRoughness: value(0),
+    damp: value(0),
+    dampRoughness: value(1),
+    dampStretch: value(1),
+    dampReflection: value(0),
+    beamGrain: value(0),
     puddles: value(0),
     puddleSize: value(1),
     reflectionStrength: value(0),
@@ -235,10 +278,13 @@ export function createAsphalt(anisotropy, reflection) {
     ripples: value(0),
     reflectionMap: value(reflection.texture),
     reflectionMatrix: value(reflection.matrix),
+    reflectionCoarser: reflection.coarser,
     cracks: value(0),
     patchTone: value(1),
     coverRadius: value(0.36),
     coverColor: value(new THREE.Color()),
+    lampShine: value(0),
+    lampRoughness: value(1),
     ...roadMarks,
   };
 
@@ -258,7 +304,9 @@ export function createAsphalt(anisotropy, reflection) {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${declarations}`)
         .replace('#include <map_fragment>', surface)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.5, iron), wetRoughness, max(wet * 0.7, puddle));')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, 0.5, iron), dampRoughness, damp);\nroughnessFactor = mix(roughnessFactor, wetRoughness, max(wet * 0.7, puddle));')
+        .replace('#include <lights_fragment_begin>', lights)
+        .replace('#include <aomap_fragment>', ambient)
         .replace('#include <opaque_fragment>', reflections);
     };
     return material;
@@ -283,10 +331,17 @@ export function createAsphalt(anisotropy, reflection) {
       uniforms.tileSize.value = ground.tileSize;
     },
     applySurfaces({ asphalt }) {
-      for (const name of ['cracks', 'patchTone', 'coverRadius']) uniforms[name].value = asphalt[name];
+      for (const name of ['cracks', 'patchTone', 'coverRadius', 'lampShine', 'lampRoughness']) uniforms[name].value = asphalt[name];
       uniforms.coverColor.value.set(asphalt.coverColor);
     },
-    applyAtmosphere({ wet }) {
+    applyCar({ headlight }) {
+      uniforms.beamGrain.value = headlight.onRoad;
+    },
+    applyAtmosphere({ wet, damp }) {
+      uniforms.damp.value = damp.amount;
+      uniforms.dampRoughness.value = damp.roughness;
+      uniforms.dampStretch.value = damp.stretch;
+      uniforms.dampReflection.value = damp.reflection;
       uniforms.darkening.value = wet.darkening;
       uniforms.wetRoughness.value = wet.roughness;
       uniforms.puddles.value = wet.puddles;

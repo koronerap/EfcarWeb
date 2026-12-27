@@ -77,7 +77,8 @@
     "spread": 24,
     "softness": 1,
     "dip": 0.09,
-    "outward": 0.08
+    "outward": 0.08,
+    "onRoad": 2.4
   },
   "taillight": {
     "idle": 1.2,

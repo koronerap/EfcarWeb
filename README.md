@@ -49,6 +49,14 @@ Players who choose no quality get an automatic one. `src/game/auto-quality.js` m
 
 Materials work with light, not with screen colours. Sky and fog are the exception: their data has the colour seen on the screen, and `src/picture/tone.js` finds the light for it.
 
+The street lamps and shop lights of `lights` in `src/data/map.json` are worked out once, while the town is built. `src/town/light-map.js` keeps how much light falls on every spot and where it comes from, and `src/town/lamp-shadows.js` lets houses and trees stand in its way. `lamps` sets their `strength`, how dark the shadows are (`shade`) and how much light the faces turned away still get (`bounce`). `lampShine` and `lampRoughness` in `src/data/surfaces.json` are for the glitter on the asphalt.
+
+Every region has a light of its own in `src/data/regions.json`, the Regions tab: sky and haze, the colour of its street lamps, a tint for the dark and one for the bright parts of the picture, and how colourful it is. Around a border they mix within `blend` metres. `eye` in `src/data/effects.json` lets the picture get used to the dark and to bright places, never by more than `least` and `most`.
+
+Signs and awnings throw their own colour on the pavement. `signs` in `map.json` lists the colours that count as signs and how strongly each shines, and the place comes from the model (`src/town/sign-lights.js`). `thrown` in `lamps` is the light that comes back from lit ground, up to about `thrownFar` metres away, and `skyShade` how much darker it gets between houses that hide the sky (`src/town/soft-light.js`).
+
+The road is a little damp all night: `damp` in `src/data/atmosphere.json` says how much, how far it draws the reflections out (`stretch`) and how strong they are. Puddles only come with the rain. `onRoad` of `headlight` in `src/data/car.json` is how clearly the headlights show on the asphalt.
+
 ## Characters
 
 Open http://localhost:5173/characters.html while running `npm start` to try the story characters, alone or in the hospital. Colours, expressions and poses are on the Characters tab of the F2 panel.

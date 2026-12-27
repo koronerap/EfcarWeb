@@ -957,6 +957,16 @@ async function start() {
       scheduleRebuild();
     });
   }
+  // The light of the lamps is worked out with the town, everything else of a region at once.
+  const lampColors = () => Object.values(data.regions.looks).map(({ lamp }) => lamp).join();
+  let lamps = lampColors();
+  onDataChange('regions', () => {
+    if (lamps === lampColors()) return;
+    lamps = lampColors();
+    townChanged = true;
+    town = findWay = undefined;
+    scheduleRebuild();
+  });
   for (const file of ['events', 'shops', 'missions']) onDataChange(file, () => level === TOWN && showStarts());
 
   function resize() {

@@ -1,0 +1,46 @@
+{
+  "blend": 70,
+  "seconds": 1.2,
+  "looks": {
+    "coast": {
+      "zenith": "#0a1626",
+      "horizon": "#41566f",
+      "lamp": "#ffc27a",
+      "shadows": "#7f93a3",
+      "lights": "#a39d90",
+      "saturation": 1.06
+    },
+    "centre": {
+      "zenith": "#0f1228",
+      "horizon": "#50497a",
+      "lamp": "#ffe2bd",
+      "shadows": "#8a8aa8",
+      "lights": "#9b9ba0",
+      "saturation": 1.08
+    },
+    "oldTown": {
+      "zenith": "#141322",
+      "horizon": "#5e4a55",
+      "lamp": "#ffb264",
+      "shadows": "#988c90",
+      "lights": "#a89c88",
+      "saturation": 1.05
+    },
+    "industry": {
+      "zenith": "#0e1719",
+      "horizon": "#4d5347",
+      "lamp": "#f2d27a",
+      "shadows": "#87958c",
+      "lights": "#a29e88",
+      "saturation": 0.86
+    },
+    "hill": {
+      "zenith": "#070d20",
+      "horizon": "#2f3d66",
+      "lamp": "#ffb968",
+      "shadows": "#7f8cab",
+      "lights": "#989ba6",
+      "saturation": 0.95
+    }
+  }
+}

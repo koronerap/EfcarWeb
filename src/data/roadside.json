@@ -1,6 +1,5 @@
 {
   "lamp": {
-    "color": "#ffc27a",
     "carLight": 60,
     "glowSize": 3.4,
     "glow": 0.75

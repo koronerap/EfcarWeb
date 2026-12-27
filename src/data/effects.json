@@ -24,6 +24,14 @@
     "range": 60
   },
   "sharpness": 0.9,
+  "eye": {
+    "usual": 0.1,
+    "strength": 0.35,
+    "least": 0.85,
+    "most": 1.2,
+    "darkSeconds": 2.5,
+    "lightSeconds": 0.8
+  },
   "beads": {
     "size": 0.022,
     "large": 0.05,

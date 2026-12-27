@@ -29,3 +29,9 @@ export function lightFor(shown, exposure) {
   });
   return times(fromInto, film).map((value) => Math.max(0, (value * BRIGHTER) / exposure));
 }
+
+// A linear colour as a tint that changes the colours of the picture, but not how bright it is.
+export function tintOf([r, g, b]) {
+  const level = r * 0.2126 + g * 0.7152 + b * 0.0722;
+  return [r, g, b].map((value) => value / level);
+}

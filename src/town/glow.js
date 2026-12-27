@@ -22,21 +22,26 @@ export function glowMaterial() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    vertexShader: `uniform float size; uniform float fogDensity; varying vec2 vCorner; varying float vFade;
+    vertexShader: `uniform float size; uniform float fogDensity; varying vec2 vCorner; varying float vFade; varying vec3 vOwn;
       void main() {
         vec4 center = viewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         // Light carries further through fog than surfaces do, and its halo grows.
         float haze = fogDensity * 0.4 * center.z;
         vFade = exp(-haze * haze);
         vCorner = position.xy * 2.0;
+        #ifdef USE_INSTANCING_COLOR
+        vOwn = instanceColor;
+        #else
+        vOwn = vec3(1.0);
+        #endif
         center.xy += position.xy * size * (1.0 + fogDensity * 25.0);
         gl_Position = projectionMatrix * center;
       }`,
-    fragmentShader: `uniform vec3 color; uniform float strength; varying vec2 vCorner; varying float vFade;
+    fragmentShader: `uniform vec3 color; uniform float strength; varying vec2 vCorner; varying float vFade; varying vec3 vOwn;
       void main() {
         float radius = length(vCorner);
         float light = pow(max(0.0, 1.0 - radius), 3.5) + 1.5 * smoothstep(0.16, 0.05, radius);
-        gl_FragColor = vec4(color * light * strength * vFade, 1.0);
+        gl_FragColor = vec4(color * vOwn * light * strength * vFade, 1.0);
         #include <colorspace_fragment>
       }`,
   });
