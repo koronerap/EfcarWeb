@@ -1,5 +1,6 @@
 // What the driver's right hand does: it holds the wheel, moves the gear lever
-// at every shift and pulls the handbrake. The handbrake matters more.
+// at every shift and pulls the handbrake. The handbrake matters more, and the hand stays
+// on it for as long as the car slides.
 import { clamp, ease } from '../game/math.js';
 
 export function createRightHand() {
@@ -7,6 +8,7 @@ export function createRightHand() {
   let shift = 0; // 1 up, -1 down, for a shift that is still to be made.
   let thrown = 0; // How far the lever is on its way there and back, from 0 to 1.
   let holdLeft = 0;
+  let sliding = false;
   return {
     tool: 'wheel', // Or 'lever' or 'handbrake'.
     arrived: 1, // 0 on leaving the last place, 1 with the hand on the tool.
@@ -19,9 +21,11 @@ export function createRightHand() {
       }
       ({ gear } = car);
       holdLeft = handbrake ? brake.holdSeconds : Math.max(0, holdLeft - dt);
-      if (holdLeft > 0) shift = 0; // Too late for the lever.
+      sliding = car.looseness > (sliding ? brake.stayUntil : brake.stayFrom);
+      const staying = holdLeft > 0 || sliding;
+      if (staying) shift = 0; // Too late for the lever.
 
-      const wanted = holdLeft > 0 ? 'handbrake' : shift ? 'lever' : 'wheel';
+      const wanted = staying ? 'handbrake' : shift ? 'lever' : 'wheel';
       if (wanted !== this.tool) {
         this.tool = wanted;
         this.arrived = 0;

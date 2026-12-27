@@ -155,6 +155,17 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     const along = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0).multiplyScalar(side).applyQuaternion(rest);
     return { kind: 'pipe', at, along, radius, bend: reach, wrist };
   }
+  // The left hand alone also pushes the rim with its palm, or waits just off it.
+  function onWheelAlone({ way, up }) {
+    const grip = onWheel(1, up);
+    if (way === 'grip') return grip;
+    const { tilt, upright, hover } = data.cockpit.wheel.palm;
+    const { rest, radius } = cockpit.wheel;
+    const { at } = grip;
+    const along = new THREE.Vector3(0, 0, -1).applyQuaternion(rest);
+    if (way === 'free') return { ...grip, at: at.addScaledVector(along, hover), open: true };
+    return { kind: 'palm', at, along, radius, wrist: tilt, up: new THREE.Vector3(0, 1, 0).applyQuaternion(rest), upright };
+  }
   function onStick({ grip }, wrist) {
     grip.updateWorldMatrix(true, false);
     const at = grip.getWorldPosition(new THREE.Vector3());
@@ -168,12 +179,19 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     else object.quaternion.copy(turned.setFromAxisAngle(RIGHTWARD, -metres / length)).multiply(rest);
   }
 
+  function useSticks(car, input, dt) {
+    const { cockpit: tuning } = data;
+    rightHand.update(car, input.handbrake, tuning, dt);
+    model.steering.rightBusy = rightHand.tool !== 'wheel' || rightHand.arrived < 1;
+    if (!cockpit) return;
+    moveStick(cockpit.lever, tuning.lever.travel * rightHand.lever);
+    moveStick(cockpit.handbrake, tuning.handbrake.travel * rightHand.pull);
+  }
+
   function moveHands(car, input, dt) {
     const { cockpit: tuning } = data;
     const { efe, left, right, elbows } = driver;
-    rightHand.update(car, input.handbrake, tuning, dt);
-    moveStick(cockpit.lever, tuning.lever.travel * rightHand.lever);
-    moveStick(cockpit.handbrake, tuning.handbrake.travel * rightHand.pull);
+    useSticks(car, input, dt);
     if (rightHand.tool !== tool) {
       tool = rightHand.tool;
       right.leave();
@@ -181,7 +199,6 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     // Lower arms follow the hands, and the hands turn with the lower arms.
     const { steering } = model;
     const { hands } = steering;
-    steering.rightBusy = tool !== 'wheel' || rightHand.arrived < 1;
     for (const [side, hand] of [['left', left], ['right', right]]) {
       if (moves[side] !== hands[side].moves && !(side === 'right' && steering.rightBusy)) hand.leave();
       moves[side] = hands[side].moves;
@@ -191,7 +208,7 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     const rightArrived = steering.rightBusy ? rightHand.arrived : hands.right.arrived;
     const settling = driver.seated ? 1 : 12;
     for (let i = 0; i < settling; i++) {
-      left.hold(onWheel(1, hands.left.up), efe.elbow('left', elbows.left), hands.left.arrived, clear);
+      left.hold(onWheelAlone(hands.left), efe.elbow('left', elbows.left), hands.left.arrived, clear);
       right.hold(tool === 'wheel' ? onWheel(-1, hands.right.up) : onStick(cockpit[tool], tuning[tool].wrist), efe.elbow('right', elbows.right), rightArrived, steering.rightBusy ? undefined : clear);
       efe.reach('left', left.wrist);
       efe.reach('right', right.wrist);
@@ -263,11 +280,16 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
       turnWheel();
       return true;
     },
-    // Where a driver `eyeHeight` tall sits, and the two places on the wheel he holds.
+    // For those who look in from outside. Returns what the right hand does.
+    useSticks(car, input, dt) {
+      useSticks(car, input, dt);
+      return rightHand;
+    },
+    // Where a driver `eyeHeight` tall sits, the two places on the wheel he holds and the sticks.
     seat(eyeHeight) {
-      const { driver: seat } = data.cockpit;
+      const { driver: seat, ...tools } = data.cockpit;
       const [x, y, z] = data.interiors[cockpit.name].eyes;
-      return { at: [x, y - eyeHeight + seat.up, z + seat.forward], left: heldAt('left', 1), right: heldAt('right', -1) };
+      return { at: [x, y - eyeHeight + seat.up, z + seat.forward], left: heldAt('left', 1), right: heldAt('right', -1), lever: onStick(cockpit.lever, tools.lever.wrist).at, handbrake: onStick(cockpit.handbrake, tools.handbrake.wrist).at };
     },
     // False until the cockpit of this vehicle is there. It comes by itself after the first `load`.
     get ready() {

@@ -38,8 +38,10 @@ function createHand(rig, side, grips) {
 
   // `hold` says what is held: `at` its middle, `along` the way the thumb points,
   // or for a knob `along` the way out of it. The hand turns around it until it
-  // goes on in the direction of the lower arm, which comes from `elbow`.
-  function aim({ kind, at, along, radius, bend, wrist }, elbow) {
+  // goes on in the direction of the lower arm, which comes from `elbow`. A flat palm
+  // presses against `along`, with fingers that point `upright` more than the arm does.
+  // With `open` it is ready to take hold, but does not.
+  function aim({ kind, at, along, radius, bend, wrist, up, upright, open }, elbow) {
     const grip = (known[`${kind} ${radius} ${bend}`] ??= grips[kind](radius, bend));
     axis.copy(along).normalize();
     fingersTo.subVectors(at, elbow);
@@ -49,6 +51,13 @@ function createHand(rig, side, grips) {
       // Over the top of the knob and a little down on the far side.
       x.crossVectors(palmTo, fingersTo);
       turned.setFromAxisAngle(x, radians(wrist));
+      palmTo.applyQuaternion(turned);
+      fingersTo.applyQuaternion(turned);
+    } else if (kind === 'palm') {
+      fingersTo.addScaledVector(up, upright).normalize();
+      palmTo.copy(axis).negate();
+      // The heel of the hand presses hardest.
+      turned.setFromAxisAngle(x.crossVectors(fingersTo, axis).normalize(), radians(wrist));
       palmTo.applyQuaternion(turned);
       fingersTo.applyQuaternion(turned);
     } else {
@@ -61,7 +70,7 @@ function createHand(rig, side, grips) {
     goal.position.copy(at).addScaledVector(palmTo, grip.middle.x).addScaledVector(fingersTo, grip.middle.y);
     axis.set(0, 0, 1).applyQuaternion(goal.quaternion);
     goal.position.addScaledVector(axis, -grip.middle.z);
-    goal.fingers = grip.fingers;
+    goal.fingers = open ? grips.open : grip.fingers;
   }
 
   return {

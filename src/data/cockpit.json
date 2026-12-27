@@ -12,7 +12,20 @@
     "again": 0.6,
     "moveSeconds": 0.16,
     "restWithin": 12,
-    "clear": 0.05
+    "clear": 0.05,
+    "alone": {
+      "up": 70,
+      "down": 65,
+      "throwAbove": 430,
+      "letGoAfter": 130,
+      "catchBelow": 230,
+      "settleBelow": 45
+    },
+    "palm": {
+      "tilt": 8,
+      "upright": 0.6,
+      "hover": 0.035
+    }
   },
   "tools": {
     "moveSeconds": 0.13,
@@ -30,6 +43,8 @@
   "handbrake": {
     "travel": 0.055,
     "holdSeconds": 0.35,
+    "stayFrom": 0.5,
+    "stayUntil": 0.15,
     "pullRate": 22,
     "wrist": {
       "knob": 20,

@@ -33,7 +33,7 @@ The default keys are in `src/data/controls.json`. What a player changes in the s
 
 `src/data/particles.json`, the Particles tab, holds what flies around the car: `sparks`, `chips` and `dust` when it meets a wall, the breath of the `exhaust` and the `backfire` between two gears. Tyre smoke is `smoke` in `src/data/world.json`, and `skid` there says when the wheels spin or lock.
 
-The steering wheel is `steeringWheel` in `src/data/car.json`: how far it turns to each side, how fast, and how little of that is used on a fast road. `wheel` in `src/data/cockpit.json` says how far the hands follow it before they take the rim again. Neither changes how the car drives.
+The steering wheel is `steeringWheel` in `src/data/car.json`: how far it turns to each side, how fast, and how little of that is used on a fast road. `wheel` in `src/data/cockpit.json` says how far the hands follow it before they take the rim again. While the car slides the right hand stays on the handbrake, and `wheel.alone` says when the left one pushes the rim with its open palm, throws the wheel and catches it. Neither changes how the car drives.
 
 `src/data/surfaces.json` holds what the roads, walls and windows show up close: cracks, mended spots and covers in the asphalt, bricks, falling plaster and the marks of rain, and the rooms behind the windows. All of it is drawn by the materials in `src/game/ground.js` and `src/town/facades.js` without a single triangle, and fades out beyond `range` metres.
 

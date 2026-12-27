@@ -7,6 +7,8 @@ import { clamp } from '../game/math.js';
 export const FINGERS = ['index', 'middle', 'ring', 'little'];
 const TURN = Math.PI * 2;
 const MOST = 1.95; // Radians a joint can bend.
+const FLAT = 0.06; // How far straight fingers bend back.
+const PRESSED = 0.75; // Where on the way to its seat for a grip the palm presses.
 const AXIS = new THREE.Vector3(0, 0, 1);
 
 // The way from a joint past a circle it has to touch, the shorter way round or
@@ -94,8 +96,16 @@ export function createGrips(rig, bones) {
   }
 
   const open = pose(Object.fromEntries(Object.entries(digits).map(([name, { ways }]) => [name, ways.map(() => new THREE.Quaternion())])));
+  // Straight fingers, a little apart.
+  const flat = pose(Object.fromEntries(Object.entries(digits).map(([name, { ways }]) => {
+    if (name === 'thumb') return [name, ways.map(() => new THREE.Quaternion())];
+    const straight = new THREE.Vector3(FLAT, -1, ways[0].z).normalize();
+    return [name, ways.map((way) => new THREE.Quaternion().setFromUnitVectors(way, straight))];
+  })));
   return {
     open, // As the hand rests.
+    // Pressed on a pipe that runs under the palm, with nothing around it.
+    palm: (radius) => ({ middle: new THREE.Vector3(-palm - radius, seat * PRESSED, 0), fingers: flat }),
     // Around a pipe across the palm. A steering wheel bends away from the palm.
     // `middle` is where the pipe goes through the hand.
     pipe(radius, bend = Infinity) {
