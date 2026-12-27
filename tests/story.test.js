@@ -21,9 +21,12 @@ test('the office has the parts that move', () => {
 test('every shot refers to things that exist', () => {
   for (const [name, { shots }] of Object.entries(story.scenes)) {
     let location;
+    let props = {};
     for (const [shotName, shot] of Object.entries(shots)) {
       const where = `${name}.${shotName}`;
       location = shot.location ?? location;
+      props = shot.props ?? props; // Stay where they are until a shot moves them.
+      for (const [prop, place] of Object.entries(props)) assert.ok(!story.points[location]?.[place] || story.held.props[prop]?.lies, `${where} does not know how ${prop} lies`);
       // `ear`, `mouth` and the handles are parts of a character and of the stretcher.
       const places = { ...characters.cast, ...story.points[location], ...story.held.props, flowers: 1, phone: 1, page: 1, camera: 1, handleLeft: 1, handleRight: 1 };
       for (const light of [shot.light, story.scenes[name].light, location].filter(Boolean)) assert.ok(story.light[light], `${where} light ${light}`);
