@@ -6,7 +6,7 @@ import { findCrossings, placesOn } from './crossings.js';
 import { fill } from './fill.js';
 import { smoothLine } from './roads.js';
 
-const PAVEMENT_Y = 0.12;
+const PAVEMENT_Y = 0.12; // The kerb is level with it. Everything on the pavement was placed at this height.
 const LAND_Y = 0.1;
 const PAINT_Y = 0.004;
 const RAIL_STEP = 0.5;
@@ -68,8 +68,8 @@ function drape({ positions, index }, { x0, z0, cell, height, normal }) {
 }
 
 // Lifts what already has corners close together, such as the kerb.
-function lift({ positions, index }, { height }) {
-  return { positions: positions.map((value, i) => (i % 3 === 1 ? value + height(positions[i - 1], positions[i + 1]) : value)), index };
+function lift({ positions, index, along }, { height }) {
+  return { along, positions: positions.map((value, i) => (i % 3 === 1 ? value + height(positions[i - 1], positions[i + 1]) : value)), index };
 }
 
 function geometry(pieces, colors) {
@@ -86,6 +86,7 @@ function geometry(pieces, colors) {
   result.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   if (colors) result.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   result.setIndex(index);
+  if (pieces[0].along) result.setAttribute('along', new THREE.Float32BufferAttribute(pieces.flatMap(({ along }) => along), 1));
   if (pieces[0].wild) result.setAttribute('wild', new THREE.Float32BufferAttribute(pieces.flatMap(({ wild }) => wild), 1));
   if (normals.length) result.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   else result.computeVertexNormals();
@@ -101,22 +102,31 @@ function normals(loop) {
   });
 }
 
-function sweep(loop, profileAt, closed = true) {
+// Draws a profile along a line. A measured one ends with a second row of corners at its start,
+// so that the metres do not jump back to 0 within a piece.
+function sweep(line, profileAt, closed = true, isMeasured = false) {
+  const loop = isMeasured ? [...line, line[0]] : line;
   const positions = [];
   const index = [];
-  const away = normals(loop);
+  const along = []; // Metres from the start of the line.
+  let metres = 0;
+  const away = isMeasured ? [...normals(line), normals(line)[0]] : normals(loop);
   const across = profileAt(loop[0]).length;
   loop.forEach((at, i) => {
-    for (const [out, y] of profileAt(at)) positions.push(at[0] + away[i][0] * out, y, at[1] + away[i][1] * out);
+    if (i) metres += Math.hypot(at[0] - loop[i - 1][0], at[1] - loop[i - 1][1]);
+    for (const [out, y] of profileAt(at)) {
+      positions.push(at[0] + away[i][0] * out, y, at[1] + away[i][1] * out);
+      along.push(metres);
+    }
   });
-  for (let i = 0; i < loop.length - (closed ? 0 : 1); i++) {
+  for (let i = 0; i < loop.length - (closed && !isMeasured ? 0 : 1); i++) {
     const next = (i + 1) % loop.length;
     for (let p = 0; p < across - 1; p++) {
       const [a, b, c, d] = [i * across + p, i * across + p + 1, next * across + p, next * across + p + 1];
       index.push(a, c, b, c, d, b);
     }
   }
-  return { positions, index };
+  return { positions, index, along };
 }
 
 function stripe(from, to, width) {
@@ -195,22 +205,16 @@ function rails(town, { railway, shape, barrier, ground }) {
 export function createSurfaces(town, map) {
   const { terrain } = town;
   const { barrier, beach, ground } = map;
-  const openings = map.openings.map((text) => text.split(' ').map(Number));
   const reversed = (loops) => loops.map((loop) => loop.toReversed());
 
   const kerb = town.edge.map((loop) =>
-    sweep(loop, ([x, z]) => {
-      // Low enough to step over in front of the places people walk to.
-      const open = Math.max(0, ...openings.map(([ox, oz, radius]) => clamp((radius - Math.hypot(x - ox, z - oz)) / 1.5, 0, 1)));
-      const top = barrier.height + (barrier.kerb + 0.03 - barrier.height) * open;
-      return [[0, -0.05], [0, top - 0.05], [0.05, top], [barrier.width - 0.05, top], [barrier.width, top - 0.05], [barrier.width, 0]];
-    }),
+    sweep(loop, () => [[0, -0.05], [0, PAVEMENT_Y - 0.03], [0.03, PAVEMENT_Y], [barrier.width, PAVEMENT_Y], [barrier.width, 0]], true, true),
   );
 
-  // The pavement starts underneath the kerb and ends where the land begins.
+  // The pavement starts at the back of the kerb and ends where the land begins.
   const away = town.edge.map((loop) => {
     const out = normals(loop);
-    return loop.map(([x, z], i) => [x + (out[i][0] * barrier.width) / 2, z + (out[i][1] * barrier.width) / 2]);
+    return loop.map(([x, z], i) => [x + out[i][0] * barrier.width, z + out[i][1] * barrier.width]);
   });
   const shore = town.shore;
   const [left, right, top] = [shore[0][0] - FAR, shore.at(-1)[0] + FAR, Math.max(...town.pavement.flat().map(([, z]) => z)) + FAR];

@@ -1,5 +1,5 @@
 // From the scene to the screen. The scene is drawn with its true brightness, then come
-// ambient occlusion, mist, speed blur, the cockpit, the glow of bright things and at
+// ambient occlusion, mist, the focus of the lens, motion blur, the cockpit, the glow of bright things and at
 // last the film: the ACES curve, black and white with the sorrow of a drift, and grain.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
@@ -7,7 +7,9 @@ import { clamp } from '../game/math.js';
 import { settings } from '../settings.js';
 import { createBloom } from './bloom.js';
 import { createEye } from './eye.js';
+import { createFocus } from './focus.js';
 import { createMist } from './mist.js';
+import { createMotion } from './motion.js';
 import { createOcclusion } from './occlusion.js';
 import { createPass, depthTools, setLens } from './pass.js';
 import './soft-shadow.js';
@@ -21,6 +23,7 @@ export function createPicture(renderer) {
   const world = new THREE.WebGLRenderTarget(1, 1, { ...open, samples: SAMPLES, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
   const mixed = new THREE.WebGLRenderTarget(1, 1, { ...open, depthBuffer: false });
   const blurred = new THREE.WebGLRenderTarget(1, 1, { ...open, depthBuffer: false });
+  const focused = new THREE.WebGLRenderTarget(1, 1, { ...open, depthBuffer: false });
   const small = new THREE.WebGLRenderTarget(1, 1, { ...open, samples: SAMPLES });
   const size = new THREE.Vector2();
   const exposure = { value: 1 };
@@ -29,6 +32,8 @@ export function createPicture(renderer) {
   const mist = createMist(renderer, shared);
   const bloom = createBloom(renderer, exposure);
   const eye = createEye(renderer);
+  const focus = createFocus(renderer, shared);
+  const motion = createMotion(renderer, shared);
   const before = new THREE.Vector3(Infinity, 0, 0);
 
   // Lays the half-size pictures over the scene without crossing its edges.
@@ -58,22 +63,6 @@ export function createPicture(renderer) {
       color *= mix(1.0, open / total, shade * seen * (1.0 - glow));
       both /= total;
       gl_FragColor = vec4(misty > 0.0 ? color * both.a + both.rgb : color, 1.0);
-    }`,
-  );
-
-  // Streaks the edges outward at high speed.
-  const streak = createPass(
-    renderer,
-    { picture: { value: null }, amount: { value: 0 }, center: { value: new THREE.Vector2() }, clearRadius: { value: 0 }, aspect: { value: 1 } },
-    `uniform sampler2D picture; uniform float amount, clearRadius, aspect; uniform vec2 center;
-    void main() {
-      vec2 outward = vUv - center;
-      float away = length(outward * vec2(aspect, 1.0));
-      float reach = amount * smoothstep(clearRadius, clearRadius + 0.55, away);
-      float jitter = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-      vec3 sum = vec3(0.0);
-      for (int i = 0; i < 12; i++) sum += min(textureLod(picture, vUv - outward * reach * (float(i) + jitter) / 12.0, 0.0).rgb, 16.0);
-      gl_FragColor = vec4(sum / 12.0, 1.0);
     }`,
   );
 
@@ -180,9 +169,10 @@ export function createPicture(renderer) {
       return ready;
     },
     // `scenery` is what the mist needs, and without it there is none. `blur` streaks the
-    // edges: { amount, center, clearRadius }. `inside` draws the cockpit over the road.
+    // edges: { amount, center, clearRadius }, and `mover` is the car that stays sharp while the
+    // street runs past. `focusOn` tells what the lens looks at: { metres, lens, more }. `inside` draws the cockpit over the road.
     // `sorrow` from 0 to 1 takes the colours away.
-    draw(scene, camera, { scenery, blur, inside, sorrow = 0, dt = 0 } = {}) {
+    draw(scene, camera, { scenery, blur, mover, focusOn, inside, sorrow = 0, dt = 0 } = {}) {
       renderer.info.reset();
       renderer.getDrawingBufferSize(size);
       const { x: across, y: down } = size;
@@ -191,11 +181,18 @@ export function createPicture(renderer) {
       renderer.setRenderTarget(world);
       renderer.render(scene, camera);
 
+      if (before.distanceTo(camera.position) > CUT) {
+        eye.restart();
+        motion.cut();
+      }
+      before.copy(camera.position);
+      setLens(shared.lens.value, camera);
+      motion.look(camera, mover, dt);
+
       let source = world;
       const [shaded, misty] = [occlusion.on, mist.on && Boolean(scenery)];
       if (shaded || misty) {
         const half = [Math.ceil(width / 2), Math.ceil(height / 2)];
-        setLens(shared.lens.value, camera);
         exposure.value = renderer.toneMappingExposure;
         if (shaded) occlusion.draw(...half);
         if (misty) mist.draw(...half, camera, scenery, dt);
@@ -208,15 +205,14 @@ export function createPicture(renderer) {
         combine.draw(mixed);
         source = mixed;
       }
-      if (blur?.amount > 0.002) {
-        const { uniforms } = streak;
-        uniforms.picture.value = source.texture;
-        uniforms.amount.value = blur.amount;
-        uniforms.center.value.copy(blur.center);
-        uniforms.clearRadius.value = blur.clearRadius;
-        uniforms.aspect.value = width / height;
+      if (focusOn) {
+        focused.setSize(width, height);
+        focus.draw(source, focused, focusOn);
+        source = focused;
+      }
+      if (mover || blur?.amount > 0.002) {
         blurred.setSize(width, height);
-        streak.draw(blurred);
+        motion.draw(source, blurred, blur ?? {});
         source = blurred;
       }
       if (inside) {
@@ -232,8 +228,6 @@ export function createPicture(renderer) {
         inside(backdrop);
         source = world;
       }
-      if (before.distanceTo(camera.position) > CUT) eye.restart();
-      before.copy(camera.position);
       develop(source, across, sorrow, dt, scenery?.look);
     },
     // A small picture in the lower left corner of the canvas, without effects.

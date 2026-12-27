@@ -17,6 +17,26 @@
     "softness": 2.5,
     "bias": 0.03
   },
+  "coat": {
+    "mirror": 0.1,
+    "edge": 0.7,
+    "roughness": 0.02,
+    "bright": {
+      "from": 0.6,
+      "strength": 2
+    },
+    "lamp": {
+      "strength": 30,
+      "size": 0.8,
+      "glow": 3,
+      "glowSize": 3,
+      "reach": 60
+    },
+    "sign": {
+      "strength": 0.3,
+      "size": 1.6
+    }
+  },
   "surroundings": {
     "size": 256,
     "strength": 1,
@@ -24,6 +44,28 @@
     "range": 60
   },
   "sharpness": 0.9,
+  "motion": {
+    "shutterSeconds": 0.011,
+    "most": 0.035
+  },
+  "focus": {
+    "drift": 1,
+    "drive": {
+      "from": [30, 1],
+      "to": [170, 1],
+      "blur": 0.003
+    },
+    "show": {
+      "from": [5, 1.3],
+      "to": [35, 5],
+      "blur": 0.007
+    },
+    "story": {
+      "from": [1.5, 1.5],
+      "to": [10, 7],
+      "blur": 0.011
+    }
+  },
   "eye": {
     "usual": 0.1,
     "strength": 0.35,
@@ -42,7 +84,7 @@
   },
   "rim": {
     "color": "#9fb8ee",
-    "car": 0.8,
+    "car": 0.55,
     "people": 0.6,
     "town": 0.15,
     "power": 3.2

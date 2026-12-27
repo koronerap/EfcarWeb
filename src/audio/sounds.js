@@ -210,6 +210,8 @@ export async function createSoundEngine(context, output) {
       burst({ type: 'lowpass', from: 260, to: 90, seconds: 0.09, volume: volume * 1.4 });
     },
     beep: (volume) => bells([1480], 0, volume),
+    // Other cars that hit each other. Here the strength is the speed.
+    crash,
     // The cars behind: each has two notes of its own and less patience than the last.
     horn: (volume) => {
       for (const [start, seconds, low, share] of HORNS) {

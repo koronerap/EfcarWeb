@@ -1,6 +1,6 @@
 {
   "pieceSize": 200,
-  "simple": { "pixels": 0.8, "errors": [0.04, 0.12] },
+  "simple": { "pixels": 0.8, "errors": [0.04, 0.12], "leaves": [0.45, 0.12] },
   "regions": { "coast": "-88 80", "centre": "90 352", "oldTown": "-440 582", "industry": "334 446", "hill": "-36 760" },
   "roads": {
     "ring": {
@@ -81,13 +81,12 @@
   "beach": { "from": -430, "to": -215, "blend": 24, "width": 20, "depth": 1.9 },
   "shape": { "cell": 1, "blend": 9, "step": 1.6, "pavement": 3.2 },
   "spawn": "-40 31 90",
-  "openings": ["0 4 9", "-60 241 7", "50 62 9", "310 72 9", "482 428 2.6"],
   "railway": {
     "gauge": 1.44, "head": 0.08, "groove": 0.045,
     "points": ["257.5 224", "267.2 256", "264.6 284", "272 301", "292 304.5", "330 305.5", "372 311", "398 316", "412 331", "412 362", "407 390", "414 409", "434 420", "458 426", "482 428", "524 428"]
   },
   "bays": ["-16 5.4 0 4", "13 5.4 0 3", "-78 239.6 180 3", "-46 239.6 180 2", "36.5 60.6 180 2", "61 60.6 180 2"],
-  "barrier": { "height": 0.42, "width": 0.3, "kerb": 0.12 },
+  "barrier": { "width": 0.3 },
   "sea": { "color": "#1c3f5c", "height": -1.25, "wave": 0.16, "length": 9, "seconds": 5 },
   "promenade": 8,
   "view": 0.012,
@@ -98,7 +97,7 @@
     "strength": 2,
     "radius": 9,
     "highest": 7,
-    "parts": { "neonA": 0.8, "neonB": 0.8, "boardA": 0.3, "boardB": 0.25, "boardC": 0.6, "clinic": 0.8, "awningA": 0.6, "awningC": 0.7, "awningD": 0.6 }
+    "parts": { "neonA": 0.8, "neonB": 0.8, "neonC": 0.8, "neonD": 0.8, "boardA": 0.3, "boardB": 0.25, "boardC": 0.6, "clinic": 0.8, "awningA": 0.6, "awningC": 0.7, "awningD": 0.6 }
   },
   "landmarks": {
     "cafe": { "model": "cafe", "at": "0 0.12 0 0", "without": ["harbour"] },
@@ -122,6 +121,7 @@
     "market": { "at": [0, 2.5, 6], "radius": 9, "color": "#ffe0a8", "strength": 0.7 },
     "kiosk": { "at": [0, 2.5, 1.8], "radius": 7, "color": "#ffd9a0", "strength": 0.8 },
     "clockTower": { "at": [0, 3, 0], "radius": 9, "color": "#ffd9a0", "strength": 0.6 },
+    "lampString": { "at": [0, -1, 0], "radius": 12, "color": "#ffcf8f", "strength": 0.16 },
     "busStop": { "at": [0, 2.4, 0.5], "radius": 5, "color": "#eaf2ff", "strength": 0.7 },
     "billboard": { "at": [0, 3, 1.5], "radius": 6, "color": "#ffd0a0", "strength": 0.5 },
     "depotA": { "at": [0, 4, 6.5], "radius": 8, "color": "#ffd9a0", "strength": 0.6 },
@@ -190,7 +190,10 @@
     "metal": "#3c434c", "dark": "#1b1e25", "white": "#e9e6df", "yellow": "#d9a632", "red": "#b8322b",
     "window": "#ffcf87", "shopWindow": "#ffe0a8", "glassBlue": "#6f8fa0", "glassDark": "#1a2636", "solar": "#565f6a",
     "bulb": "#ffd9a0", "lampGlass": "#ffd9a0", "panel": "#f2f7ff", "clock": "#fff0cc", "signalRed": "#ff4a38", "lightStop": "#ff4030", "lightReady": "#ffb02e", "lightGo": "#3fe08a",
-    "clinic": "#2c5f9e", "neonA": "#ff8a3c", "neonB": "#5cc8ff", "boardA": "#f08a5a", "boardB": "#ffd98a", "boardC": "#3d6f96",
+    "clinic": "#2c5f9e", "neonA": "#ff8a3c", "neonB": "#5cc8ff",
+    "neonC": "#ff4f8b",
+    "neonD": "#63f2a6",
+    "poster": "#ffffff", "boardA": "#f08a5a", "boardB": "#ffd98a", "boardC": "#3d6f96",
     "showFloor": "#c9ccd0", "showWall": "#dfe3e8",
     "awningA": "#c9493f", "awningB": "#efe6d6", "awningC": "#2f6f8c", "awningD": "#5c8a4c",
     "clothA": "#c94f43", "clothB": "#e0b35c", "clothC": "#3f7ea0",
@@ -199,7 +202,7 @@
     "rockA": "#6a6d73", "cliff": "#8f6f55", "rockB": "#54585f", "rope": "#c2a878", "net": "#3f7f7a",
     "boatA": "#c4483c", "boatB": "#2f6c9c", "boatC": "#3f8a72"
   },
-  "glow": { "bulb": 4, "clinic": 0.7, "lampGlass": 5, "window": 0.9, "shopWindow": 0.8, "panel": 2, "clock": 1.6, "signalRed": 3.5, "lightStop": 3.5, "lightReady": 3, "lightGo": 2.6, "neonA": 2.6, "neonB": 2.6, "boardA": 0.55, "boardB": 0.7, "boardC": 0.55, "showFloor": 0.35, "showWall": 0.4 },
+  "glow": { "bulb": 4, "clinic": 0.7, "lampGlass": 5, "window": 0.9, "shopWindow": 0.8, "panel": 2, "clock": 1.6, "signalRed": 3.5, "lightStop": 3.5, "lightReady": 3, "lightGo": 2.6, "neonA": 2.6, "neonB": 2.6, "neonC": 2.8, "neonD": 2.4, "boardA": 0.55, "boardB": 0.7, "boardC": 0.55, "showFloor": 0.35, "showWall": 0.4 },
   "tinted": ["plaster"],
   "windows": ["window", "shopWindow"],
   "litWindows": 0.38,

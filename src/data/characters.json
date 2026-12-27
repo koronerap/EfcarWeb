@@ -631,6 +631,44 @@
       "leftGrip": 85,
       "rightGrip": 85
     },
+    "sitOutside": {
+      "spine": [
+        -9,
+        0,
+        0
+      ],
+      "head": [
+        6,
+        0,
+        0
+      ],
+      "leftArm": [
+        24,
+        7,
+        0
+      ],
+      "leftElbow": 46,
+      "rightArm": [
+        24,
+        7,
+        0
+      ],
+      "rightElbow": 46,
+      "leftLeg": [
+        78,
+        5,
+        5
+      ],
+      "leftKnee": 78,
+      "rightLeg": [
+        78,
+        5,
+        5
+      ],
+      "rightKnee": 78,
+      "leftGrip": 26,
+      "rightGrip": 26
+    },
     "sitSlump": {
       "spine": [
         4,

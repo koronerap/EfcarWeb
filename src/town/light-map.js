@@ -59,6 +59,15 @@ float lampsFacing(vec2 at, float above, vec3 facing) {
   return mix(direct, 0.8, lampBounce) * smoothstep(1.9, 0.7, above / high);
 }`;
 
+// How much of the lamp a shiny face shows to somebody who looks along `mirrored`.
+export const readMirrored = `
+float lampsMirrored(vec2 at, float above, vec3 mirrored, float sharp) {
+  vec4 lamp = texture2D(lampPlaces, (at - townArea.xy) / townArea.zw);
+  vec2 aside = (lamp.xy * 2.0 - 1.0) * ${FARTHEST.toFixed(1)};
+  vec3 toLamp = normalize(vec3(aside.x, max(lamp.z * ${HIGHEST.toFixed(1)}, 1.0) - above, aside.y));
+  return pow(max(dot(mirrored, toLamp), 0.0), sharp);
+}`;
+
 // The light that comes from all sides. `facing` is where the face looks, `above` its height.
 export const readSoft = `
 uniform sampler2D softLight;

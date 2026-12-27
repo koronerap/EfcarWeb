@@ -65,6 +65,29 @@ export const addBeads = (material) => extend(material, 'beads', (shader) => {
     );
 });
 
+// The lens of a lamp has ribs, which are brighter where they face the eye. `ribs` is how
+// many there are in a metre and `depth` how much darker it is between them.
+const lens = { lensRibs: { value: 1 }, lensDepth: { value: 0 } };
+export function setLens({ ribs, depth }) {
+  lens.lensRibs.value = ribs;
+  lens.lensDepth.value = depth;
+}
+export const addLens = (material) => extend(material, 'lens', (shader) => {
+  Object.assign(shader.uniforms, lens);
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLens;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLens = position;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLens; uniform float lensRibs, lensDepth;').replace(
+    '#include <emissivemap_fragment>',
+    `#include <emissivemap_fragment>
+    {
+      float at = vLens.x * lensRibs;
+      float seen = 1.0 - smoothstep(0.25, 0.6, fwidth(at));
+      float rib = mix(0.5, pow(abs(sin(at * 3.14159)), 0.7), seen);
+      float facing = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+      totalEmissiveRadiance *= mix(1.0, rib * (0.4 + 0.6 * facing), lensDepth);
+    }`,
+  );
+});
+
 // What the glass mirrors stays as bright as before, however clear the glass is.
 export const addClearGlass = (material) => extend(material, 'clear', (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(

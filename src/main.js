@@ -65,7 +65,7 @@ import { createSearchStage } from './story/search-stage.js';
 import { createSaves, nextChapter } from './story/saves.js';
 import { chainPay, closeRoads, createRoute, eventPay, goalsReached, measures, nearestSpot } from './town/events.js';
 import { createGuide } from './town/guide.js';
-import { loadKit } from './town/kit.js';
+import { loadKit, loadLife } from './town/kit.js';
 import { createTown, keepInTown } from './town/roads.js';
 
 const MAX_FRAME = 0.1;
@@ -993,9 +993,10 @@ async function start() {
     let touching;
     if (level === TOWN) {
       const { wall } = data.driving;
+      const hit = world.meetTraffic(car, vehicle.body);
       const { impact, gap, contact } = keepInTown(car, before, event?.town ?? track, wall, vehicle.body, event ? wall.straightenInEvents : wall.straightenInTown);
-      car.impact = impact;
-      touching = contact;
+      car.impact = Math.max(impact, hit.impact);
+      touching = hit.impact > impact ? hit.contact : contact;
       const route = routeNow();
       place = { ...(route && locate(route, car.x, car.z, place)), gap };
     }
@@ -1003,13 +1004,24 @@ async function start() {
     if (loosePart.update(car, dt)) sounds.cue('doors', 0.5);
     if (roofLoad.update(car, run.left, inward(), onRoad, dt)) sounds.cue('doors');
     tyres.update(car, input, weather.wet, dt);
-    crashes.update(car, touching, weather.wet, dt);
+    const hits = world.trafficHits();
+    for (const { x, z, speed } of hits) {
+      const near = 1 - Math.hypot(x - car.x, z - car.z) / data.traffic.crash.metres;
+      if (near > 0) sounds.cue('crash', speed * near);
+    }
+    crashes.update(car, touching, hits, weather.wet, dt);
     model.update(car, input, dt);
     exhaust.update(car, dt);
     if (model.backfired) sounds.cue('backfire');
   }
 
+  function driveTraffic(dt) {
+    world.driveTraffic({ ...vehicle.body, x: car.x, z: car.z, heading: car.heading }, dt);
+    for (const { x, z } of world.honking()) sounds.cue('horn', clamp(1 - Math.hypot(x - car.x, z - car.z) / data.traffic.horn.metres, 0, 1));
+  }
+
   function drive(input, dt, pace) {
+    driveTraffic(dt);
     moveCar(input, dt);
     if (!run.finished) {
       const { lastChain } = run;
@@ -1097,6 +1109,8 @@ async function start() {
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),
       blur: { ...speedBlur.update(car, camera, chase.focus, 0), amount: 1 },
+      mover: model.root,
+      focusOn: focusAt(camera, chase.focus, 'drive'),
       inside: withCockpit
         ? (road) => {
             cabin.update(car, idleInput, weather, 0);
@@ -1108,6 +1122,9 @@ async function start() {
     hidden.forEach((object) => (object.visible = false));
     culled.forEach((object) => (object.frustumCulled = true));
   }
+
+  // The picture is focused on a place of the world. `lens` is one of those in effects.json.
+  const focusAt = (camera, place, lens, more = 1) => (settings.graphics.speedBlur ? { metres: camera.position.distanceTo(place), lens, more } : undefined);
 
   function warmUp() {
     chase.update(car, 0);
@@ -1145,6 +1162,7 @@ async function start() {
     if (!cutscene.playing) return;
     const { camera, car, input } = cutscene;
     const listening = !document.hidden;
+    world.setTraffic(false);
     model.update(car, input, dt);
     passenger.leave();
     driver.update(car, input, cutscene.driverSeen, dt);
@@ -1159,11 +1177,12 @@ async function start() {
     model.wet(weather, dt);
     drawAround(camera, weather, car);
     // No mist in rooms.
-    picture.draw(world.scene, camera, { scenery: cutscene.rainGap ? undefined : world.scenery(weather, getTown().terrain), dt });
+    picture.draw(world.scene, camera, { scenery: cutscene.rainGap ? undefined : world.scenery(weather, getTown().terrain), focusOn: focusAt(camera, cutscene.focus, 'story'), dt });
   }
 
   let held = false; // A shot frozen from the browser console.
   let fixedView; // A view held from there.
+  const carSpot = new THREE.Vector3();
   const followDrift = createDriftFollower();
   let sorrow = settings.sorrow ? 1 : 0; // The share of it that is felt. It fades when it is switched.
   const padSteps = createPadSteps();
@@ -1180,6 +1199,8 @@ async function start() {
       warmUp();
       await chooseQuality();
       ready = true;
+      townKit.life = await loadLife();
+      await world.addLife(townKit.life, () => picture.compile(world.scene, chase.camera));
     })
     .catch(giveUp);
   const tuner = createTuner(() => data.autoQuality);
@@ -1236,6 +1257,7 @@ async function start() {
     // After the finish the car brakes to a stop by itself, but never into reverse.
     const parked = () => (finish.active ? finish.input(car, event.route, place, vehicle.driving) : car.speed > 0.5 ? parkedInput : idleInput);
     const input = (mode === 'drive' || mode === 'pause') && !mission?.countdown?.isOver ? driverInput : parked();
+    world.setTraffic(isDriving() && !event); // Drift events and story scenes have the road for themselves.
     if (driving && dt > 0) drive(input, dt, dt / realDt);
     if (mode === 'finish' && steps.accept) finish.skip();
     if (mode === 'finish' && finish.over) showResult();
@@ -1276,9 +1298,13 @@ async function start() {
     if (inside) cabin.update(car, mode === 'drive' ? driverInput : idleInput, weather, mode === 'pause' ? 0 : dt);
     if (isDriving()) searchStage.update(car, event ? [] : mission?.search ?? [], search?.talk, mode === 'pause' ? 0 : dt);
     if (isDriving()) passenger.update(car, { inside, shown: true }, mode === 'pause' ? 0 : dt);
+    const isBlurred = !calm && settings.graphics.speedBlur && isDriving();
+    const watched = finish.active ? finish.focus : carSpot.set(car.x, car.y + 0.7, car.z);
     picture.draw(world.scene, camera, {
       scenery: world.scenery(weather, track?.terrain),
-      blur: !calm && settings.graphics.speedBlur && isDriving() ? speedBlur.update(car, camera, (finish.active ? finish : chase).focus, dt) : undefined,
+      mover: isBlurred ? model.root : undefined,
+      focusOn: focusAt(camera, watched, isDriving() && !finish.active ? 'drive' : 'show', 1 + (isDriving() ? car.intensity * data.effects.focus.drift : 0)),
+      blur: isBlurred ? speedBlur.update(car, camera, (finish.active ? finish : chase).focus, dt) : undefined,
       inside: inside ? (road) => cabin.render(camera, road) : undefined,
       sorrow: isDriving() ? preview.mood ?? car.intensity * sorrow : 0,
       dt: realDt,
@@ -1299,6 +1325,7 @@ async function start() {
       lightning,
       renderer,
       scene: world.scene,
+      traffic: world.traffic,
       camera: chase.camera,
       settings,
       cutscene,

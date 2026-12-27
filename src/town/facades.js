@@ -81,7 +81,9 @@ vec3 wallAt(vec3 color, float kind, float seed, vec2 at, float blur, out float h
     // Dust of the old plaster makes the bricks pale.
     result = mix(result, mix(brickColor, color, 0.45) * tone, bare);
     result *= 1.0 - 0.35 * bare * smoothstep(0.05, 0.0, gone);
-    height = mix(1.6, body, bare);
+    // The trowel left the plaster a little uneven.
+    float rough = smoothNoise(at * 5.0 + shift) * 0.7 + smoothNoise(at * 17.0) * 0.3 * near;
+    height = mix(1.6 + rough * 0.9 * near, body, bare);
   }
   // Rain runs down in streaks, and splashes dirt onto the foot of the wall.
   float streak = smoothNoise(vec2(at.x * 1.9 + shift, at.y * 0.13)) * 0.6 + smoothNoise(vec2(at.x * 8.0, at.y * 0.4 + shift)) * 0.4;
@@ -186,13 +188,13 @@ export const facadePaint = `
           }
         }`;
 
-// Lets the light fall into the joints.
-export const facadeBend = `
+// Lets the light fall into the joints. Uses `bump` and the distance `seen`.
+export const reliefBend = `
         {
           vec3 across = dFdx(-vViewPosition), down = dFdy(-vViewPosition);
           vec3 r1 = cross(down, normal), r2 = cross(normal, across);
           float turn = dot(across, r1);
-          vec2 slope = clamp(vec2(dFdx(bump), dFdy(bump)), -1.0, 1.0) * relief * smoothstep(18.0, 6.0, seen);
+          vec2 slope = clamp(vec2(dFdx(bump), dFdy(bump)), -1.0, 1.0) * relief * smoothstep(26.0, 8.0, seen);
           vec3 bent = abs(turn) * normal - sign(turn) * (slope.x * r1 + slope.y * r2);
           if (dot(slope, slope) > 0.0 && dot(bent, bent) > 0.0) normal = normalize(bent);
         }`;

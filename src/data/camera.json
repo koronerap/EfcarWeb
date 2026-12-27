@@ -60,6 +60,13 @@
   "sway": 0.55,
   "swayRate": 5,
   "roll": 3,
+  "drift": {
+    "closer": 0.16,
+    "lower": 0.3,
+    "roll": 1.5,
+    "fullAt": 28,
+    "rate": 3
+  },
   "speedFov": 18,
   "driftFov": 4,
   "nitroFov": 14,

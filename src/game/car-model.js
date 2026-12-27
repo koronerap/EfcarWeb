@@ -7,8 +7,9 @@ import { loadModel } from '../models.js';
 import { addRim } from '../picture/rim.js';
 import { createBodyMotion } from './body-motion.js';
 import { createCarLamps, findLamp } from './car-lamps.js';
+import { addCoat } from './car-coat.js';
 import { addPattern, addWeave } from './car-paint.js';
-import { addBeads, addClearGlass, wetCar } from './car-surface.js';
+import { addBeads, addClearGlass, addLens, setLens, wetCar } from './car-surface.js';
 import { driftAngle } from './driving.js';
 import { radians } from './math.js';
 import { stand } from './footing.js';
@@ -23,7 +24,8 @@ const WHEEL = { radius: 0.32, width: 0.22 }; // As modelled.
 const UNCUT = 1e4; // Metres below the road, where the cut takes nothing away.
 const NONE = 'none'; // Slots that may stay empty offer this as well.
 const OPTIONAL = ['spoiler', 'fenders', 'roof'];
-const MIRRORING = ['paint', 'glass', 'rim', 'carbon', 'metal', 'trim', 'pipe', 'plate'];
+const COATED = ['paint', 'glass', 'rim', 'carbon', 'taillight', 'trim'];
+const MIRRORING = ['paint', 'glass', 'rim', 'carbon', 'metal', 'trim', 'pipe', 'plate', 'taillight'];
 export const rearWheels = [{}, {}]; // Left and right, on the car.
 
 function createMaterials() {
@@ -33,7 +35,7 @@ function createMaterials() {
     paint: solid(),
     glass: solid(),
     rim: solid(),
-    trim: solid({ roughness: 0.75 }),
+    trim: solid(),
     carbon: solid(),
     tyre: solid({ roughness: 0.9 }),
     metal: solid({ roughness: 0.3, metalness: 0.8 }),
@@ -45,7 +47,7 @@ function createMaterials() {
     signal: solid({ roughness: 0.3 }),
     reflector: solid({ roughness: 0.3 }),
     headlight: solid({ emissiveIntensity: 4 }),
-    taillight: solid({ roughness: 0.3 }),
+    taillight: solid(),
     flame: glow({ opacity: 0.55 }),
     core: glow(),
   };
@@ -70,7 +72,9 @@ export async function createCarModel() {
   const setWeave = [materials, plain, inside].map((set) => addWeave(set.carbon));
   for (const material of Object.values(materials)) if (material.isMeshStandardMaterial) addRim(material, 'car');
   for (const name of MIRRORING) addSurroundings(materials[name]);
+  const setCoat = Object.fromEntries(COATED.map((name) => [name, addCoat(materials[name])]));
   for (const name of ['paint', 'glass', 'carbon']) addBeads(materials[name]);
+  addLens(materials.taillight);
   addClearGlass(materials.glass).transparent = true;
   const neon = createNeon();
 
@@ -183,9 +187,11 @@ export async function createCarModel() {
     const colors = { ...car.colors, flame: car.flame.color, ...design?.colors };
     paint(materials, colors, finish);
     paint(inside, colors, finish);
+    for (const [name, set] of Object.entries(setCoat)) set(finish[name].coat, finish[name].flakes);
     setPattern(data.garage.patterns[design?.pattern ?? car.pattern], colors.pattern, finish.paint.edge);
     for (const set of setWeave) set(car.weave);
     bodies[vehicle.name].setPlate(design?.plate ?? car.plate, colors.trim);
+    setLens(car.taillight.lens);
     neon.set(colors.neon, car.neon, halfWidth * 2, halfLength * 2);
     lamps.place(bodies[vehicle.name].lamps, car.headlight, colors.headlight);
     flameColor = colors.flame;

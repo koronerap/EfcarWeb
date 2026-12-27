@@ -211,7 +211,8 @@ export function createCrashEffects(scene, getPaint) {
     shapes: [sparks.mesh, chips.holder, dust.mesh],
     clear: () => all.forEach((effect) => effect.clear()),
     // `contact` is where the car touches a wall now, as keepInTown tells it.
-    update(car, contact, wet, dt) {
+    // `elsewhere` are the hits between other cars, as takeHits() of the traffic tells them.
+    update(car, contact, elsewhere, wet, dt) {
       if (contact && dt > 0) {
         const { hit, scrape, sparks: glowing, chips: broken, dust: cloud } = data.particles;
         const { nx, nz } = contact;
@@ -230,6 +231,11 @@ export function createCrashEffects(scene, getPaint) {
         const drifting = { x: along.x + nx * 2, y: 0, z: along.z + nz * 2 };
         for (let n = 0; n < force * cloud.perHit; n++) dust.emit(place(), drifting, force * dry);
         dust.stream(place, drifting, rubbing * dry, dt);
+      }
+      for (const { x, z, nx, nz, speed } of elsewhere) {
+        const { hit, sparks: glowing } = data.particles;
+        const place = () => ({ x, y: ground.height(x, z) + any(LOWEST, HIGHEST), z });
+        sparks.throw(forceOf(speed, hit) * glowing.perHit * (1 - wet * glowing.lessWhenWet), place, { nx, nz }, { x: 0, z: 0 });
       }
       sparks.update(dt);
       chips.update(dt);

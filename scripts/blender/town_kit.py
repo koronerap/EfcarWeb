@@ -6,9 +6,10 @@ faces ever share a plane."""
 import bpy
 import bmesh
 import numpy as np
-from shapes import ball, coords, fuse, lighten, remove, shade, smoothstep, to_blender
+from shapes import ball, coords, fuse, lighten, remove, shade, smoothstep, to_blender, to_game
 
 TAU = np.pi * 2
+CORE = 96  # Tells the game which part of a crown lies behind the leaves.
 
 
 class Model:
@@ -16,6 +17,7 @@ class Model:
 
     def __init__(self):
         self.points, self.faces, self.slots, self.soft, self.windows = [], [], [], [], []
+        self.normals = {}  # Of the corners of single leaves, which are open.
         self.count = 0
         self.window = 0
 
@@ -71,9 +73,9 @@ class Model:
         v = np.linspace(-np.pi / 2, np.pi / 2, rings + 1)
         self.round([[np.sin(t) * size[1], max(0.02, np.cos(t)) * size[0], max(0.02, np.cos(t)) * size[2]] for t in v], material, center, sides)
 
-    def item(self, item, material, soft=False):
+    def item(self, item, material, soft=False, window=0):
         """Takes over a mesh made with shapes.py."""
-        self.add(coords(item), [polygon.vertices[:] for polygon in item.data.polygons], material, soft)
+        self.add(coords(item), [polygon.vertices[:] for polygon in item.data.polygons], material, soft, window)
         remove(item)
 
     def model(self, other, at=(0, 0, 0), turn=0.0, scale=1.0):
@@ -82,6 +84,8 @@ class Model:
         offset = self.count
         self.points.append(np.stack([p[:, 0] * c + p[:, 2] * s, p[:, 1], -p[:, 0] * s + p[:, 2] * c], 1) + at)
         self.faces += [[i + offset for i in face] for face in other.faces]
+        for face, looks in other.normals.items():
+            self.normals[face + len(self.slots)] = np.stack([looks[:, 0] * c + looks[:, 2] * s, looks[:, 1], -looks[:, 0] * s + looks[:, 2] * c], 1)
         self.slots += other.slots
         self.soft += other.soft
         self.windows += [w + self.window if w else 0 for w in other.windows]
@@ -101,19 +105,68 @@ class Model:
         uv.data.foreach_set("uv", np.repeat(np.array([[w, 0.0] for w in self.windows]), [len(f) for f in self.faces], axis=0).ravel())
         build = bmesh.new()
         build.from_mesh(mesh)
-        bmesh.ops.recalc_face_normals(build, faces=build.faces)
+        build.faces.ensure_lookup_table()
+        bmesh.ops.recalc_face_normals(build, faces=[face for face in build.faces if face.index not in self.normals])
         for edge in build.edges:
             if len(edge.link_faces) == 2 and edge.calc_face_angle(0) > np.radians(42):
                 edge.smooth = False
         build.to_mesh(mesh)
         build.free()
+        if self.normals:
+            looks = np.empty(len(mesh.loops) * 3)
+            mesh.corner_normals.foreach_get("vector", looks)
+            looks = looks.reshape(-1, 3)
+            for face, own in self.normals.items():
+                start = mesh.polygons[face].loop_start
+                looks[start : start + len(own)] = to_blender(own)
+            mesh.normals_split_custom_set(looks.tolist())
         return mesh
 
 
-def leaves(model, blobs, material, triangles, voxel):
-    """Balls melted into one crown with flat faces, like the bushes of the cafe."""
-    parts = [ball(center, size, None, 10, 7) for center, size in blobs]
-    model.item(shade(lighten(fuse(parts, voxel, None, 1), triangles), 1), material)
+def leaves(model, blobs, material, triangles, voxel, count=0, size=0.3):
+    """Balls melted into one crown with flat faces, like the bushes of the cafe. With a
+    `count` the crown is soft and wears that many folded leaves, as long as `size`."""
+    parts = [ball(center, size_, None, 10, 7) for center, size_ in blobs]
+    core = shade(lighten(fuse(parts, voxel, None, 1), triangles), 180 if count else 1)
+    if not count:
+        return model.item(core, material)
+    core.data.calc_loop_triangles()
+    p = coords(core)
+    n = to_game(np.array([vertex.normal[:] for vertex in core.data.vertices]))
+    corners = np.array([triangle.vertices[:] for triangle in core.data.loop_triangles])
+    model.item(core, material, True, CORE)
+    a, b, c = (p[corners[:, k]] for k in range(3))
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    rng = np.random.default_rng(count)
+    # Spread evenly: every leaf takes the free spot that is farthest from the others.
+    picks = rng.choice(len(area), count * 6, p=area / area.sum())
+    share = rng.dirichlet([1, 1, 1], len(picks))
+    spots = np.einsum("nk,nkj->nj", share, p[corners[picks]])
+    looks = np.einsum("nk,nkj->nj", share, n[corners[picks]])
+    looks /= np.linalg.norm(looks, axis=1)[:, None]
+    chosen, away = [0], np.linalg.norm(spots - spots[0], axis=1)
+    while len(chosen) < count:
+        chosen.append(int(away.argmax()))
+        away = np.minimum(away, np.linalg.norm(spots - spots[chosen[-1]], axis=1))
+    for number, k in enumerate(rng.permutation(chosen)):
+        spot, up = spots[k], looks[k]
+        way = rng.normal(size=3) + [0, -0.7, 0]
+        way -= up * (way @ up)
+        way /= np.linalg.norm(way)
+        side = np.cross(way, up)
+        long = size * rng.uniform(0.75, 1.25)
+        wide = long * rng.uniform(0.26, 0.33)
+        lift = rng.uniform(0.12, 0.5)
+        middle = spot + up * (0.02 + long * lift * 0.45)
+        leaf = np.array([spot - way * long * 0.4 - up * 0.02, middle + side * wide + up * long * 0.08, spot + way * long * 0.6 + up * long * lift, middle - side * wide + up * long * 0.08])
+        for face in ((0, 1, 2), (0, 2, 3)):
+            flat = np.cross(leaf[face[1]] - leaf[face[0]], leaf[face[2]] - leaf[face[0]])
+            if flat @ up < 0:
+                face = face[::-1]
+                flat = -flat
+            own = up * 0.7 + flat / np.linalg.norm(flat) * 0.3
+            model.normals[len(model.slots)] = np.tile(own / np.linalg.norm(own), (3, 1))
+            model.add(leaf[list(face)], [(0, 1, 2)], material, True, number % (CORE - 1) + 1)
 
 
 # Buildings ------------------------------------------------------------------
@@ -659,7 +712,7 @@ def tree(seed, height=5.6, spread_=1.45):
     for k in range(9):
         a = k * 2.4
         blobs.append((np.array([np.cos(a) * spread_ * 0.5, height - spread_ * rng.uniform(0.65, 1.4), np.sin(a) * spread_ * 0.5]), spread_ * rng.uniform(0.38, 0.5)))
-    leaves(b, blobs, "leafA" if seed % 2 else "leafB", 420, 0.13)
+    leaves(b, blobs, "leafA" if seed % 2 else "leafB", 260, 0.13, int(300 * spread_), 0.2 + 0.075 * spread_)
     return b
 
 
@@ -675,7 +728,7 @@ def umbrella_pine(seed):
         blobs.append((end, np.array([1.15, 0.55, 1.15]) * rng.uniform(0.85, 1.15)))
         if k % 2 == 0:
             b.rod([[0.32, 5.6, 0], [0.3 + np.cos(a) * r * 0.55, 6.6, np.sin(a) * r * 0.55]], [0.1, 0.06], "trunk", 5)
-    leaves(b, blobs, "leafC", 560, 0.2)
+    leaves(b, blobs, "leafC", 420, 0.2, 620, 0.42)
     return b
 
 
@@ -683,12 +736,11 @@ def cypress():
     b = Model()
     b.rod([[0, -0.3, 0], [0, 0.9, 0]], [0.16, 0.13], "trunk", 6)
     rng = np.random.default_rng(2)
-    a = np.arange(9) / 9 * TAU
-    rows = []
-    for y, r in ((0.5, 0.25), (0.8, 0.62), (1.7, 0.86), (3.0, 0.82), (4.4, 0.66), (5.8, 0.42), (6.9, 0.18), (7.4, 0.03)):
-        q = r * (1 + rng.uniform(-0.09, 0.09, 9))
-        rows.append(np.stack([np.cos(a + y) * q, np.full(9, y), np.sin(a + y) * q], 1))
-    b.rows(rows, "leafC")
+    blobs = []
+    for y, r in ((1.05, 0.56), (1.8, 0.74), (2.7, 0.76), (3.6, 0.7), (4.5, 0.58), (5.4, 0.43), (6.2, 0.29), (6.9, 0.16)):
+        a = rng.uniform(0, TAU)
+        blobs.append((np.array([np.cos(a) * r * 0.12, y, np.sin(a) * r * 0.12]), np.array([r, 0.75, r])))
+    leaves(b, blobs, "leafC", 260, 0.13, 420, 0.32)
     return b
 
 
@@ -721,13 +773,13 @@ def palm(seed):
 def bush(seed):
     rng = np.random.default_rng(seed)
     b = Model()
-    leaves(b, [(np.array([rng.uniform(-0.45, 0.45), 0.28, rng.uniform(-0.3, 0.3)]), rng.uniform(0.3, 0.46)) for _ in range(6)], "leafA" if seed % 2 else "leafC", 200, 0.1)
+    leaves(b, [(np.array([rng.uniform(-0.45, 0.45), 0.28, rng.uniform(-0.3, 0.3)]), rng.uniform(0.3, 0.46)) for _ in range(6)], "leafA" if seed % 2 else "leafC", 120, 0.1, 190, 0.18)
     return b
 
 
 def hedge():
     b = Model()
-    leaves(b, [(np.array([x, 0.42, 0.04 * (-1) ** k]), np.array([0.34, 0.5, 0.32])) for k, x in enumerate(np.linspace(-1.15, 1.15, 7))], "leafC", 240, 0.11)
+    leaves(b, [(np.array([x, 0.42, 0.04 * (-1) ** k]), np.array([0.34, 0.5, 0.32])) for k, x in enumerate(np.linspace(-1.15, 1.15, 7))], "leafC", 140, 0.11, 330, 0.17)
     return b
 
 
@@ -815,7 +867,7 @@ def planter():
     b = Model()
     b.box([0, 0.24, 0], [1.7, 0.56, 0.7], "concrete")
     b.box([0, 0.5, 0], [1.82, 0.12, 0.82], "limestone")
-    leaves(b, [(np.array([x, 0.74, 0.06 * (-1) ** k]), np.array([0.34, 0.3, 0.27])) for k, x in enumerate((-0.6, -0.2, 0.2, 0.6))], "leafA", 170, 0.1)
+    leaves(b, [(np.array([x, 0.74, 0.06 * (-1) ** k]), np.array([0.34, 0.3, 0.27])) for k, x in enumerate((-0.6, -0.2, 0.2, 0.6))], "leafA", 110, 0.1, 170, 0.15)
     for k in range(7):
         b.ball([-0.62 + k * 0.2, 0.96 + 0.05 * (k % 2), 0.12 * (-1) ** k], 0.075, "flower" if k % 2 else "fruitB", 6, 4)
     return b

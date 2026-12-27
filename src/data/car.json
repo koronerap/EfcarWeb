@@ -34,19 +34,33 @@
   "finish": {
     "paint": {
       "roughness": 0.025,
-      "metalness": 0.16
+      "metalness": 0.16,
+      "coat": 1
     },
     "glass": {
       "roughness": 0,
-      "metalness": 0.111
+      "metalness": 0.111,
+      "coat": 1
     },
     "rim": {
       "roughness": 0.32,
-      "metalness": 0.7
+      "metalness": 0.7,
+      "coat": 0.6
+    },
+    "taillight": {
+      "roughness": 0.3,
+      "metalness": 0,
+      "coat": 1
+    },
+    "trim": {
+      "roughness": 0.6,
+      "metalness": 0,
+      "coat": 0.2
     },
     "carbon": {
       "roughness": 0.5,
-      "metalness": 0.15
+      "metalness": 0.15,
+      "coat": 0.8
     }
   },
   "windows": {
@@ -83,7 +97,12 @@
   "taillight": {
     "idle": 1.2,
     "braking": 5,
-    "glow": 2.6
+    "glow": 2.6,
+    "onSmoke": 1.4,
+    "lens": {
+      "ribs": 55,
+      "depth": 0.65
+    }
   },
   "flame": {
     "color": "#7fb8ff",

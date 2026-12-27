@@ -32,12 +32,14 @@ import signals from './signals.json';
 import sky from './sky.json';
 import sounds from './sounds.json';
 import story from './story.json';
+import street from './street.json';
 import surfaces from './surfaces.json';
+import traffic from './traffic.json';
 import tutorial from './tutorial.json';
 import vehicles from './vehicles.json';
 import world from './world.json';
 
-export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, particles, effects, map, regions, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics, autoQuality };
+export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, particles, effects, map, street, traffic, regions, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics, autoQuality };
 
 const listeners = [];
 

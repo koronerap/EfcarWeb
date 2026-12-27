@@ -31,11 +31,14 @@
   "finishes": {
     "gloss": {
       "roughness": 0.08,
-      "metalness": 0.1
+      "metalness": 0.1,
+      "coat": 1
     },
     "metallic": {
       "roughness": 0.3,
-      "metalness": 0.7
+      "metalness": 0.7,
+      "coat": 1,
+      "flakes": 0.35
     },
     "candy": {
       "roughness": 0.05,
@@ -43,7 +46,9 @@
       "edge": {
         "hue": 0.06,
         "light": 0
-      }
+      },
+      "coat": 1,
+      "flakes": 0.2
     },
     "pearl": {
       "roughness": 0.16,
@@ -51,15 +56,19 @@
       "edge": {
         "hue": 0,
         "light": 0.55
-      }
+      },
+      "coat": 1,
+      "flakes": 0.25
     },
     "satin": {
       "roughness": 0.42,
-      "metalness": 0.15
+      "metalness": 0.15,
+      "coat": 0.25
     },
     "matte": {
       "roughness": 0.8,
-      "metalness": 0
+      "metalness": 0,
+      "coat": 0
     },
     "chrome": {
       "roughness": 0.06,
@@ -67,7 +76,8 @@
       "edge": {
         "hue": 0,
         "light": 0.3
-      }
+      },
+      "coat": 0.4
     },
     "shift": {
       "roughness": 0.2,
@@ -75,7 +85,9 @@
       "edge": {
         "hue": 0.3,
         "light": 0
-      }
+      },
+      "coat": 1,
+      "flakes": 0.3
     },
     "twilight": {
       "roughness": 0.2,
@@ -83,7 +95,9 @@
       "edge": {
         "hue": 0.62,
         "light": 0
-      }
+      },
+      "coat": 1,
+      "flakes": 0.3
     }
   },
   "patterns": {

@@ -15,7 +15,51 @@
     "peeling": 0.4,
     "stains": 0.4,
     "relief": 0.012,
-    "range": 45
+    "range": 80
+  },
+  "detailRange": 70,
+  "wood": {
+    "board": 0.17,
+    "grain": 0.75
+  },
+  "roof": {
+    "across": 0.26,
+    "along": 0.38
+  },
+  "stone": {
+    "across": 0.7,
+    "high": 0.34,
+    "mottles": 0.55
+  },
+  "rock": {
+    "cracks": 0.75,
+    "tone": 0.6
+  },
+  "sheet": {
+    "rust": 0.75
+  },
+  "cloth": {
+    "folds": 0.45
+  },
+  "leaves": {
+    "tone": 0.8,
+    "inside": 0.45,
+    "through": 0.45,
+    "sway": 0.03,
+    "swaySeconds": 3.2
+  },
+  "paving": {
+    "long": 0.6,
+    "wide": 0.3,
+    "tone": 0.3,
+    "moss": 0.6
+  },
+  "kerb": {
+    "length": 1,
+    "wear": 0.45
+  },
+  "grass": {
+    "blades": 0.5
   },
   "windows": {
     "depth": 2.8,

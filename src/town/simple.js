@@ -9,9 +9,13 @@ export const isWorth = (corners, places) => (corners / 3) * places >= WORTH;
 
 // `index` and `position` are plain arrays, and `pieces` the parts of the model in the order
 // of the index: { count, isKept, isBright } with the length of each. A kept part never
-// changes, and a bright one loses no lamps. Returns { index, levels: [{ error, start, count }] }
+// changes, and a bright one loses no lamps. A leafy one has leaves of two triangles, and keeps
+// the share of them that `leaves` tells for every error. Returns { index, levels: [{ error, start, count }] }
 // with the versions one after another behind the full model, in no more than `room`.
-export async function simplify({ index, position, pieces, errors, places, room }) {
+const LEAF = 6; // Corners of a leaf.
+const pick = (part, share) => part.filter((_, i) => (Math.floor(i / LEAF) * 0.618034) % 1 < share);
+
+export async function simplify({ index, position, pieces, errors, leaves = [], places, room }) {
   await MeshoptSimplifier.ready;
   let last = { start: 0, count: index.length };
   const levels = [];
@@ -19,9 +23,11 @@ export async function simplify({ index, position, pieces, errors, places, room }
   // Every version starts from the one before, which is faster.
   let parts = [];
   for (let i = 0, from = 0; i < pieces.length; from += pieces[i++].count) parts.push(index.subarray(from, from + pieces[i].count));
-  for (const error of errors) {
+  const whole = parts;
+  for (const [n, error] of errors.entries()) {
     const next = parts.map((part, i) => {
-      const { isKept, isBright } = pieces[i];
+      const { isKept, isBright, isLeafy } = pieces[i];
+      if (isLeafy) return pick(whole[i], leaves[n] ?? 1);
       if (isKept || !part.length) return part;
       const flags = ['ErrorAbsolute', 'Permissive', ...(isBright ? [] : ['Prune'])];
       return MeshoptSimplifier.simplify(part, position, 3, 0, isBright ? Math.min(error, LAMP) : error, flags)[0];

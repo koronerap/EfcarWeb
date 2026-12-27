@@ -16,6 +16,7 @@ import { createReflection } from './reflection.js';
 import { createRoadMarks } from '../town/road-marks.js';
 import { createSky } from './sky.js';
 import { createSkyline } from './skyline.js';
+import { shineOnCoat } from './car-coat.js';
 import { createSurroundings } from './surroundings.js';
 import { createTownStage } from '../town/stage.js';
 import { AROUND_LAYER } from './layers.js';
@@ -192,6 +193,7 @@ export function createWorld(renderer) {
       asphalt.update(weather, dt);
 
       lampLight.intensity = 0;
+      shineOnCoat(stage?.lights ?? [], car);
       moon.shadow.plan(camera, subject.set(car.x, car.y, car.z), data.effects.shadow.farEvery);
       stage?.update(car, camera, renderer.getDrawingBufferSize(size).y * settings.resolution, scene.fog.density, dt);
       if (studio) {
@@ -209,6 +211,15 @@ export function createWorld(renderer) {
     get events() {
       return town.stage?.events;
     },
+    // The parked cars, the people and the traffic, which arrive after the town.
+    addLife: (life, prepare) => town.stage?.addLife(life, prepare),
+    // The other cars on the road, once they are there.
+    setTraffic: (isOn) => town.stage?.setTraffic(isOn),
+    driveTraffic: (player, dt) => town.stage?.drive(player, dt),
+    meetTraffic: (player, size) => town.stage?.meet(player, size) ?? { impact: 0 },
+    traffic: () => town.stage?.traffic(),
+    trafficHits: () => town.stage?.takeHits() ?? [],
+    honking: () => town.stage?.honking() ?? [],
     // Leaves out one place of the town, while a story scene shows its own.
     hidePlace: (name) => town.stage?.hide(name),
     holdSignal: (at, colour) => town.stage?.signals.hold(at, colour),

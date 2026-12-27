@@ -5,7 +5,8 @@ import { driftAngle } from './driving.js';
 import { ground } from './footing.js';
 import { rearWheels } from './car-model.js';
 import { clamp, radians } from './math.js';
-import { createPuffs } from './puffs.js';
+import { createPuffs, shineOnPuffs } from './puffs.js';
+import { vehicle } from './vehicles.js';
 
 const SKID_HEIGHT = 0.012;
 const SKID_STEP = 0.25;
@@ -108,6 +109,8 @@ function createSkidMarks() {
   };
 }
 
+const tail = new THREE.Vector3();
+
 export function createTyreEffects(scene) {
   const skids = createSkidMarks();
   const smoke = createPuffs(() => data.world.smoke);
@@ -124,6 +127,10 @@ export function createTyreEffects(scene) {
       spray.clear();
     },
     update(car, input, wet, dt) {
+      const { taillight, colors } = data.car;
+      const { halfLength } = vehicle.body;
+      tail.set(car.x - Math.sin(car.heading) * halfLength, car.y + 0.6, car.z - Math.cos(car.heading) * halfLength);
+      shineOnPuffs(tail, colors.taillight, taillight.onSmoke * (input.brake > 0 && car.speed > 0 ? 1 : 0.4));
       const amount = slideAmount(car, input);
       const wheels = wheelPositions(car);
       skids.update(car, wheels, amount);

@@ -8,6 +8,8 @@ import { AROUND_LAYER } from '../game/layers.js';
 import { loadFile } from '../models.js';
 import { settings } from '../settings.js';
 import { WALLS } from './facades.js';
+import { loadPerson } from './people.js';
+import { leavesFrom, stuffOf } from './stuffs.js';
 import { createWedge } from './in-view.js';
 import { isWorth, levelWithin } from './simple.js';
 
@@ -44,13 +46,14 @@ function paneOf({ position, normal }, ids, isShop) {
 }
 
 // Joins the parts of a model. Their colours move into the corners.
-export function bake(parts, { colors, glow, tinted = [], windows = [] }, isOpen = false) {
+export function bake(parts, { colors, glow, tinted = [], windows = [], marks = {}, stuff }, isOpen = false) {
   const color = new THREE.Color();
   const pieces = parts.map(({ geometry, name, matrix, color: own }) => {
     if (!own && !colors[name]) console.error(`There is no color for "${name}"`);
     const piece = new THREE.BufferGeometry();
     piece.setIndex(geometry.index);
     for (const key of ['position', 'normal']) piece.setAttribute(key, matrix ? geometry.attributes[key].clone() : geometry.attributes[key]);
+    for (const key of ['boneIndex', 'boneShare']) if (geometry.attributes[key]) piece.setAttribute(key, geometry.attributes[key]);
     if (matrix) piece.applyMatrix4(matrix);
     const { count } = geometry.attributes.position;
     color.set(own ?? colors[name] ?? '#ff00ff');
@@ -62,21 +65,28 @@ export function bake(parts, { colors, glow, tinted = [], windows = [] }, isOpen 
       color.toArray(tint, i * 3);
       part[i * 3] = glow[name] ?? 0;
       // Windows from number 1000 on are lit in any case.
-      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + (isOpen ? 1000 : 1) : (WALLS[name] ?? LAMPS[name] ?? 0);
+      part[i * 3 + 1] = isWindow && uv ? Math.round(uv.getX(i)) + (isOpen ? 1000 : 1) : (stuff ?? marks[name] ?? WALLS[name] ?? LAMPS[name] ?? stuffOf(name, uv ? Math.round(uv.getX(i)) : 0) ?? 0);
       part[i * 3 + 2] = tinted.includes(name) ? 1 : 0;
     }
     piece.setAttribute('color', new THREE.BufferAttribute(tint, 3));
     piece.setAttribute('part', new THREE.BufferAttribute(part, 3));
-    const pane = isWindow && uv ? paneOf(piece.attributes, (i) => uv.getX(i), name === 'shopWindow') : new Float32Array(count * 4);
+    const pane = (isWindow || name === 'poster') && uv ? paneOf(piece.attributes, (i) => uv.getX(i), name === 'shopWindow') : new Float32Array(count * 4);
     piece.setAttribute('pane', new THREE.BufferAttribute(pane, 4));
     return piece;
   });
   return mergeGeometries(pieces);
 }
 
+// "x y z degrees", and for some things how far they are stretched to the side.
 function placeAt(text) {
-  const [x, y, z, degrees] = text.split(' ').map(Number);
-  return new THREE.Matrix4().makeRotationY((degrees * Math.PI) / 180).setPosition(x, y, z);
+  const [x, y, z, degrees, wide = 1] = text.split(' ').map(Number);
+  return new THREE.Matrix4().makeRotationY((degrees * Math.PI) / 180).scale(new THREE.Vector3(wide, 1, 1)).setPosition(x, y, z);
+}
+
+// The same places with a colour of their own behind them, such as "12 0.12 98 90 #a02c2c".
+function colouredPlaces(texts, usual) {
+  const split = texts.map((text) => text.split(' #'));
+  return { places: split.map(([at]) => placeAt(at)), tints: split.map(([, tint]) => (tint ? `#${tint}` : usual)) };
 }
 
 // All meshes below an object, as one model.
@@ -96,19 +106,21 @@ async function loadLandmark({ model, at, without }) {
   return { places: [placeAt(at)], parts: partsOf(scene), colors: 'story' };
 }
 
-// A car for the dealer's window, wearing the parts of the story's car.
-async function loadCarOnShow(name, paint, at, view) {
-  const { car, vehicles } = data;
+// A whole vehicle wearing the chosen parts. Without `hasWheels` they come from somewhere else.
+async function carParts(name, wanted, { hasName = true, hasWheels = true } = {}) {
+  const { vehicles } = data;
   const { model, body } = vehicles[name];
   const [{ scene }, { scene: shared }] = await Promise.all([loadFile(model), loadFile('car')]);
   const chosen = new THREE.Group();
   // Slots without a choice have one stock part.
-  const fixed = scene.children.map((part) => part.name.split('_')).filter(([slot, variant]) => variant === 'stock' && !car.parts[slot]);
-  for (const [slot, variant] of [...Object.entries(car.parts), ...fixed]) {
+  const fixed = scene.children.map((part) => part.name.split('_')).filter(([slot, variant]) => variant === 'stock' && !wanted[slot]);
+  for (const [slot, variant] of [...Object.entries(wanted), ...fixed]) {
     const source = ['wheels', 'brakes', 'exhaust'].includes(slot) ? shared : scene;
     const part = source.getObjectByName(`${slot}_${variant}`);
     if (!part) continue; // Some slots may stay empty.
-    if (slot === 'brakes') continue; // Too small to see from the road.
+    if (slot === 'brakes' || (slot === 'wheels' && !hasWheels)) continue; // Brakes are too small to see from the road.
+    // Only the player's car has a name on its plate.
+    if (slot === 'plate' && !hasName) part.remove(...part.children.filter(({ material }) => material?.name === 'trim'));
     if (slot !== 'wheels') {
       if (slot === 'exhaust') part.position.add({ x: 0, y: body.lift, z: -body.exhaustBack });
       chosen.add(part);
@@ -124,9 +136,14 @@ async function loadCarOnShow(name, paint, at, view) {
       }
     }
   }
-  const parts = partsOf(chosen);
-  for (const part of parts) if (part.name === 'paint') part.color = paint;
-  return { places: [placeAt(at)], parts, colors: 'car', view, isLevel: true }; // They stand on level floors.
+  return partsOf(chosen);
+}
+
+const painted = (parts, color) => parts.map((part) => (part.name === 'paint' ? { ...part, color } : part));
+
+// A car for the dealer's window. They stand on level floors.
+async function loadCarOnShow(name, paint, at, view) {
+  return { places: [placeAt(at)], parts: painted(await carParts(name, data.car.parts), paint), colors: 'car', view, isLevel: true };
 }
 
 const chance = (x, z) => {
@@ -162,9 +179,26 @@ async function readRegions([coast, ...others]) {
   return kinds;
 }
 
+// The parked cars, the traffic and the people. The town is complete without them, so they
+// come later.
+export async function loadLife() {
+  const { cars, parked, people, view } = data.street;
+  const life = { parked: {}, vehicles: {}, people: {} };
+  for (const [name, at] of Object.entries(cars)) {
+    life.parked[`${name}Parked`] = { ...colouredPlaces(at, data.car.colors.paint), parts: painted(await carParts(name, parked.parts, { hasName: false }), '#ffffff'), colors: 'parked', view, errors: parked.simple };
+  }
+  for (const name of Object.keys(data.traffic.vehicles)) life.vehicles[name] = painted(await carParts(name, parked.parts, { hasName: false, hasWheels: false }), '#ffffff');
+  const { scene } = await loadFile('car');
+  life.wheel = partsOf(scene.getObjectByName(`wheels_${parked.parts.wheels}`));
+  for (const who of Object.keys(people.faces)) life.people[who] = await loadPerson(who, people);
+  return life;
+}
+
 // `kinds` is what stands in the town and `events` the parts of the drift events.
 export async function loadKit() {
-  const [kinds, events] = await Promise.all([readRegions(Object.keys(data.map.regions)), readKinds('events')]);
+  const [kinds, events, street] = await Promise.all([readRegions(Object.keys(data.map.regions)), readKinds('events'), readKinds('street')]);
+  const { signs, signLight } = data.street;
+  for (const [name, at] of Object.entries(signs)) kinds[name] = { places: at.map(placeAt), parts: street[name].parts, shine: signLight, isLevel: !name.startsWith('fence') };
   const { landmarks, carsOnShow } = data.map;
   await Promise.all([
     ...Object.entries(landmarks).map(async ([name, landmark]) => (kinds[name] = await loadLandmark(landmark))),
@@ -217,7 +251,7 @@ function baseOf({ min, max }, parts) {
 }
 
 // The places a mesh draws at the moment.
-function createPlaces(geometry, material, most) {
+export function createPlaces(geometry, material, most) {
   const mesh = new THREE.InstancedMesh(geometry, material, most);
   const own = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4);
   geometry.setAttribute('own', own);
@@ -230,21 +264,23 @@ function createPlaces(geometry, material, most) {
     attribute.addUpdateRange(0, count * attribute.itemSize);
     attribute.needsUpdate = true;
   };
+  function put(next) {
+    spots = next;
+    mesh.count = next.length;
+    if (!next.length) return;
+    next.forEach((spot, i) => {
+      mesh.setMatrixAt(i, spot.matrix);
+      spot.color.toArray(own.array, i * 4);
+      own.array[i * 4 + 3] = spot.seed;
+    });
+    upload(mesh.instanceMatrix, next.length);
+    upload(own, next.length);
+  }
   return {
     mesh,
-    show(next) {
-      if (next.length === spots.length && next.every((spot, i) => spot === spots[i])) return;
-      spots = next;
-      mesh.count = next.length;
-      if (!next.length) return;
-      next.forEach((spot, i) => {
-        mesh.setMatrixAt(i, spot.matrix);
-        spot.color.toArray(own.array, i * 4);
-        own.array[i * 4 + 3] = spot.seed;
-      });
-      upload(mesh.instanceMatrix, next.length);
-      upload(own, next.length);
-    },
+    put,
+    // The same, for things that stand still.
+    show: (next) => (next.length !== spots.length || next.some((spot, i) => spot !== spots[i])) && put(next),
     // The colour of a place has changed.
     refresh(spot) {
       const i = spots.indexOf(spot);
@@ -262,7 +298,7 @@ function createPlaces(geometry, material, most) {
 // Simple models arrive one by one while the game runs. Until then the full ones are drawn.
 const waiting = new Map();
 let worker;
-function askSimple(model, done) {
+export function askSimple(model, done) {
   worker ??= Object.assign(new Worker(new URL('./simple-worker.js', import.meta.url), { type: 'module' }), {
     onmessage: ({ data: { id, ...simple } }) => {
       waiting.get(id)(simple);
@@ -276,7 +312,7 @@ function askSimple(model, done) {
 }
 
 // The same corners again, for a mesh with other places. `level` tells which triangles.
-function sharedGeometry(geometry, { start, count }) {
+export function sharedGeometry(geometry, { start, count }) {
   const result = new THREE.BufferGeometry();
   result.setIndex(geometry.index);
   for (const [name, attribute] of Object.entries(geometry.attributes)) result.setAttribute(name, attribute);
@@ -297,8 +333,13 @@ export function createKit(kinds, map, material, terrain) {
   const facades = map.facades.map((value) => new THREE.Color(value));
   const place = new THREE.Vector3();
   const { story, car } = data;
-  const paints = { story: { colors: { ...story.colors, paint: car.colors.paint }, glow: story.glow }, car: { colors: car.colors, glow: { headlight: 0.4, taillight: 0.3 } } };
-  const drawn = Object.entries(kinds).map(([name, { places, parts, colors, view = Infinity, isLevel = false }]) => {
+  const cars = { colors: car.colors, glow: { headlight: 0.4, taillight: 0.3 } };
+  const paints = {
+    story: { colors: { ...story.colors, paint: car.colors.paint }, glow: story.glow },
+    car: cars,
+    parked: { colors: { ...car.colors, ...data.street.parked.colors }, glow: {}, tinted: ['paint'] },
+  };
+  const drawn = Object.entries(kinds).map(([name, { places, tints, parts, colors, view = Infinity, isLevel = false, errors = map.simple.errors }]) => {
     const box = new THREE.Box3();
     for (const { geometry, matrix } of parts) {
       geometry.computeBoundingBox();
@@ -309,7 +350,7 @@ export function createKit(kinds, map, material, terrain) {
     const geometry = bake(based, paint, map.alwaysOpen.includes(name));
     geometry.computeBoundingSphere();
     const { count } = geometry.index;
-    const isSimplified = view === Infinity && isWorth(count, places.length);
+    const isSimplified = (view === Infinity || tints) && isWorth(count, places.length);
     const levels = [{ error: 0, start: 0, count }];
     const index = new Uint32Array(count * (isSimplified ? 2 : 1)); // With room for the simpler versions.
     index.set(geometry.index.array);
@@ -330,8 +371,13 @@ export function createKit(kinds, map, material, terrain) {
     };
     addLevel(levels[0]);
     if (isSimplified) {
-      const pieces = based.map((part) => ({ count: part.geometry.index.count, isKept: paint.windows?.includes(part.name) ?? false, isBright: paint.glow[part.name] > 0 }));
-      askSimple({ index: index.slice(0, count), position: geometry.attributes.position.array, pieces, errors: map.simple.errors, places: places.length, room: index.length }, (more) => {
+      const pieces = based.flatMap(({ name: part, geometry: shape }) => {
+        const { index: corners } = shape;
+        const crown = leavesFrom(part, shape);
+        const piece = { count: crown, isKept: paint.windows?.includes(part) ?? false, isBright: paint.glow[part] > 0 };
+        return crown < corners.count ? [piece, { count: corners.count - crown, isLeafy: true }] : [piece];
+      });
+      askSimple({ index: index.slice(0, count), position: geometry.attributes.position.array, pieces, errors, leaves: map.simple.leaves, places: places.length, room: index.length }, (more) => {
         if (disposed || !more.levels.length) return;
         index.set(more.index, count);
         geometry.index.addUpdateRange(count, more.index.length);
@@ -362,11 +408,11 @@ export function createKit(kinds, map, material, terrain) {
       useLevel(0);
     };
     group.add(mesh);
-    const spots = places.map((flat) => {
+    const spots = places.map((flat, i) => {
       const matrix = terrain ? onGround(flat, box, terrain, isLevel) : flat;
       place.setFromMatrixPosition(matrix);
       const seed = chance(place.x, place.z);
-      return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: (geometry.boundingSphere.radius + geometry.boundingSphere.center.length()) * matrix.getMaxScaleOnAxis() };
+      return { matrix, x: place.x, z: place.z, seed, color: tints ? new THREE.Color(tints[i]) : facades[Math.floor(seed * facades.length)], size: (geometry.boundingSphere.radius + geometry.boundingSphere.center.length()) * matrix.getMaxScaleOnAxis() };
     });
     return { name, isHouse: isHouse(box), mesh, around, inView, levels, useLevel, spots, view, kindOf };
   });

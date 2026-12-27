@@ -7,7 +7,10 @@ import { settings } from '../settings.js';
 import { AROUND_LAYER } from './layers.js';
 
 const SIDES = 6;
-const uniforms = { around: { value: null }, aroundShare: { value: 0 }, aroundLevels: { value: 0 } };
+export const surroundingsUniforms = { around: { value: null }, aroundShare: { value: 0 }, aroundLevels: { value: 0 } };
+
+// What is seen in the direction `way`, blurred by `roughness` from 0 to 1.
+export const surroundingsCode = (way, roughness) => `textureLod(around, ${way}, ${roughness} * aroundLevels).rgb`;
 
 // Lets a standard material mirror the surroundings. Keeps what it changed before.
 export function addSurroundings(material) {
@@ -15,14 +18,14 @@ export function addSurroundings(material) {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = function (shader, renderer) {
     onBeforeCompile.call(this, shader, renderer);
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, surroundingsUniforms);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform samplerCube around; uniform float aroundShare, aroundLevels;').replace(
       '#include <lights_fragment_maps>',
       `#include <lights_fragment_maps>
       #ifdef RE_IndirectSpecular
       if (aroundShare > 0.0) {
         vec3 mirrored = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-        radiance = mix(radiance, textureLod(around, mirrored, material.roughness * aroundLevels).rgb, aroundShare);
+        radiance = mix(radiance, ${surroundingsCode('mirrored', 'material.roughness')}, aroundShare);
       }
       #endif`,
     );
@@ -44,8 +47,8 @@ export function createSurroundings(renderer) {
     camera.layers.enable(AROUND_LAYER); // The six sides share it.
     camera.coordinateSystem = renderer.coordinateSystem;
     camera.updateCoordinateSystem();
-    uniforms.around.value = target.texture;
-    uniforms.aroundLevels.value = Math.log2(size);
+    surroundingsUniforms.around.value = target.texture;
+    surroundingsUniforms.aroundLevels.value = Math.log2(size);
     side = drawn = 0;
   }
 
@@ -55,7 +58,7 @@ export function createSurroundings(renderer) {
     render(scene, car, hidden, all = false) {
       const { size, strength, height } = data.effects.surroundings;
       const count = all ? SIDES : settings.graphics.surroundings;
-      if (!count) return void (uniforms.aroundShare.value = drawn = 0);
+      if (!count) return void (surroundingsUniforms.aroundShare.value = drawn = 0);
       if (target?.width !== size) resize(size);
       camera.position.set(car.x, car.y + height, car.z);
       camera.updateMatrixWorld();
@@ -75,14 +78,14 @@ export function createSurroundings(renderer) {
       renderer.shadowMap.autoUpdate = shadows;
       hidden.forEach((object, i) => (object.visible = visible[i]));
       drawn = Math.min(SIDES, drawn + count);
-      uniforms.aroundShare.value = drawn < SIDES ? 0 : strength;
+      surroundingsUniforms.aroundShare.value = drawn < SIDES ? 0 : strength;
     },
     // Draws something that stands elsewhere, such as a car in a photo.
     without(draw) {
-      const share = uniforms.aroundShare.value;
-      uniforms.aroundShare.value = 0;
+      const share = surroundingsUniforms.aroundShare.value;
+      surroundingsUniforms.aroundShare.value = 0;
       const result = draw();
-      uniforms.aroundShare.value = share;
+      surroundingsUniforms.aroundShare.value = share;
       return result;
     },
   };

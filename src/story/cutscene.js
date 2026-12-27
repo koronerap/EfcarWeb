@@ -33,6 +33,7 @@ const ON_THE_STREET = ['crossing', 'shop', 'tower', 'flat', 'flatDoor', 'home', 
 export function createCutscene({ scene, world, ui, sounds, music, model: ownCar, roofLoad, car, calm, getPaint }) {
   const carModel = ownCar.root;
   const camera = new THREE.PerspectiveCamera(40, 1, data.story.camera.near, 1200);
+  const focus = new THREE.Vector3();
   const root = new THREE.Group();
   const locations = Object.fromEntries(Object.keys(data.story.places).map((name) => [name, new THREE.Group()]));
   root.add(...Object.values(locations));
@@ -486,7 +487,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
     const { sway, swaySeconds } = data.story.camera;
     const beat = (playing.total / swaySeconds) * Math.PI * 2;
     if (!calm) camera.position.add(gripPoint.set(Math.sin(beat), Math.sin(beat * 1.37 + 1), Math.sin(beat * 0.71 + 2)).multiplyScalar(sway));
-    camera.lookAt(location.localToWorld(between(move.lookFrom, move.lookTo)));
+    camera.lookAt(focus.copy(location.localToWorld(between(move.lookFrom, move.lookTo))));
     // Tall windows keep the framing by widening the view.
     const base = mix(move.fov, move.fovTo, amount);
     const narrow = Math.max(1, 1.5 / camera.aspect);
@@ -533,6 +534,7 @@ export function createCutscene({ scene, world, ui, sounds, music, model: ownCar,
 
   return {
     camera,
+    focus, // What the camera looks at.
     // The place of the town that a scene shows with its own model.
     placeOf: (name) => Object.values(data.story.scenes[name].shots).map(({ location }) => data.story.places[location]?.town).find(Boolean) ?? 'none',
     car: carState,

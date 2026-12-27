@@ -209,6 +209,8 @@ export function createTown(map) {
     // The kerb and the back of the pavement.
     edge,
     pavement: outline(field, shape.pavement, shape.step),
+    // Lines beside the roads, this many metres from the kerb.
+    contour: (metres) => outline(field, metres, shape.step),
     shore,
     wallsNear: createWalls(edge),
     spawn: { x, z, heading: (heading * Math.PI) / 180 },
@@ -266,6 +268,20 @@ function cornersOf({ x, z, heading }, { halfLength, halfWidth }) {
   return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([ahead, aside]) => [x + sin * halfLength * ahead + cos * halfWidth * aside, z + cos * halfLength * ahead - sin * halfWidth * aside]);
 }
 
+// Changes the way a car moves by this much towards (nx, nz). With `straighten` its nose turns
+// along.
+export function shove(car, nx, nz, by, straighten = false) {
+  const vx = car.speed * Math.sin(car.travel) + nx * by;
+  const vz = car.speed * Math.cos(car.travel) + nz * by;
+  const ahead = vx * Math.sin(car.heading) + vz * Math.cos(car.heading);
+  const sign = (straighten ? car.speed : ahead) < 0 ? -1 : 1;
+  const travel = Math.atan2(vx * sign, vz * sign);
+  // The nose turns with the path, which keeps the drift angle.
+  if (straighten) car.heading += Math.atan2(Math.sin(travel - car.travel), Math.cos(travel - car.travel));
+  car.travel = travel;
+  car.speed = sign * Math.hypot(vx, vz);
+}
+
 // Keeps the car on the roads. `from` is where it was before this step. Returns
 // the speed it hit a wall with, the free space beside the car and, while they touch, the
 // `contact`: the place and the way out of the wall as { x, z, nx, nz }. With
@@ -299,17 +315,9 @@ export function keepInTown(car, from, town, wall, size, straighten = true) {
       if (into > 0) {
         impact = Math.max(impact, into);
         // Lose the speed into the wall, keep the speed along it.
-        const vx = car.speed * Math.sin(car.travel) + nx * into * (1 + wall.bounce);
-        const vz = car.speed * Math.cos(car.travel) + nz * into * (1 + wall.bounce);
-        const ahead = vx * Math.sin(car.heading) + vz * Math.cos(car.heading);
-        const sign = (straighten ? car.speed : ahead) < 0 ? -1 : 1;
-        const travel = Math.atan2(vx * sign, vz * sign);
-        // The nose turns with the path, which keeps the drift angle.
-        if (straighten) car.heading += Math.atan2(Math.sin(travel - car.travel), Math.cos(travel - car.travel));
+        shove(car, nx, nz, into * (1 + wall.bounce), straighten);
         // A slide would swing the nose round by itself.
-        else if (into > wall.endsDriftFrom) car.looseness = car.turnRate = 0;
-        car.travel = travel;
-        car.speed = sign * Math.hypot(vx, vz);
+        if (!straighten && into > wall.endsDriftFrom) car.looseness = car.turnRate = 0;
         // The rest of this step follows the new direction.
         const left = -(step.x * nx + step.z * nz);
         if (left > 0) {

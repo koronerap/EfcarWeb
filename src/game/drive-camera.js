@@ -26,6 +26,7 @@ export function createDriveCamera({ body, calm = false }) {
   const gaze = createSpring(); // How far a riding camera looks away from the nose.
   const sway = createSpring();
   const roll = createSpring();
+  const close = createSpring(); // How far the camera has come down to a sliding car.
   const climb = createSpring(); // The slope the camera follows, a moment after the car.
   const fov = createSpring(views[name].fov);
   let time = 0;
@@ -37,16 +38,19 @@ export function createDriveCamera({ body, calm = false }) {
     const wanted = car.heading - driftAngle(car) * tuning.travelBias;
     yaw.step(yaw.value + wrapAngle(wanted - yaw.value), tuning.followRate, tuning.followDamping, dt);
     const pull = clamp(car.acceleration / vehicle.driving.engine.acceleration, -1.5, 2) * tuning.accelerationPull + (car.boosting ? tuning.nitroPull : 0);
-    distance.step(view.distance + pull, tuning.pullRate, 0.8, dt);
+    // In a drift it comes down and closer, and leans into the slide.
+    const slide = calm ? 0 : car.looseness * clamp(Math.abs(driftAngle(car)) / radians(tuning.drift.fullAt), 0, 1);
+    close.step(slide, tuning.drift.rate, 1, dt);
+    distance.step(view.distance * (1 - tuning.drift.closer * close.value) + pull, tuning.pullRate, 0.8, dt);
     sway.step(corner * tuning.sway, tuning.swayRate, 0.75, dt);
-    roll.step(corner * radians(tuning.roll), tuning.swayRate, 0.75, dt);
+    roll.step(corner * radians(tuning.roll + tuning.drift.roll * close.value), tuning.swayRate, 0.75, dt);
 
     const x = Math.sin(yaw.value);
     const z = Math.cos(yaw.value);
     // Along the nose of the car it goes up, straight across the slope it does not.
     climb.step(Math.tan(car.pitch) * Math.cos(yaw.value - car.heading) + Math.tan(car.roll) * Math.sin(yaw.value - car.heading), tuning.climbRate, 1, dt);
     camera.position.set(car.x - x * distance.value + z * sway.value, 0, car.z - z * distance.value - x * sway.value);
-    camera.position.y = Math.max(car.y + view.height - climb.value * distance.value, ground.height(camera.position.x, camera.position.z) + tuning.aboveGround);
+    camera.position.y = Math.max(car.y + view.height * (1 - tuning.drift.lower * close.value) - climb.value * distance.value, ground.height(camera.position.x, camera.position.z) + tuning.aboveGround);
     camera.lookAt(car.x + x * view.lookAhead, car.y + view.lookHeight + climb.value * view.lookAhead, car.z + z * view.lookAhead);
     camera.rotateZ(roll.value);
     focus.set(car.x, car.y + 0.7, car.z);
@@ -77,6 +81,7 @@ export function createDriveCamera({ body, calm = false }) {
     gaze.set(-driftAngle(car) * (view.lookIntoDrift ?? 0));
     sway.set(0);
     roll.set(0);
+    close.set(0);
     climb.set(Math.tan(car.pitch));
     fov.set(view.fov);
     jolt = 0;

@@ -127,3 +127,17 @@ test('simple models share the corners of the full one and keep windows and lamps
   assert.ok(!isWorth(knob.index.count, 2), 'too little to gain');
   assert.equal((await simplify({ ...model, room: full.length })).levels.length, 0, 'no room');
 });
+
+test('far trees keep whole leaves, and fewer of them', async () => {
+  const crown = new THREE.SphereGeometry(2, 40, 30);
+  const leaf = new THREE.PlaneGeometry(0.3, 0.2);
+  const leaves = mergeGeometries(Array.from({ length: 200 }, (_, i) => leaf.clone().translate(i, 0, 3)));
+  const geometry = mergeGeometries([crown, leaves]);
+  const index = Uint32Array.from(geometry.index.array);
+  const pieces = [{ count: crown.index.count, isKept: false, isBright: false }, { count: leaves.index.count, isLeafy: true }];
+  const { index: made, levels } = await simplify({ index, position: geometry.attributes.position.array, pieces, errors: [0.04, 0.12], leaves: [0.5, 0.1], places: 100, room: index.length * 2 });
+  const first = crown.attributes.position.count;
+  const kept = levels.map(({ start, count }) => [...made.subarray(start - index.length, start - index.length + count)].filter((corner) => corner >= first));
+  assert.deepEqual(kept.map(({ length }) => Math.round(length / 6 / 20)), [5, 1]);
+  for (const corners of kept) for (let i = 0; i < corners.length; i += 6) assert.equal(new Set(corners.slice(i, i + 6).map((corner) => Math.floor((corner - first) / 4))).size, 1);
+});

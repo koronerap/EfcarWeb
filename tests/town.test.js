@@ -7,6 +7,7 @@ import { createTown, keepInTown } from '../src/town/roads.js';
 const file = (path) => new URL(`../src/${path}`, import.meta.url);
 const json = async (path) => JSON.parse(await readFile(file(path), 'utf8'));
 const map = await json('data/map.json');
+const street = await json('data/street.json');
 const driving = await json('data/driving.json');
 const { wall } = driving;
 const { body } = (await json('data/vehicles.json')).coupe;
@@ -154,7 +155,7 @@ test('nothing stands on the road', () => {
 
 test('every part of the town has a color, and every light its model', () => {
   for (const { materials } of Object.values(regions)) for (const { name } of materials) assert.ok(map.colors[name], name);
-  const names = new Set([...models.map(({ name }) => name), ...Object.keys(map.landmarks)]);
+  const names = new Set([...models.map(({ name }) => name), ...Object.keys(map.landmarks), ...Object.keys(street.signs)]);
   for (const name of Object.keys(map.lights)) assert.ok(names.has(name), name);
   for (const part of [...Object.keys(map.glow), ...map.tinted, ...map.windows]) assert.ok(map.colors[part], part);
 });
