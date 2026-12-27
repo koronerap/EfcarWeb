@@ -11106,51 +11106,434 @@
       "goal": "oilShop",
       "shots": {
         "arrive": {
-          "seconds": 4.2,
+          "seconds": 4.6,
           "location": "oilShop",
           "mood": 0.15,
-          "engine": 0,
           "wipers": false,
           "phone": "",
           "phoneHand": "right",
           "flowers": "",
+          "engine": 1,
+          "headlights": 0.25,
+          "light": "oilYard",
+          "car": {
+            "from": -11,
+            "to": 0,
+            "seconds": 3.6
+          },
           "props": {
             "huntingRifle": "rifat right"
           },
-          "headlights": 1,
           "music": {
             "radio": 0.6,
             "slow": 0,
-            "volume": 0.4
+            "volume": 0.6
           },
           "camera": {
             "from": [
-              -3.6,
-              1.9,
-              12.4
+              -6.6,
+              1.7,
+              15.6
             ],
             "to": [
-              -3.6,
-              1.9,
-              12.4
+              -6.0,
+              1.7,
+              15.0
             ],
             "lookFrom": [
-              0,
-              1.3,
-              8.4
+              0.6,
+              2.0,
+              7.6
             ],
             "lookTo": [
-              0,
-              1.3,
-              8.4
+              0.5,
+              1.9,
+              7.6
             ],
-            "fov": 50,
-            "fovTo": 47
+            "fov": 52,
+            "fovTo": 48
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0.2,
+                8.6,
+                15
+              ],
+              "to": [
+                0.2,
+                8.6
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            },
+            "rifat": {
+              "at": [
+                -1.35,
+                7.5,
+                40
+              ],
+              "to": [
+                -1.35,
+                7.5
+              ],
+              "lift": 0,
+              "pose": "standGrip",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "where": {
+          "light": "oilYardBack",
+          "seconds": 3.4,
+          "engine": 0,
+          "headlights": 0,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.3
+          },
+          "camera": {
+            "from": [
+              1.55,
+              1.72,
+              7.1
+            ],
+            "to": [
+              1.55,
+              1.72,
+              7.1
+            ],
+            "lookFrom": [
+              0.95,
+              1.5,
+              10.2
+            ],
+            "lookTo": [
+              0.95,
+              1.5,
+              10.2
+            ],
+            "fov": 44,
+            "fovTo": 41
           },
           "line": {
             "who": "efe",
             "text": "storyShotWhere",
             "after": 1.2
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                2.6,
+                13.0,
+                205
+              ],
+              "to": [
+                1.25,
+                10.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "shocked",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "nazim": {
+              "at": [
+                0.2,
+                8.6,
+                35
+              ],
+              "to": [
+                0.2,
+                8.6
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            }
+          }
+        },
+        "returns": {
+          "light": "oilYard",
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              -0.15,
+              1.68,
+              10.6
+            ],
+            "to": [
+              -0.15,
+              1.68,
+              10.6
+            ],
+            "lookFrom": [
+              0.42,
+              1.58,
+              8.6
+            ],
+            "lookTo": [
+              0.42,
+              1.58,
+              8.6
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyFromReturns",
+            "after": 0.8
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0.2,
+                8.6,
+                35
+              ],
+              "to": [
+                0.2,
+                8.6
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            }
+          }
+        },
+        "warning": {
+          "light": "oilYard",
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              0.0,
+              1.72,
+              9.6
+            ],
+            "to": [
+              0.0,
+              1.72,
+              9.6
+            ],
+            "lookFrom": [
+              -1.35,
+              1.58,
+              7.5
+            ],
+            "lookTo": [
+              -1.35,
+              1.58,
+              7.5
+            ],
+            "fov": 38,
+            "fovTo": 35
+          },
+          "line": {
+            "who": "rifat",
+            "text": "storyWarningShot",
+            "after": 0.6
+          },
+          "actors": {
+            "rifat": {
+              "at": [
+                -1.35,
+                7.5,
+                25
+              ],
+              "to": [
+                -1.35,
+                7.5
+              ],
+              "lift": 0,
+              "pose": "standGrip",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hip": {
+          "light": "oilYardBack",
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              1.05,
+              1.15,
+              6.7
+            ],
+            "to": [
+              1.05,
+              1.15,
+              6.7
+            ],
+            "lookFrom": [
+              0.62,
+              1.12,
+              9.2
+            ],
+            "lookTo": [
+              0.62,
+              1.12,
+              9.2
+            ],
+            "fov": 46,
+            "fovTo": 43
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyInTheHip",
+            "after": 1.2
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                1.25,
+                10.1,
+                215
+              ],
+              "to": [
+                1.25,
+                10.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "puzzled",
+              "look": "rifat",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "nazim": {
+              "at": [
+                0.2,
+                8.6,
+                -22
+              ],
+              "to": [
+                0.2,
+                8.6
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            }
+          }
+        },
+        "back": {
+          "light": "oilYard",
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              0.0,
+              1.72,
+              9.6
+            ],
+            "to": [
+              0.0,
+              1.72,
+              9.6
+            ],
+            "lookFrom": [
+              -1.35,
+              1.58,
+              7.5
+            ],
+            "lookTo": [
+              -1.35,
+              1.58,
+              7.5
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "rifat",
+            "text": "storyTurnedBack",
+            "after": 0.8
+          },
+          "actors": {
+            "rifat": {
+              "at": [
+                -1.35,
+                7.5,
+                25
+              ],
+              "to": [
+                -1.35,
+                7.5
+              ],
+              "lift": 0,
+              "pose": "standGrip",
+              "expression": "neutral",
+              "look": "efe",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "sit": {
+          "light": "oilYard",
+          "seconds": 4.0,
+          "camera": {
+            "from": [
+              -0.2,
+              1.68,
+              10.5
+            ],
+            "to": [
+              -0.2,
+              1.68,
+              10.5
+            ],
+            "lookFrom": [
+              0.36,
+              1.58,
+              8.6
+            ],
+            "lookTo": [
+              0.36,
+              1.58,
+              8.6
+            ],
+            "fov": 33,
+            "fovTo": 29
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyCannotSit",
+            "after": 0.6
           },
           "actors": {
             "nazim": {
@@ -11164,9 +11547,64 @@
                 8.6
               ],
               "lift": 0,
-              "pose": "stand",
-              "expression": "neutral",
+              "pose": "soreHip",
+              "expression": "sad",
               "look": "efe",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            }
+          }
+        },
+        "go": {
+          "light": "oilYardBack",
+          "seconds": 3.8,
+          "music": {
+            "radio": 0.6,
+            "slow": 0,
+            "volume": 0.7
+          },
+          "camera": {
+            "from": [
+              -0.7,
+              1.35,
+              6.6
+            ],
+            "to": [
+              -0.5,
+              1.4,
+              7.0
+            ],
+            "lookFrom": [
+              0.6,
+              1.15,
+              11
+            ],
+            "lookTo": [
+              0.9,
+              1.1,
+              12
+            ],
+            "fov": 46,
+            "fovTo": 43
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0.35,
+                8.9,
+                12
+              ],
+              "to": [
+                0.95,
+                12.4
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "",
               "leftHand": "",
               "rightHand": "",
               "wears": [
@@ -11175,16 +11613,16 @@
             },
             "rifat": {
               "at": [
-                -1.5,
-                7.6,
-                30
+                -1.35,
+                7.5,
+                -70
               ],
               "to": [
-                -1.5,
-                7.6
+                -1.35,
+                7.5
               ],
               "lift": 0,
-              "pose": "stand",
+              "pose": "standGrip",
               "expression": "neutral",
               "look": "nazim",
               "leftHand": "",
@@ -11192,17 +11630,17 @@
             },
             "efe": {
               "at": [
-                1.5,
-                10.0,
-                215
+                1.7,
+                9.7,
+                12
               ],
               "to": [
-                1.5,
-                10.0
+                1.95,
+                12.7
               ],
               "lift": 0,
               "pose": "stand",
-              "expression": "shocked",
+              "expression": "sad",
               "look": "nazim",
               "leftHand": "",
               "rightHand": ""
@@ -11213,15 +11651,16 @@
     },
     "ninthEnd": {
       "shots": {
-        "number": {
-          "seconds": 4.6,
+        "enter": {
+          "light": "hospitalDesk",
+          "seconds": 4.0,
           "location": "hospital",
           "mood": 0.15,
-          "engine": 0,
           "wipers": false,
           "phone": "",
           "phoneHand": "right",
           "flowers": "",
+          "engine": 0,
           "props": {},
           "stretcher": {
             "from": [
@@ -11234,10 +11673,18 @@
             ],
             "heading": 0
           },
+          "doors": [
+            2,
+            3
+          ],
           "music": {
             "radio": 0.6,
             "slow": 0,
             "volume": 0
+          },
+          "cue": {
+            "name": "doors",
+            "after": 0.1
           },
           "camera": {
             "from": [
@@ -11246,27 +11693,111 @@
               -5.9
             ],
             "to": [
-              -1.35,
-              1.75,
-              -5.9
+              -1.25,
+              1.72,
+              -5.8
             ],
             "lookFrom": [
               0.2,
               1.35,
-              -3.2
+              -2.6
             ],
             "lookTo": [
-              0.2,
+              0.1,
               1.35,
-              -3.2
+              -3.0
             ],
-            "fov": 50,
-            "fovTo": 47
+            "fov": 46,
+            "fovTo": 44
+          },
+          "actors": {
+            "tolgaPorter": {
+              "at": [
+                0.05,
+                -4.75,
+                0
+              ],
+              "to": [
+                0.05,
+                -4.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            },
+            "nazim": {
+              "at": [
+                0,
+                -0.3,
+                180
+              ],
+              "to": [
+                0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            },
+            "efe": {
+              "at": [
+                -0.85,
+                -0.1,
+                180
+              ],
+              "to": [
+                -0.85,
+                -3.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "number": {
+          "light": "hospital",
+          "seconds": 4.6,
+          "camera": {
+            "from": [
+              -0.75,
+              1.7,
+              -3.35
+            ],
+            "to": [
+              -0.75,
+              1.7,
+              -3.35
+            ],
+            "lookFrom": [
+              0.05,
+              1.58,
+              -4.75
+            ],
+            "lookTo": [
+              0.05,
+              1.58,
+              -4.75
+            ],
+            "fov": 38,
+            "fovTo": 35
           },
           "line": {
             "who": "tolgaPorter",
             "text": "storyTakeASeat",
-            "after": 0.8
+            "after": 0.6
           },
           "actors": {
             "tolgaPorter": {
@@ -11285,6 +11816,163 @@
               "look": "nazim",
               "leftHand": "",
               "rightHand": ""
+            }
+          }
+        },
+        "cannot": {
+          "light": "hospitalDesk",
+          "seconds": 2.4,
+          "camera": {
+            "from": [
+              0.75,
+              1.7,
+              -4.6
+            ],
+            "to": [
+              0.75,
+              1.7,
+              -4.6
+            ],
+            "lookFrom": [
+              0,
+              1.6,
+              -3.3
+            ],
+            "lookTo": [
+              0,
+              1.6,
+              -3.3
+            ],
+            "fov": 36,
+            "fovTo": 33
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyCannotSitHere",
+            "after": 0.7
+          },
+          "actors": {
+            "nazim": {
+              "at": [
+                0,
+                -3.3,
+                180
+              ],
+              "to": [
+                0,
+                -3.3
+              ],
+              "lift": 0,
+              "pose": "soreHip",
+              "expression": "neutral",
+              "look": "tolgaPorter",
+              "leftHand": "",
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
+            }
+          }
+        },
+        "standing": {
+          "seconds": 2.8,
+          "camera": {
+            "from": [
+              -0.75,
+              1.7,
+              -3.35
+            ],
+            "to": [
+              -0.75,
+              1.7,
+              -3.35
+            ],
+            "lookFrom": [
+              0.05,
+              1.58,
+              -4.75
+            ],
+            "lookTo": [
+              0.05,
+              1.58,
+              -4.75
+            ],
+            "fov": 34,
+            "fovTo": 31
+          },
+          "line": {
+            "who": "tolgaPorter",
+            "text": "storyNoStanding",
+            "after": 0.8
+          },
+          "actors": {
+            "tolgaPorter": {
+              "at": [
+                0.05,
+                -4.75,
+                0
+              ],
+              "to": [
+                0.05,
+                -4.75
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "neutral",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
+            }
+          }
+        },
+        "hurts": {
+          "seconds": 3.0,
+          "camera": {
+            "from": [
+              0.55,
+              1.25,
+              -1.45
+            ],
+            "to": [
+              0.55,
+              1.25,
+              -1.45
+            ],
+            "lookFrom": [
+              -0.3,
+              1.12,
+              -3.6
+            ],
+            "lookTo": [
+              -0.3,
+              1.12,
+              -3.6
+            ],
+            "fov": 48,
+            "fovTo": 43
+          },
+          "line": {
+            "who": "efe",
+            "text": "storyDoesItHurt",
+            "after": 0.9
+          },
+          "actors": {
+            "efe": {
+              "at": [
+                -0.85,
+                -3.1,
+                110
+              ],
+              "to": [
+                -0.85,
+                -3.1
+              ],
+              "lift": 0,
+              "pose": "stand",
+              "expression": "sad",
+              "look": "nazim",
+              "leftHand": "",
+              "rightHand": ""
             },
             "nazim": {
               "at": [
@@ -11297,37 +11985,71 @@
                 -3.3
               ],
               "lift": 0,
-              "pose": "stand",
+              "pose": "soreHip",
               "expression": "neutral",
-              "look": "tolgaPorter",
+              "look": "efe",
               "leftHand": "",
               "rightHand": "",
               "wears": [
                 "plaster"
               ]
-            },
-            "efe": {
+            }
+          }
+        },
+        "money": {
+          "light": "hospitalDesk",
+          "seconds": 4.4,
+          "camera": {
+            "from": [
+              0.72,
+              1.7,
+              -4.45
+            ],
+            "to": [
+              0.72,
+              1.7,
+              -4.45
+            ],
+            "lookFrom": [
+              0,
+              1.62,
+              -3.3
+            ],
+            "lookTo": [
+              0,
+              1.62,
+              -3.3
+            ],
+            "fov": 33,
+            "fovTo": 28
+          },
+          "line": {
+            "who": "nazim",
+            "text": "storyOilMoneyHurts",
+            "after": 1.2
+          },
+          "actors": {
+            "nazim": {
               "at": [
-                -0.95,
-                -3.0,
-                170
+                0,
+                -3.3,
+                180
               ],
               "to": [
-                -0.95,
-                -3.0
+                0,
+                -3.3
               ],
               "lift": 0,
-              "pose": "stand",
+              "pose": "soreHip",
               "expression": "sad",
-              "look": "tolgaPorter",
+              "look": "",
               "leftHand": "",
-              "rightHand": ""
+              "rightHand": "",
+              "wears": [
+                "plaster"
+              ]
             }
-          },
-          "doors": [
-            2,
-            3
-          ]
+          }
         }
       }
     }
@@ -13354,6 +14076,123 @@
           0.8,
           2.2,
           0.3
+        ]
+      }
+    },
+    "oilYard": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 24,
+        "position": [
+          2.6,
+          3.4,
+          12.0
+        ],
+        "target": [
+          -0.3,
+          1.4,
+          8.2
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 20,
+        "position": [
+          -3.6,
+          3.6,
+          9.6
+        ],
+        "target": [
+          0,
+          1.5,
+          8.4
+        ]
+      },
+      "fill": {
+        "color": "#ffe6c4",
+        "strength": 2,
+        "position": [
+          0.4,
+          2.8,
+          10.6
+        ]
+      }
+    },
+    "oilYardBack": {
+      "key": {
+        "color": "#ffe2bd",
+        "strength": 30,
+        "position": [
+          -1.8,
+          3.3,
+          7.2
+        ],
+        "target": [
+          1.1,
+          1.4,
+          10.0
+        ]
+      },
+      "rim": {
+        "color": "#8fb0ff",
+        "strength": 22,
+        "position": [
+          4.2,
+          3.8,
+          11.6
+        ],
+        "target": [
+          0.8,
+          1.4,
+          9.6
+        ]
+      },
+      "fill": {
+        "color": "#ffe6c4",
+        "strength": 2.5,
+        "position": [
+          1.0,
+          2.8,
+          8.2
+        ]
+      }
+    },
+    "hospitalDesk": {
+      "key": {
+        "color": "#eef4ff",
+        "strength": 12,
+        "position": [
+          1.0,
+          2.5,
+          -5.2
+        ],
+        "target": [
+          -0.2,
+          1.5,
+          -3.2
+        ]
+      },
+      "rim": {
+        "color": "#cfe0ff",
+        "strength": 20,
+        "position": [
+          -1.0,
+          2.6,
+          -1.4
+        ],
+        "target": [
+          -0.2,
+          1.4,
+          -3.2
+        ]
+      },
+      "fill": {
+        "color": "#e6f0ea",
+        "strength": 3.5,
+        "position": [
+          0.2,
+          2.3,
+          -4.4
         ]
       }
     }

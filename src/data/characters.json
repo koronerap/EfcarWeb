@@ -1694,6 +1694,44 @@
       "rightKnee": 140,
       "leftGrip": 46,
       "rightGrip": 46
+    },
+    "soreHip": {
+      "spine": [
+        7,
+        0,
+        -3
+      ],
+      "head": [
+        -5,
+        0,
+        0
+      ],
+      "leftArm": [
+        4,
+        9,
+        0
+      ],
+      "leftElbow": 14,
+      "rightArm": [
+        -22,
+        32,
+        -62
+      ],
+      "rightElbow": 88,
+      "leftLeg": [
+        0,
+        4,
+        6
+      ],
+      "leftKnee": 2,
+      "rightLeg": [
+        4,
+        4,
+        6
+      ],
+      "rightKnee": 9,
+      "leftGrip": 14,
+      "rightGrip": 14
     }
   },
   "motion": {

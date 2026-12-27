@@ -68,6 +68,10 @@ export function createPuffs(getTuning) {
     },
     clear() {
       for (const item of puffs) item.age = Infinity;
+      // Also from the screen: nothing calls `update` while a scene plays.
+      const { fade } = mesh.geometry.attributes;
+      fade.array.fill(0);
+      fade.needsUpdate = true;
     },
     // A cloud at a place, moving with `velocity`. Both are { x, y, z }.
     emit(at, velocity, strength, age = 0) {
