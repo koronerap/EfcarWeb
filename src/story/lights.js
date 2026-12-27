@@ -1,6 +1,7 @@
 // The lamps of a story place, described in story.json.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
+import { AROUND_LAYER } from '../game/layers.js';
 
 export function createLights(scene) {
   const key = new THREE.SpotLight(0xffffff, 0, 0, 0.62, 0.7, 1.7);
@@ -11,6 +12,7 @@ export function createLights(scene) {
   key.shadow.normalBias = 0.012;
   key.shadow.camera.near = 0.4;
   key.shadow.radius = 3;
+  key.shadow.camera.layers.enable(AROUND_LAYER);
   const lights = { key, rim, fill };
   scene.add(key, key.target, rim, rim.target, fill);
   return {

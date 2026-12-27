@@ -6,6 +6,9 @@ const CELL = 0.08; // Metres.
 const GAP = 0.035; // Paint this far below a roof or window is out of sight.
 const CUTS = 3; // How often a triangle on the edge of the lid is halved.
 const PILLAR = 0.05; // How far a pillar reaches into the cabin, in metres.
+const STEP = 0.02; // For finding the lower edge of a window, in metres.
+const SHELF_FRONT = 0.5; // How far the shelf is closed downwards, in metres.
+const DEEPEST = 0.8; // How far below the windows a wall may start.
 
 // The highest thing over every place of the car. Triangles have three corners, which
 // begin with x, y and z.
@@ -60,8 +63,27 @@ export function withoutLid(triangles, top) {
   return kept;
 }
 
-// Both are meshes of a body, `paint` and `glass`. Takes the lid off the paint and returns
-// how high the car is at a place.
+// Cuts triangles along a line across the car. Returns those in front of it and those behind.
+export function splitAt(triangles, z) {
+  const parts = [[], []];
+  for (const triangle of triangles) {
+    parts.forEach((part, i) => {
+      const ahead = triangle.map((corner) => (corner[2] - z) * (i ? -1 : 1));
+      if (ahead.every((distance) => distance >= 0)) return part.push(triangle);
+      const rest = [];
+      triangle.forEach((corner, n) => {
+        const next = (n + 1) % 3;
+        if (ahead[n] > 0) rest.push(corner);
+        if (ahead[n] > 0 === ahead[next] > 0) return;
+        const share = ahead[n] / (ahead[n] - ahead[next]);
+        rest.push(corner.map((value, k) => value + (triangle[next][k] - value) * share));
+      });
+      for (let n = 2; n < rest.length; n++) part.push([rest[0], rest[n - 1], rest[n]]);
+    });
+  }
+  return parts;
+}
+
 // The pillars between the windows go through the whole cabin like walls. Only their ends
 // at the windows stay. `halfWidth` gives the inner half width of the cabin at a height.
 export function withoutWalls(triangles, halfWidth) {
@@ -92,7 +114,34 @@ export function withoutWalls(triangles, halfWidth) {
   return kept;
 }
 
-export function openCabin({ paint, glass, trim }) {
+// The inner half width of the cabin. Below the side windows it is that of their lower
+// edge, but only under the roof: what lies under the front and rear window carries the
+// dashboard and the shelf. `aside` gives the half width of the windows.
+export function cabinWidth(aside, isUnderRoof) {
+  return (y, z) => {
+    if (!isUnderRoof(z)) return aside(y, z);
+    for (let up = 0; up < DEEPEST; up += STEP) {
+      const width = aside(y + up, z);
+      if (Number.isFinite(width)) return width;
+    }
+    return -Infinity;
+  };
+}
+
+// Closes the space under the shelf towards the seats.
+function shelfFront(rear, top, aside, z) {
+  const level = createSkylight(rear.filter((triangle) => triangle.every(([x, y, at]) => top(x, at) - y > GAP)));
+  const height = Math.min(...[-0.4, 0, 0.4].map((x) => level(x, z - 0.01)));
+  const half = cabinWidth(aside, () => true)(height - DEEPEST / 2, z) - PILLAR;
+  if (!Number.isFinite(height) || !Number.isFinite(half)) return [];
+  const corner = (x, y) => [x, y, z, 0, 0, 1];
+  const [low, high] = [height - SHELF_FRONT, height];
+  return [[corner(-half, low), corner(half, low), corner(half, high)], [corner(-half, low), corner(half, high), corner(-half, high)]];
+}
+
+// Takes the meshes of a body. Opens its cabin in front of `shelf` and returns how high the
+// car is at a place.
+export function openCabin({ paint, glass, trim }, shelf) {
   const trianglesOf = ({ geometry }) => {
     const { position, normal } = geometry.attributes;
     const index = geometry.index?.array ?? Array.from({ length: position.count }, (_, i) => i);
@@ -112,6 +161,11 @@ export function openCabin({ paint, glass, trim }) {
   };
   reshape(paint, withoutLid(shell, top));
   // The windows go all around the cabin. Lying on its side, their top is its width.
-  reshape(trim, withoutWalls(trianglesOf(trim), createSkylight(windows.map((triangle) => triangle.map(([x, y, z]) => [y, x, z])))));
+  const aside = createSkylight(windows.map((triangle) => triangle.map(([x, y, z]) => [y, x, z])));
+  const overhead = createSkylight(windows);
+  // The black core of the body has a lid of its own just under the painted one.
+  const [front, rear] = splitAt(trianglesOf(trim), shelf);
+  const width = cabinWidth(aside, (z) => z >= shelf && !Number.isFinite(overhead(0, z)));
+  reshape(trim, withoutWalls([...withoutLid(front, top), ...rear], width).concat(shelfFront(rear, top, aside, shelf)));
   return top;
 }

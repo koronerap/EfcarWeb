@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { data } from '../data/index.js';
 import { clamp } from '../game/math.js';
+import { settings } from '../settings.js';
 import { createBloom } from './bloom.js';
 import { createMist } from './mist.js';
 import { createOcclusion } from './occlusion.js';
@@ -73,8 +74,8 @@ export function createPicture(renderer) {
 
   const film = createPass(
     renderer,
-    { picture: { value: null }, glow: { value: bloom.texture }, glowing: { value: 0 }, sorrow: { value: 0 }, contrast: { value: 0 }, grain: { value: 0 }, grainSize: { value: 1 }, frame: { value: 0 } },
-    `uniform sampler2D picture, glow; uniform float glowing, sorrow, contrast, grain, grainSize, frame;
+    { picture: { value: null }, glow: { value: bloom.texture }, glowing: { value: 0 }, sorrow: { value: 0 }, contrast: { value: 0 }, grain: { value: 0 }, grainSize: { value: 1 }, frame: { value: 0 }, sharpness: { value: 0 }, exposure },
+    `uniform sampler2D picture, glow; uniform float exposure, sharpness, glowing, sorrow, contrast, grain, grainSize, frame;
     float speck(vec2 at) {
       vec3 p = fract(vec3(at.xyx + frame * 17.13) * vec3(0.1031, 0.1030, 0.0973));
       p += dot(p, p.yzx + 33.33);
@@ -84,8 +85,23 @@ export function createPicture(renderer) {
       vec2 cell = floor(at), f = fract(at);
       return mix(mix(speck(cell), speck(cell + vec2(1, 0)), f.x), mix(speck(cell + vec2(0, 1)), speck(cell + 1.0), f.x), f.y) - 0.5;
     }
+    // Brightness squeezed below 1, so that a lamp does not outshine its neighbours.
+    vec3 squeezed(vec2 uv) {
+      vec3 light = textureLod(picture, uv, 0.0).rgb * exposure;
+      return light / (1.0 + max(light.r, max(light.g, light.b)));
+    }
+    // A picture with fewer pixels than the screen gets its edges back.
+    vec3 sharpened() {
+      vec2 texel = 1.0 / vec2(textureSize(picture, 0));
+      vec3 here = squeezed(vUv);
+      vec3 a = squeezed(vUv + vec2(texel.x, 0.0)), b = squeezed(vUv - vec2(texel.x, 0.0));
+      vec3 c = squeezed(vUv + vec2(0.0, texel.y)), d = squeezed(vUv - vec2(0.0, texel.y));
+      vec3 lowest = min(here, min(min(a, b), min(c, d))), highest = max(here, max(max(a, b), max(c, d)));
+      vec3 result = clamp(here + (here - (a + b + c + d) * 0.25) * sharpness, lowest, highest);
+      return result / (1.0 - max(result.r, max(result.g, result.b))) / exposure;
+    }
     void main() {
-      vec3 light = textureLod(picture, vUv, 0.0).rgb;
+      vec3 light = sharpness > 0.0 ? sharpened() : textureLod(picture, vUv, 0.0).rgb;
       if (glowing > 0.0) light += textureLod(glow, vUv, 0.0).rgb * glowing;
       gl_FragColor = vec4(light, 1.0);
       #include <tonemapping_fragment>
@@ -117,13 +133,14 @@ export function createPicture(renderer) {
   renderer.info.autoReset = false; // One frame is several drawings.
 
   function develop(source, width, sorrow, dt, target = null) {
-    const { bloom: tuning, sorrow: mood } = data.effects;
+    const { bloom: tuning, sorrow: mood, sharpness } = data.effects;
     const { uniforms } = film;
     exposure.value = renderer.toneMappingExposure;
     const glowing = bloom.on && target === null;
     if (glowing) bloom.draw(source);
     time = (time + dt) % 1000;
     uniforms.picture.value = source.texture;
+    uniforms.sharpness.value = source.width < width ? sharpness : 0;
     uniforms.glowing.value = glowing ? tuning.strength : 0;
     const share = clamp((sorrow - mood.startsAt) / (mood.fullAt - mood.startsAt), 0, 1);
     const sad = share * share * (3 - 2 * share);
@@ -149,7 +166,8 @@ export function createPicture(renderer) {
     draw(scene, camera, { scenery, blur, inside, sorrow = 0, dt = 0 } = {}) {
       renderer.info.reset();
       renderer.getDrawingBufferSize(size);
-      const { x: width, y: height } = size;
+      const { x: across, y: down } = size;
+      const [width, height] = [across, down].map((length) => Math.max(1, Math.round(length * settings.resolution)));
       world.setSize(width, height);
       renderer.setRenderTarget(world);
       renderer.render(scene, camera);
@@ -157,13 +175,13 @@ export function createPicture(renderer) {
       let source = world;
       const [shaded, misty] = [occlusion.on, mist.on && Boolean(scenery)];
       if (shaded || misty) {
-        const [across, down] = [Math.ceil(width / 2), Math.ceil(height / 2)];
+        const half = [Math.ceil(width / 2), Math.ceil(height / 2)];
         setLens(shared.lens.value, camera);
         exposure.value = renderer.toneMappingExposure;
-        if (shaded) occlusion.draw(across, down);
-        if (misty) mist.draw(across, down, camera, scenery, dt);
+        if (shaded) occlusion.draw(...half);
+        if (misty) mist.draw(...half, camera, scenery, dt);
         const { uniforms } = combine;
-        uniforms.halfSize.value.set(across, down);
+        uniforms.halfSize.value.set(...half);
         uniforms.shade.value = shaded ? data.effects.occlusion.strength : 0;
         uniforms.misty.value = misty ? 1 : 0;
         uniforms.fog.value = scene.fog?.density ?? 0;
@@ -195,7 +213,7 @@ export function createPicture(renderer) {
         inside(backdrop);
         source = world;
       }
-      develop(source, width, sorrow, dt);
+      develop(source, across, sorrow, dt);
     },
     // A small picture in the lower left corner of the canvas, without effects.
     snapshot(scene, camera, width, height) {
@@ -206,7 +224,7 @@ export function createPicture(renderer) {
       renderer.getSize(size);
       renderer.setRenderTarget(null);
       renderer.setViewport(0, 0, width / ratio, height / ratio);
-      film.uniforms.glowing.value = film.uniforms.sorrow.value = film.uniforms.contrast.value = film.uniforms.grain.value = 0;
+      film.uniforms.glowing.value = film.uniforms.sorrow.value = film.uniforms.contrast.value = film.uniforms.sharpness.value = film.uniforms.grain.value = 0;
       film.uniforms.picture.value = small.texture;
       film.draw(null);
       renderer.setViewport(0, 0, size.x, size.y);

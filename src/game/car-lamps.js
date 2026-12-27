@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { data, onDataChange } from '../data/index.js';
 import { onSettingsChange, settings } from '../settings.js';
+import { AROUND_LAYER } from './layers.js';
 
 const AHEAD = 0.12; // Metres from the lens to where the light starts, so it misses the car.
 const HAZE_DIP = 0.04; // Rain and mist shine higher up than the road, metres down per metre.
@@ -48,6 +49,7 @@ export function createCarLamps(root, body) {
     return light;
   });
   const front = pair(body, []);
+  for (const { shadow } of front) shadow.camera.layers.enable(AROUND_LAYER);
   const rear = pair(root, [6, 1.1, 1, 1.5]);
   const side = (i) => (i ? -1 : 1);
   function applyShadows() {

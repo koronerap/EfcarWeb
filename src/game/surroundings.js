@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { data } from '../data/index.js';
 import { settings } from '../settings.js';
+import { AROUND_LAYER } from './layers.js';
 
 const SIDES = 6;
 const uniforms = { around: { value: null }, aroundShare: { value: 0 }, aroundLevels: { value: 0 } };
@@ -40,6 +41,7 @@ export function createSurroundings(renderer) {
     target?.dispose();
     target = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     camera = new THREE.CubeCamera(0.1, 1000, target);
+    camera.layers.enable(AROUND_LAYER); // The six sides share it.
     camera.coordinateSystem = renderer.coordinateSystem;
     camera.updateCoordinateSystem();
     uniforms.around.value = target.texture;
@@ -61,6 +63,7 @@ export function createSurroundings(renderer) {
       hidden.forEach((object) => (object.visible = false));
       const shadows = renderer.shadowMap.autoUpdate;
       renderer.shadowMap.autoUpdate = false;
+      scene.matrixWorldAutoUpdate = all; // Where things were one frame ago is good enough.
       for (let i = 0; i < count; i++) {
         target.texture.mipmapsAutoUpdate = i === count - 1; // Once a frame is enough.
         renderer.setRenderTarget(target, side);
@@ -68,6 +71,7 @@ export function createSurroundings(renderer) {
         side = (side + 1) % SIDES;
       }
       renderer.setRenderTarget(null);
+      scene.matrixWorldAutoUpdate = true;
       renderer.shadowMap.autoUpdate = shadows;
       hidden.forEach((object, i) => (object.visible = visible[i]));
       drawn = Math.min(SIDES, drawn + count);

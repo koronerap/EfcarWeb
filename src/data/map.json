@@ -1,4 +1,6 @@
 {
+  "pieceSize": 200,
+  "simple": { "pixels": 0.8, "errors": [0.04, 0.12] },
   "regions": { "coast": "-88 80", "centre": "90 352", "oldTown": "-440 582", "industry": "334 446", "hill": "-36 760" },
   "roads": {
     "ring": {

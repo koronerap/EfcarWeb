@@ -43,7 +43,9 @@ In `src/data/driving.json` a slide starts above `drift.minSpeed` and lives on do
 
 The cockpit of the vehicle is also what one sees through its windows, with Efe at the wheel. `windows.opacity` in `src/data/car.json` says how dark the glass is. The painted shell goes on under the windows, so `src/game/open-cabin.js` takes that lid off when a vehicle is loaded. It also shortens the pillars between the windows, which go through the whole cabin like walls.
 
-`src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, `surroundings` sides of the cube per frame and `headlightShadows` the size of their pictures. 0 turns each of them off. Without `townShadows` only the car and people throw shadows.
+`src/data/graphics.json` says what each quality level of the settings can afford. `occlusion` and `mist` are samples per pixel, `surroundings` sides of the cube per frame and `headlightShadows` the size of their pictures. 0 turns each of them off. Without `townShadows` only the car and people throw shadows. `resolution` is the share of the pixels that are drawn; the last step of the picture sharpens them to the size of the screen by `sharpness` in `effects.json`.
+
+Players who choose no quality get an automatic one. `src/game/auto-quality.js` measures a few frames before the menu opens and picks a level by the `cost` in `src/data/autoQuality.json`. While playing it draws fewer pixels when frames come too late, down to `smallest`, and takes the next lower level after that.
 
 Materials work with light, not with screen colours. Sky and fog are the exception: their data has the colour seen on the screen, and `src/picture/tone.js` finds the light for it.
 

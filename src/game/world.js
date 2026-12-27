@@ -17,6 +17,8 @@ import { createSky } from './sky.js';
 import { createSkyline } from './skyline.js';
 import { createSurroundings } from './surroundings.js';
 import { createTownStage } from '../town/stage.js';
+import { AROUND_LAYER } from './layers.js';
+import { MoonShadow } from './moon-shadow.js';
 
 function createMarkers() {
   const material = new THREE.MeshBasicMaterial();
@@ -41,6 +43,8 @@ function createMarkers() {
   };
 }
 
+const NEAR_MIRRORED = 10; // Metres. Models this near lose nothing when the car mirrors them.
+
 export function createWorld(renderer) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2();
@@ -56,6 +60,8 @@ export function createWorld(renderer) {
   const moon = new SunLight();
   moon.position.set(6, 12, -5); // Only its direction counts.
   moon.castShadow = true;
+  moon.shadow = new MoonShadow();
+  moon.shadow.camera.layers.enable(AROUND_LAYER);
   const lampLight = new THREE.PointLight(0xffffff, 0, 16, 1.6);
   let stage;
   let town = {};
@@ -71,6 +77,8 @@ export function createWorld(renderer) {
   // Clear and storm colours are kept ready so frames only blend them.
   const clear = { zenith: new THREE.Color(), horizon: new THREE.Color() };
   const bright = new THREE.Color();
+  const subject = new THREE.Vector3();
+  const size = new THREE.Vector2();
   const storm = { zenith: new THREE.Color(), horizon: new THREE.Color() };
 
   function applyData() {
@@ -116,9 +124,9 @@ export function createWorld(renderer) {
   onDataChange('effects', applyEffects);
 
   function applyGraphics() {
-    const { resolution, shadows } = settings.graphics;
+    const { shadows } = settings.graphics;
     const shadowSize = Math.round(settings.graphics.shadowSize);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, data.world.maxPixelRatio) * resolution);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, data.world.maxPixelRatio));
     moon.castShadow = shadows;
     if (moon.shadow.mapSize.x === shadowSize) return;
     // The next drawing makes a new one in the right size.
@@ -177,7 +185,8 @@ export function createWorld(renderer) {
       asphalt.update(weather, dt);
 
       lampLight.intensity = 0;
-      stage?.update(car, scene.fog.density, dt);
+      moon.shadow.plan(camera, subject.set(car.x, car.y, car.z), data.effects.shadow.farEvery);
+      stage?.update(car, camera, renderer.getDrawingBufferSize(size).y * settings.resolution, scene.fog.density, dt);
       if (studio) {
         const [sin, cos] = [Math.sin(car.heading), Math.cos(car.heading)];
         lampLight.color.set(studio.color);
@@ -213,7 +222,8 @@ export function createWorld(renderer) {
     // What paint and glass mirror.
     renderSurroundings(car, hidden, all) {
       const draw = () => surroundings.render(scene, car, hidden, all);
-      if (stage) stage.within(data.effects.surroundings.range, draw);
+      const { range, size: pixels } = data.effects.surroundings;
+      if (stage) stage.within(range, (2 * NEAR_MIRRORED) / pixels, draw);
       else draw();
     },
     withoutSurroundings: surroundings.without,

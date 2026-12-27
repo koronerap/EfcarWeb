@@ -7,6 +7,7 @@
   },
   "shadow": {
     "range": 95,
+    "farEvery": 3,
     "softness": 2.6,
     "bias": 0.035
   },
@@ -22,6 +23,7 @@
     "height": 0.9,
     "range": 60
   },
+  "sharpness": 0.9,
   "beads": {
     "size": 0.022,
     "large": 0.05,

@@ -28,7 +28,7 @@ export function createReflection(renderer) {
     // `hidden` lists objects that must not show up in their own reflection. The road
     // counts as flat, with the slope it has around the car.
     render(scene, camera, hidden, car) {
-      renderer.getDrawingBufferSize(size).multiplyScalar(data.atmosphere.reflectionScale * settings.graphics.reflections).floor();
+      renderer.getDrawingBufferSize(size).multiplyScalar(data.atmosphere.reflectionScale * settings.graphics.reflections * settings.resolution).floor();
       target.setSize(Math.max(1, size.x), Math.max(1, size.y));
 
       camera.updateMatrixWorld();

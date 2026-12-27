@@ -399,6 +399,7 @@ export default {
   teachNitro: 'NOS ile hızlan. Kaydıkça dolar.',
   display: 'Görüntü ve dil',
   quality: 'Grafik kalitesi',
+  qualityAuto: 'Otomatik',
   qualityLow: 'Düşük',
   qualityMedium: 'Orta',
   qualityHigh: 'Yüksek',

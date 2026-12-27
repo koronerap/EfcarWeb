@@ -4,9 +4,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { data } from '../data/index.js';
+import { AROUND_LAYER } from '../game/layers.js';
 import { loadFile } from '../models.js';
 import { settings } from '../settings.js';
 import { WALLS } from './facades.js';
+import { createWedge } from './in-view.js';
+import { isWorth, levelWithin } from './simple.js';
 
 const LOW = 2.2; // Metres. Lower things lean with the ground.
 const BASE = 7; // Metres a house reaches into the ground.
@@ -213,9 +216,84 @@ function baseOf({ min, max }, parts) {
   return new THREE.BoxGeometry(width, BASE, depth).translate((walls.min.x + walls.max.x) / 2, 0.02 - BASE / 2, (walls.min.z + walls.max.z) / 2);
 }
 
+// The places a mesh draws at the moment.
+function createPlaces(geometry, material, most) {
+  const mesh = new THREE.InstancedMesh(geometry, material, most);
+  const own = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4);
+  geometry.setAttribute('own', own);
+  mesh.frustumCulled = false; // The places are chosen one by one.
+  mesh.matrixAutoUpdate = false;
+  mesh.count = 0;
+  let spots = [];
+  const upload = (attribute, count) => {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+  };
+  return {
+    mesh,
+    show(next) {
+      if (next.length === spots.length && next.every((spot, i) => spot === spots[i])) return;
+      spots = next;
+      mesh.count = next.length;
+      if (!next.length) return;
+      next.forEach((spot, i) => {
+        mesh.setMatrixAt(i, spot.matrix);
+        spot.color.toArray(own.array, i * 4);
+        own.array[i * 4 + 3] = spot.seed;
+      });
+      upload(mesh.instanceMatrix, next.length);
+      upload(own, next.length);
+    },
+    // The colour of a place has changed.
+    refresh(spot) {
+      const i = spots.indexOf(spot);
+      if (i < 0) return;
+      spot.color.toArray(own.array, i * 4);
+      upload(own, spots.length);
+    },
+    dispose() {
+      mesh.geometry.dispose();
+      mesh.dispose();
+    },
+  };
+}
+
+// Simple models arrive one by one while the game runs. Until then the full ones are drawn.
+const waiting = new Map();
+let worker;
+function askSimple(model, done) {
+  worker ??= Object.assign(new Worker(new URL('./simple-worker.js', import.meta.url), { type: 'module' }), {
+    onmessage: ({ data: { id, ...simple } }) => {
+      waiting.get(id)(simple);
+      waiting.delete(id);
+    },
+    onerror: (event) => console.error('Every model stays as it is.', event.message),
+  });
+  const id = waiting.size ? Math.max(...waiting.keys()) + 1 : 0;
+  waiting.set(id, done);
+  worker.postMessage({ id, ...model });
+}
+
+// The same corners again, for a mesh with other places. `level` tells which triangles.
+function sharedGeometry(geometry, { start, count }) {
+  const result = new THREE.BufferGeometry();
+  result.setIndex(geometry.index);
+  for (const [name, attribute] of Object.entries(geometry.attributes)) result.setAttribute(name, attribute);
+  result.setDrawRange(start, count);
+  result.boundingBox = geometry.boundingBox;
+  result.boundingSphere = geometry.boundingSphere;
+  return result;
+}
+
 // Without a terrain the places are taken as they are.
 export function createKit(kinds, map, material, terrain) {
   const group = new THREE.Group();
+  const seen = new THREE.Group();
+  group.add(seen);
+  const wedge = createWedge();
+  let isStale = false; // There are new simple models.
+  let disposed = false;
   const facades = map.facades.map((value) => new THREE.Color(value));
   const place = new THREE.Vector3();
   const { story, car } = data;
@@ -227,13 +305,47 @@ export function createKit(kinds, map, material, terrain) {
       box.union(matrix ? geometry.boundingBox.clone().applyMatrix4(matrix) : geometry.boundingBox);
     }
     const based = terrain && isHouse(box) ? [...parts, { geometry: baseOf(box, parts), name: 'base', color: map.colors.stone }] : parts;
-    const geometry = bake(based, paints[colors] ?? map, map.alwaysOpen.includes(name));
+    const paint = paints[colors] ?? map;
+    const geometry = bake(based, paint, map.alwaysOpen.includes(name));
     geometry.computeBoundingSphere();
-    const mesh = new THREE.InstancedMesh(geometry, material, places.length);
+    const { count } = geometry.index;
+    const isSimplified = view === Infinity && isWorth(count, places.length);
+    const levels = [{ error: 0, start: 0, count }];
+    const index = new Uint32Array(count * (isSimplified ? 2 : 1)); // With room for the simpler versions.
+    index.set(geometry.index.array);
+    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    const around = createPlaces(sharedGeometry(geometry, levels[0]), material, places.length);
+    const { mesh } = around;
     mesh.name = name;
-    mesh.frustumCulled = false;
-    mesh.count = 0;
+    mesh.layers.set(AROUND_LAYER);
     mesh.castShadow = mesh.receiveShadow = true;
+    // In the picture every version of the model has its own mesh.
+    const inView = [];
+    const addLevel = (level) => {
+      const shown = createPlaces(sharedGeometry(geometry, level), material, places.length);
+      shown.mesh.name = name;
+      shown.mesh.receiveShadow = true;
+      seen.add(shown.mesh);
+      inView.push(shown);
+    };
+    addLevel(levels[0]);
+    if (isSimplified) {
+      const pieces = based.map((part) => ({ count: part.geometry.index.count, isKept: paint.windows?.includes(part.name) ?? false, isBright: paint.glow[part.name] > 0 }));
+      askSimple({ index: index.slice(0, count), position: geometry.attributes.position.array, pieces, errors: map.simple.errors, places: places.length, room: index.length }, (more) => {
+        if (disposed || !more.levels.length) return;
+        index.set(more.index, count);
+        geometry.index.addUpdateRange(count, more.index.length);
+        geometry.index.needsUpdate = true;
+        levels.push(...more.levels);
+        more.levels.forEach(addLevel);
+        isStale = true;
+      });
+    }
+    // Around the car one version has to do for all places.
+    const useLevel = (metres) => {
+      const { start, count } = levels[levelWithin(levels, metres)];
+      mesh.geometry.setDrawRange(start, count);
+    };
     // Only what stands near enough throws its shadow into the picture.
     const kindOf = { away: [], near: [] };
     let shown;
@@ -241,76 +353,94 @@ export function createKit(kinds, map, material, terrain) {
       shown = mesh.count;
       const { shadow, headlightShadow } = data.effects;
       const reach = light.isPerspectiveCamera ? headlightShadow.range + REFRESH : Math.min(light.right * 2, shadow.range) + SHADOW_LENGTH;
+      if (!light.isPerspectiveCamera) useLevel((light.right * 2) / settings.graphics.shadowSize); // A pixel of the shadow.
       const beyond = kindOf.away.findIndex((metres) => metres > reach);
       mesh.count = !settings.graphics.townShadows ? 0 : beyond < 0 ? shown : beyond;
     };
-    mesh.onAfterShadow = () => (mesh.count = shown);
-    const own = new THREE.InstancedBufferAttribute(new Float32Array(places.length * 4), 4);
-    geometry.setAttribute('own', own);
+    mesh.onAfterShadow = () => {
+      mesh.count = shown;
+      useLevel(0);
+    };
     group.add(mesh);
     const spots = places.map((flat) => {
       const matrix = terrain ? onGround(flat, box, terrain, isLevel) : flat;
       place.setFromMatrixPosition(matrix);
       const seed = chance(place.x, place.z);
-      return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: geometry.boundingSphere.radius + geometry.boundingSphere.center.length() };
+      return { matrix, x: place.x, z: place.z, seed, color: facades[Math.floor(seed * facades.length)], size: (geometry.boundingSphere.radius + geometry.boundingSphere.center.length()) * matrix.getMaxScaleOnAxis() };
     });
-    return { mesh, own, spots, view, kindOf };
+    return { name, mesh, around, inView, levels, useLevel, spots, view, kindOf };
   });
 
   let from;
   let hidden;
+  function findNear(x, z, range, height) {
+    from = { x, z, range, height };
+    for (const { name, mesh, around, spots, view, kindOf } of drawn) {
+      for (const spot of spots) spot.away = Math.hypot(spot.x - x, spot.z - z) - spot.size;
+      kindOf.near = spots.filter(({ away }) => away <= Math.min(range, view) + REFRESH).sort((a, b) => a.away - b.away);
+      kindOf.away = kindOf.near.map(({ away }) => away);
+      around.show(kindOf.near);
+      mesh.visible = mesh.count > 0 && name !== hidden;
+    }
+  }
+
   return {
     group,
-    // Leaves out what stands further away than this, for as long as `draw` takes.
-    within(metres, draw) {
+    // Shows what stands on all sides of the car up to this far, for as long as `draw` takes.
+    // Its models may be simpler by an error in metres.
+    within(metres, error, draw) {
       const counts = drawn.map(({ mesh }) => mesh.count);
-      for (const { mesh, kindOf } of drawn) {
+      for (const { mesh, kindOf, useLevel } of drawn) {
+        useLevel(error);
         const beyond = kindOf.away.findIndex((away) => away > metres + REFRESH);
         if (beyond >= 0) mesh.count = beyond;
       }
+      seen.visible = false;
       draw();
-      drawn.forEach(({ mesh }, i) => (mesh.count = counts[i]));
+      seen.visible = true;
+      drawn.forEach(({ mesh, useLevel }, i) => {
+        mesh.count = counts[i];
+        useLevel(0);
+      });
     },
-    places: (name) => drawn.find(({ mesh }) => mesh.name === name)?.spots ?? [],
+    places: (name) => drawn.find((kind) => kind.name === name)?.spots ?? [],
     // Changes which lamps of a traffic light are on.
     light(name, spot, lamps) {
-      const { own, kindOf } = drawn.find(({ mesh }) => mesh.name === name);
+      const { around, inView } = drawn.find((kind) => kind.name === name);
       spot.color.setRGB(lamps, 0, 0, THREE.LinearSRGBColorSpace);
-      const i = kindOf.near.indexOf(spot);
-      if (i < 0) return;
-      own.setX(i, lamps);
-      own.needsUpdate = true;
+      around.refresh(spot);
+      for (const level of inView) level.refresh(spot);
     },
     // A story scene brings its own model of the place it plays at.
     hide(name) {
       hidden = name;
       from = undefined;
     },
-    // Only what the fog lets through is drawn.
-    update(x, z, range) {
-      if (from && Math.hypot(x - from.x, z - from.z) < REFRESH && Math.abs(range - from.range) < 5) return;
-      from = { x, z, range };
-      for (const { mesh, own, spots, view, kindOf } of drawn) {
-        let count = 0;
-        for (const spot of spots) spot.away = Math.hypot(spot.x - x, spot.z - z) - spot.size;
-        const near = spots.filter(({ away }) => away <= Math.min(range, view) + REFRESH).sort((a, b) => a.away - b.away);
-        kindOf.away = near.map(({ away }) => away);
-        kindOf.near = near;
-        for (const spot of near) {
-          mesh.setMatrixAt(count, spot.matrix);
-          spot.color.toArray(own.array, count * 4);
-          own.array[count * 4 + 3] = spot.seed;
-          count++;
-        }
-        mesh.count = count;
-        mesh.visible = count > 0 && mesh.name !== hidden;
-        mesh.instanceMatrix.needsUpdate = own.needsUpdate = true;
+    // Only what the fog lets through and the camera looks at is drawn.
+    // `height` is that of the picture in pixels.
+    update(x, z, range, camera, height) {
+      const looks = wedge.follow(camera);
+      const moved = !from || Math.hypot(x - from.x, z - from.z) >= REFRESH || Math.abs(range - from.range) >= 5 || height !== from.height;
+      if (moved) findNear(x, z, range, height);
+      if (!moved && !looks && !isStale) return;
+      isStale = false;
+      // Metres at a distance of one metre that nobody would miss.
+      const { pixels } = map.simple;
+      const share = (2 * pixels) / (height * camera.projectionMatrix.elements[5]);
+      for (const { name, inView, levels, kindOf } of drawn) {
+        const lists = levels.map(() => []);
+        for (const spot of kindOf.near) if (wedge.sees(spot)) lists[levelWithin(levels, Math.max(0, wedge.distance(spot)) * share)].push(spot);
+        inView.forEach(({ show, mesh }, i) => {
+          show(lists[i]);
+          mesh.visible = mesh.count > 0 && name !== hidden;
+        });
       }
     },
     dispose() {
-      for (const { mesh } of drawn) {
-        mesh.geometry.dispose();
-        mesh.dispose();
+      disposed = true;
+      for (const { around, inView } of drawn) {
+        around.dispose();
+        for (const level of inView) level.dispose();
       }
     },
   };

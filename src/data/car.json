@@ -50,7 +50,8 @@
     }
   },
   "windows": {
-    "opacity": 0.45
+    "opacity": 0.45,
+    "shelf": 0.42
   },
   "weave": 60,
   "pattern": "none",

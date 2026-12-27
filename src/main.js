@@ -12,6 +12,7 @@ import { createSounds } from './audio/sounds.js';
 import { data, onDataChange } from './data/index.js';
 import { createWeather, updateWeather } from './game/atmosphere.js';
 import { autopilot } from './game/autopilot.js';
+import { chooseLevel, createTuner } from './game/auto-quality.js';
 import { createCarModel } from './game/car-model.js';
 import { createDriveCamera } from './game/drive-camera.js';
 import { createCarState, driftAngle, updateCar } from './game/driving.js';
@@ -51,7 +52,7 @@ import { createCountdown, secondsFor, wayLength } from './story/countdown.js';
 import { createMissionTitle } from './mission-title.js';
 import { createPicture } from './picture/picture.js';
 import { chapterNumber, chapterTitle, createSavesScreen } from './saves-screen.js';
-import { settings } from './settings.js';
+import { onSettingsChange, settings } from './settings.js';
 import { createSettingsScreen } from './settings-screen.js';
 import { createCutscene } from './story/cutscene.js';
 import { createDriver } from './story/driver.js';
@@ -68,6 +69,8 @@ import { loadKit } from './town/kit.js';
 import { createTown, keepInTown } from './town/roads.js';
 
 const MAX_FRAME = 0.1;
+const MEASURE_FRAMES = 6; // At least this many, to find out how fast this computer is, and
+const MEASURE_SECONDS = 0.7; // no longer than this, since a graphics card takes a while to wake up.
 const TOWN = 'town'; // Where the game is played.
 const REBUILD_DELAY = 200;
 const idleInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
@@ -1102,6 +1105,30 @@ async function start() {
     if (cabin.ready) drawnCockpit = vehicle.name;
   }
 
+  // Before the menu opens: how good the picture can be on this computer.
+  async function chooseQuality() {
+    if (!settings.isAuto) return;
+    const gl = renderer.getContext();
+    const pixel = new Uint8Array(4);
+    chase.update(car, 0);
+    const start = performance.now();
+    let seconds = Infinity; // The shortest frame counts. Whatever else goes on only makes them longer.
+    let level;
+    for (let i = 0; i < MEASURE_FRAMES || (level !== Object.keys(data.graphics)[0] && performance.now() - start < MEASURE_SECONDS * 1000); i++) {
+      const from = performance.now();
+      world.update(car, chase.camera, weather, 0);
+      drawAround(chase.camera, weather, car);
+      picture.draw(world.scene, chase.camera, { scenery: world.scenery(weather, track?.terrain) });
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // Waits for the graphics card.
+      seconds = Math.min(seconds, (performance.now() - from) / 1000);
+      level = chooseLevel(settings.autoLevel, seconds, data.autoQuality);
+    }
+    if (level === settings.autoLevel) return;
+    settings.autoLevel = level;
+    await picture.compile(world.scene, chase.camera);
+    warmUp();
+  }
+
   // One frame of a story scene, drawn by the game's own world.
   function showFilm(dt) {
     cutscene.update(dt);
@@ -1141,10 +1168,36 @@ async function start() {
       showTitle();
       await picture.compile(world.scene, chase.camera);
       warmUp();
+      await chooseQuality();
       ready = true;
     })
     .catch(giveUp);
+  const tuner = createTuner(() => data.autoQuality);
+  onSettingsChange(() => {
+    if (wasAuto !== settings.isAuto) tuner.reset();
+    wasAuto = settings.isAuto;
+    settings.scale = tuner.scale;
+  });
+  let wasAuto = settings.isAuto;
+  let needsLess = false;
+  // The next lower level makes the game stop for a moment, so it waits for a menu or the
+  // next loading screen, unless the game is hardly playable.
+  function tune(seconds, work) {
+    if (!settings.isAuto || document.hidden) return;
+    if (!loading.covers && tuner.frame(seconds, work)) needsLess = true;
+    settings.scale = tuner.scale;
+    const isUnplayable = seconds > 2.2 / data.autoQuality.framesPerSecond;
+    if (!needsLess || (mode === 'drive' && !loading.covers && !isUnplayable)) return;
+    needsLess = false;
+    if (settings.lowerLevel()) tuner.reset();
+  }
   renderer.setAnimationLoop((now) => {
+    const passed = now - previous;
+    const started = performance.now();
+    showFrame(now);
+    if (ready) tune(passed / 1000, (performance.now() - started) / 1000);
+  });
+  function showFrame(now) {
     const passed = Math.max(0, now - previous);
     previous = now;
     if (!ready) return;
@@ -1220,7 +1273,7 @@ async function start() {
       sorrow: isDriving() ? preview.mood ?? car.intensity * sorrow : 0,
       dt: realDt,
     });
-  });
+  }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) return;
     music.setDrift(0);
@@ -1280,6 +1333,7 @@ async function start() {
       `Score rate ${(car.scoreRate * 100).toFixed(0)}%`,
       `Music ${(music.drift * 100).toFixed(0)}%`,
       `Mood ${(car.intensity * 100).toFixed(0)}%`,
+      `Picture ${settings.quality === 'auto' ? `auto, ${settings.autoLevel}` : settings.quality}, ${(settings.resolution * 100).toFixed(0)}% of the pixels`,
       `Music delay ${music.delaySeconds.toFixed(1)} s`,
     ];
     const choices = Object.fromEntries(Object.entries(model.choices(STORY_VEHICLE)).map(([slot, names]) => [`car.parts.${slot}`, names]));

@@ -2,6 +2,7 @@
 // them when needed instead of copying them.
 import atmosphere from './atmosphere.json';
 import audio from './audio.json';
+import autoQuality from './autoQuality.json';
 import callers from './callers.json';
 import camera from './camera.json';
 import car from './car.json';
@@ -35,7 +36,7 @@ import tutorial from './tutorial.json';
 import vehicles from './vehicles.json';
 import world from './world.json';
 
-export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, particles, effects, map, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics };
+export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, particles, effects, map, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics, autoQuality };
 
 const listeners = [];
 

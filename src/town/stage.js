@@ -10,6 +10,7 @@ import { glowMaterial, instances } from './glow.js';
 import { createKit, signalUniforms } from './kit.js';
 import { createLightMap, lightUniforms } from './light-map.js';
 import { createTownMaterials } from './materials.js';
+import { cutIntoPieces } from './pieces.js';
 import { createRoadMarks } from './road-marks.js';
 import { createSea } from './sea.js';
 import { LAMPS, lampsOn, planStops, stopOf } from './signals.js';
@@ -63,13 +64,16 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
   const events = createEventStage(models, materials.kit);
   const below = [];
   for (const [name, geometry] of Object.entries(surfaces)) {
-    const mesh = new THREE.Mesh(geometry, { asphalt: asphalt.materials.town, paint: asphalt.materials.paint }[name] ?? materials[name]);
-    mesh.name = name;
-    mesh.receiveShadow = true;
-    if (name === 'paint') mesh.renderOrder = 0.5; // After the ground, before the skid marks.
-    if (name === 'rails') mesh.renderOrder = 0.6; // Over the painted lines.
-    if (name !== 'barrier') below.push(mesh);
-    group.add(mesh);
+    for (const piece of cutIntoPieces(geometry, map.pieceSize)) {
+      const mesh = new THREE.Mesh(piece, { asphalt: asphalt.materials.town, paint: asphalt.materials.paint }[name] ?? materials[name]);
+      mesh.name = name;
+      mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
+      if (name === 'paint') mesh.renderOrder = 0.5; // After the ground, before the skid marks.
+      if (name === 'rails') mesh.renderOrder = 0.6; // Over the painted lines.
+      if (name !== 'barrier') below.push(mesh);
+      group.add(mesh);
+    }
   }
   below.push(sea.mesh);
   group.add(sea.mesh, kit.group, events.group);
@@ -105,7 +109,7 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
     group,
     below,
     events,
-    within: kit.within,
+    within: (metres, error, draw) => kit.within(metres, error, () => events.within(metres, error, draw)),
     // A story scene shows its own model of a place, and no events.
     hide(name) {
       kit.hide(name);
@@ -123,12 +127,12 @@ export function createTownStage(town, { kinds = {}, events: models } = {}, aspha
       }
       return Math.max(0, 1 - nearest * nearest);
     },
-    update(car, fogDensity, dt) {
+    update(car, camera, height, fogDensity, dt) {
       sea.update(car, dt);
       const range = Math.sqrt(-Math.log(map.view)) / fogDensity;
-      kit.update(car.x, car.z, range);
+      kit.update(car.x, car.z, range, camera, height);
       signals.update(dt);
-      events.update(car, range, fogDensity, dt);
+      events.update(car, camera, height, range, fogDensity, dt);
       glow.uniforms.fogDensity.value = fogDensity * map.lamps.fog;
       beacons.update(car, fogDensity, dt);
       chimneys.update(car, fogDensity, dt);

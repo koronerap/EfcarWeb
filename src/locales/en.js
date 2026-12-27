@@ -399,6 +399,7 @@ export default {
   teachNitro: 'Speed up with NOS. Drifting refills it.',
   display: 'Display and language',
   quality: 'Graphics quality',
+  qualityAuto: 'Automatic',
   qualityLow: 'Low',
   qualityMedium: 'Medium',
   qualityHigh: 'High',

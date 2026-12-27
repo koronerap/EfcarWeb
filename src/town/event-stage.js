@@ -118,9 +118,11 @@ export function createEventStage(models, material) {
       group.add(closed.group);
     },
     open,
-    update(car, range, fogDensity, dt) {
+    // As `within` of the town's kit.
+    within: (metres, error, draw) => (closed ? closed.within(metres, error, draw) : draw()),
+    update(car, camera, height, range, fogDensity, dt) {
       time += dt;
-      closed?.update(car.x, car.z, range);
+      closed?.update(car.x, car.z, range, camera, height);
       // The signs make room for the event.
       for (const { mesh } of signs) mesh.visible = !closed;
       const { sign } = data.events;
