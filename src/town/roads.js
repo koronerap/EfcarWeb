@@ -235,10 +235,14 @@ function touch(car, corners, { a, b, length, along }, { halfLength, halfWidth })
   if ((car.x - a[0]) * nx + (car.z - a[1]) * nz <= 0) return undefined;
   let depth = 0;
   let gap = Infinity;
+  let at; // Where it is deepest.
+  const deeper = (next, x, z) => {
+    if (next > depth) [depth, at] = [next, { x, z }];
+  };
   for (const [x, z] of corners) {
     const t = (x - a[0]) * along[0] + (z - a[1]) * along[1];
     const inside = (x - a[0]) * nx + (z - a[1]) * nz;
-    if (t >= 0 && t <= length) depth = Math.max(depth, -inside);
+    if (t >= 0 && t <= length) deeper(-inside, x, z);
     const beside = t - clamp(t, 0, length);
     gap = Math.min(gap, Math.hypot(beside, inside));
   }
@@ -252,9 +256,9 @@ function touch(car, corners, { a, b, length, along }, { halfLength, halfWidth })
     gap = Math.min(gap, Math.hypot(Math.max(0, overAhead), Math.max(0, overAside)));
     if (overAhead >= 0 || overAside >= 0) continue;
     const leave = (out, half, at) => (Math.abs(out) < 1e-6 ? Infinity : (half - at * Math.sign(out)) / Math.abs(out));
-    depth = Math.max(depth, Math.min(leave(outAhead, halfLength, ahead), leave(outAside, halfWidth, aside)));
+    deeper(Math.min(leave(outAhead, halfLength, ahead), leave(outAside, halfWidth, aside)), x, z);
   }
-  return { nx, nz, depth, gap: depth > 0 ? 0 : gap };
+  return { nx, nz, depth, at, gap: depth > 0 ? 0 : gap };
 }
 
 function cornersOf({ x, z, heading }, { halfLength, halfWidth }) {
@@ -263,7 +267,8 @@ function cornersOf({ x, z, heading }, { halfLength, halfWidth }) {
 }
 
 // Keeps the car on the roads. `from` is where it was before this step. Returns
-// the speed it hit a wall with and the free space beside the car. With
+// the speed it hit a wall with, the free space beside the car and, while they touch, the
+// `contact`: the place and the way out of the wall as { x, z, nx, nz }. With
 // `straighten` a hit turns the nose along the wall. Without it the nose stays as
 // it is, and the player has to steer or reverse away.
 export function keepInTown(car, from, town, wall, size, straighten = true) {
@@ -272,6 +277,7 @@ export function keepInTown(car, from, town, wall, size, straighten = true) {
   const step = { x: (target.x - from.x) / pieces, z: (target.z - from.z) / pieces };
   let impact = 0;
   let gap = Infinity;
+  let contact;
   car.x = from.x;
   car.z = from.z;
   for (let n = 0; n < pieces; n++) {
@@ -281,11 +287,12 @@ export function keepInTown(car, from, town, wall, size, straighten = true) {
     gap = Infinity;
     let corners = cornersOf(car, size);
     for (const piece of town.wallsNear(car.x, car.z)) {
-      const contact = touch(car, corners, piece, size);
-      if (!contact) continue;
-      const { nx, nz, depth } = contact;
-      gap = Math.min(gap, contact.gap);
+      const touched = touch(car, corners, piece, size);
+      if (!touched) continue;
+      const { nx, nz, depth, at } = touched;
+      gap = Math.min(gap, touched.gap);
       if (depth <= 0) continue;
+      contact = { ...at, nx, nz };
       car.x += nx * depth;
       car.z += nz * depth;
       const into = -car.speed * (Math.sin(car.travel) * nx + Math.cos(car.travel) * nz);
@@ -315,5 +322,5 @@ export function keepInTown(car, from, town, wall, size, straighten = true) {
     // Squeezed between two walls. The place before was free.
     if (town.distance(car.x, car.z) > -0.3) Object.assign(car, last);
   }
-  return { impact, gap };
+  return { impact, gap, contact };
 }

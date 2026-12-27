@@ -86,6 +86,8 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
   let started = false;
   let coming;
   let tool = 'wheel';
+  const moves = { left: 0, right: 0 }; // How often each hand took the rim again.
+  const clear = new THREE.Vector3();
 
   async function loadDriver() {
     const [efe, hands] = await Promise.all([createCharacter('efe'), loadHands()]);
@@ -144,10 +146,11 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
   }
 
   // What each hand can hold, in the coordinates of the car.
-  function onWheel(side) {
+  // `up` is how far around the rim from there, in radians.
+  function onWheel(side, up = 0) {
     const { object, rest, reach, radius, hold } = cockpit.wheel;
-    const { degrees, wrist } = data.cockpit.wheel;
-    const angle = radians((side > 0 ? hold : 180 - hold) - model.steering * degrees);
+    const { wrist } = data.cockpit.wheel;
+    const angle = radians(side > 0 ? hold : 180 - hold) + side * up;
     const at = new THREE.Vector3(Math.cos(angle) * reach, Math.sin(angle) * reach, 0).applyQuaternion(rest).add(object.position);
     const along = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0).multiplyScalar(side).applyQuaternion(rest);
     return { kind: 'pipe', at, along, radius, bend: reach, wrist };
@@ -176,10 +179,20 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
       right.leave();
     }
     // Lower arms follow the hands, and the hands turn with the lower arms.
+    const { steering } = model;
+    const { hands } = steering;
+    steering.rightBusy = tool !== 'wheel' || rightHand.arrived < 1;
+    for (const [side, hand] of [['left', left], ['right', right]]) {
+      if (moves[side] !== hands[side].moves && !(side === 'right' && steering.rightBusy)) hand.leave();
+      moves[side] = hands[side].moves;
+    }
+    // Between two holds a hand passes in front of the wheel.
+    clear.set(0, 0, -tuning.wheel.clear).applyQuaternion(cockpit.wheel.rest);
+    const rightArrived = steering.rightBusy ? rightHand.arrived : hands.right.arrived;
     const settling = driver.seated ? 1 : 12;
     for (let i = 0; i < settling; i++) {
-      left.hold(onWheel(1), efe.elbow('left', elbows.left), 1);
-      right.hold(tool === 'wheel' ? onWheel(-1) : onStick(cockpit[tool], tuning[tool].wrist), efe.elbow('right', elbows.right), rightHand.arrived);
+      left.hold(onWheel(1, hands.left.up), efe.elbow('left', elbows.left), hands.left.arrived, clear);
+      right.hold(tool === 'wheel' ? onWheel(-1, hands.right.up) : onStick(cockpit[tool], tuning[tool].wrist), efe.elbow('right', elbows.right), rightArrived, steering.rightBusy ? undefined : clear);
       efe.reach('left', left.wrist);
       efe.reach('right', right.wrist);
       if (!driver.seated) efe.settle();
@@ -235,7 +248,8 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     if (!shown) scene.add(cockpit.model);
     cockpit.model.traverse((object) => (object.receiveShadow = shown));
   }
-  const turnWheel = () => cockpit.wheel.object.quaternion.copy(cockpit.wheel.rest).multiply(turned.setFromAxisAngle(FORWARD, -radians(data.cockpit.wheel.degrees) * model.steering));
+  const heldAt = (name, side) => onWheel(side, model.steering.seenAt(model.steering.hands[name])).at;
+  const turnWheel = () => cockpit.wheel.object.quaternion.copy(cockpit.wheel.rest).multiply(turned.setFromAxisAngle(FORWARD, -model.steering.angle));
 
   return {
     scene,
@@ -253,7 +267,7 @@ export function createCabin({ renderer, picture, model, world, getPaint }) {
     seat(eyeHeight) {
       const { driver: seat } = data.cockpit;
       const [x, y, z] = data.interiors[cockpit.name].eyes;
-      return { at: [x, y - eyeHeight + seat.up, z + seat.forward], left: onWheel(1).at, right: onWheel(-1).at };
+      return { at: [x, y - eyeHeight + seat.up, z + seat.forward], left: heldAt('left', 1), right: heldAt('right', -1) };
     },
     // False until the cockpit of this vehicle is there. It comes by itself after the first `load`.
     get ready() {

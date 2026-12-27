@@ -107,6 +107,7 @@
     "horn": 0.16,
     "tick": 0.55,
     "tin": 0.6,
+    "backfire": 0.4,
     "meow": 0.5,
     "creak": 1.0
   }

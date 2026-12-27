@@ -67,14 +67,16 @@ function createHand(rig, side, grips) {
   return {
     root,
     wrist: now.position,
-    // `arrived` goes from 0 at the last thing it held to 1 at this one.
-    hold(what, elbow, arrived) {
+    // `arrived` goes from 0 at the last thing it held to 1 at this one. On the way it
+    // rises a little, or goes around by `clear`.
+    hold(what, elbow, arrived, clear) {
       const { arc, opening } = data.cockpit.tools;
       aim(what, elbow);
       const way = smooth(clamp(arrived, 0, 1));
       const between = Math.sin(way * Math.PI);
       now.position.lerpVectors(start.position, goal.position, way);
-      now.position.y += between * arc;
+      if (clear) now.position.addScaledVector(clear, between);
+      else now.position.y += between * arc;
       now.quaternion.slerpQuaternions(start.quaternion, goal.quaternion, way);
       for (const [name, turn] of Object.entries(now.fingers)) {
         turn.slerpQuaternions(start.fingers[name], goal.fingers[name], way).slerp(grips.open[name], between * opening);

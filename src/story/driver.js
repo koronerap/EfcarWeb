@@ -2,12 +2,10 @@
 // says where he sits, in the others their cockpit does.
 import * as THREE from 'three';
 import { data } from '../data/index.js';
-import { ease, radians } from '../game/math.js';
+import { radians } from '../game/math.js';
 import { vehicle } from '../game/vehicles.js';
 import { createCharacter } from './character.js';
 
-const WHEEL_TURN = 1.1; // Radians the hands go with the steering wheel, down on the side of the corner.
-const TURN_RATE = 9;
 
 // Under a low roof people slide down in the seat: by how much, for eyes that high.
 export function underRoof(model, [x, y, z], eyeHeight) {
@@ -22,7 +20,6 @@ export function createDriver(model, cabin) {
   const point = new THREE.Vector3();
   let character;
   let loading;
-  let turned = 0;
   holder.visible = false;
   model.body.add(holder);
 
@@ -46,6 +43,7 @@ export function createDriver(model, cabin) {
       if (!character) return;
       character.setExpression(car.looseness > 0.5 ? 'happy' : 'neutral');
       if (!place) {
+        model.steering.rightBusy = false;
         holder.scale.setScalar(1);
         const { at, left, right } = cabin.seat(character.eyeHeight);
         holder.position.set(at[0], at[1] - underRoof(model, at, character.eyeHeight), at[2]);
@@ -56,10 +54,11 @@ export function createDriver(model, cabin) {
       const { seat, scale, wheel, reach, tilt } = place;
       holder.position.set(...seat);
       holder.scale.setScalar(scale);
-      turned = ease(turned, -model.steering * WHEEL_TURN, TURN_RATE, dt);
-      for (const [side, start] of [['left', 0], ['right', Math.PI]]) {
+      const { steering } = model;
+      steering.rightBusy = false; // Nobody sees the lever from here.
+      for (const [side, start, way] of [['left', 0, 1], ['right', Math.PI, -1]]) {
         // Around the rim of the wheel, which leans toward the driver.
-        const angle = start + turned;
+        const angle = start + way * steering.seenAt(steering.hands[side]);
         const up = Math.sin(angle) * reach;
         point.set(wheel[0] + Math.cos(angle) * reach, wheel[1] + up * Math.cos(radians(tilt)), wheel[2] + up * Math.sin(radians(tilt)));
         character.reach(side, model.body.localToWorld(point));

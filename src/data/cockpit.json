@@ -6,8 +6,13 @@
     "headRoom": 0.21
   },
   "wheel": {
-    "degrees": 90,
-    "wrist": 12
+    "wrist": 12,
+    "up": 50,
+    "down": 60,
+    "again": 0.6,
+    "moveSeconds": 0.16,
+    "restWithin": 12,
+    "clear": 0.05
   },
   "tools": {
     "moveSeconds": 0.13,

@@ -20,6 +20,7 @@ import load from './load.json';
 import map from './map.json';
 import minimap from './minimap.json';
 import missions from './missions.json';
+import particles from './particles.json';
 import passengers from './passengers.json';
 import roadside from './roadside.json';
 import scoring from './scoring.json';
@@ -34,7 +35,7 @@ import tutorial from './tutorial.json';
 import vehicles from './vehicles.json';
 import world from './world.json';
 
-export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, effects, map, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics };
+export const data = { driving, vehicles, audio, camera, cockpit, interiors, car, world, sky, surfaces, atmosphere, particles, effects, map, signals, events, finish, shops, roadside, scoring, sounds, hud, minimap, controls, characters, callers, passengers, story, missions, load, showcase, garage, tutorial, graphics };
 
 const listeners = [];
 

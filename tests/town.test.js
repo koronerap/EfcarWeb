@@ -62,7 +62,13 @@ test('a car never leaves the roads, however it hits the wall', () => {
       car.speed = Math.max(car.speed, 25);
       car.x += Math.sin(car.travel) * car.speed / 60;
       car.z += Math.cos(car.travel) * car.speed / 60;
-      if (keepInTown(car, from, town, wall, body).impact > 0) hits++;
+      const { impact, contact } = keepInTown(car, from, town, wall, body);
+      if (impact > 0) {
+        hits++;
+        // Sparks fly from here, so it has to be on the car and at the kerb.
+        assert.ok(Math.hypot(contact.x - car.x, contact.z - car.z) < Math.hypot(body.halfLength, body.halfWidth) + 1.5);
+        assert.ok(Math.abs(town.distance(contact.x, contact.z)) < 1.5);
+      }
       assert.ok(town.distance(car.x, car.z) < 0.2, `run ${run} step ${step}: ${car.x.toFixed(1)} ${car.z.toFixed(1)}`);
     }
   }

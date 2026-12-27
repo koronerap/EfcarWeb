@@ -90,6 +90,13 @@
     "light": 7
   },
   "maxWheelAngle": 34,
+  "steeringWheel": {
+    "lockDegrees": 450,
+    "degreesPerSecond": 720,
+    "frequency": 13,
+    "fullBelow": 7,
+    "leastShare": 0.16
+  },
   "bodyRoll": 4,
   "bodyPitch": 1.8,
   "suspension": {

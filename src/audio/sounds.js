@@ -1,6 +1,7 @@
 // Every sound effect is generated here, so there are no recordings to license.
 import { data } from '../data/index.js';
 import { driftAngle } from '../game/driving.js';
+import { wheelspin } from '../game/tyre-effects.js';
 import { clamp, mix } from '../game/math.js';
 import { vehicle } from '../game/vehicles.js';
 import { readNumber, saveValue } from '../storage.js';
@@ -166,6 +167,15 @@ export async function createSoundEngine(context, output) {
       burst({ type: 'bandpass', from: 2300, to: 1500, seconds: 0.03, volume, Q: 2.2 });
       burst({ type: 'lowpass', from: 340, to: 120, seconds: 0.07, volume: volume * 0.9 });
     },
+    // Unburnt fuel goes off in the exhaust, once or twice.
+    backfire: (volume) => {
+      const pop = (share) => {
+        burst({ type: 'lowpass', from: 900, to: 90, seconds: 0.09, volume: volume * share });
+        burst({ type: 'bandpass', from: 1500, to: 700, seconds: 0.05, volume: volume * share * 0.6, Q: 1.2 });
+      };
+      pop(1);
+      if (Math.random() < 0.5) setTimeout(() => pop(0.6), 80);
+    },
     // A full tin meets a stone floor and hops once.
     tin: (volume) => {
       const hit = (share) => {
@@ -265,7 +275,7 @@ export async function createSoundEngine(context, output) {
       wasOnThrottle = pulling >= 0.5;
 
       const sideways = Math.abs(Math.sin(driftAngle(car))) * car.looseness;
-      const slide = clamp(Math.max(sideways * 1.6, input.handbrake ? 0.6 : 0) * Math.min(1, speed * 3), 0, 1);
+      const slide = clamp(Math.max(Math.max(sideways * 1.6, input.handbrake ? 0.6 : 0) * Math.min(1, speed * 3), wheelspin(car, input)), 0, 1);
       const { tyres } = sounds;
       follow(rubber.gain.gain, slide * tyres.volume);
       follow(rubber.filter.frequency, mix(1100, 1900, weather.wet) * pace);

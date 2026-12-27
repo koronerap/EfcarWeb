@@ -1,0 +1,85 @@
+{
+  "hit": {
+    "from": 1.5,
+    "full": 14
+  },
+  "scrape": {
+    "from": 2,
+    "full": 18
+  },
+  "sparks": {
+    "hot": "#fff1c4",
+    "cold": "#ff6a1e",
+    "strength": 5,
+    "most": 260,
+    "perHit": 90,
+    "perSecond": 130,
+    "speed": 6.5,
+    "carried": 0.55,
+    "up": 2.6,
+    "gravity": 9.8,
+    "bounce": 0.4,
+    "lifeSeconds": 0.75,
+    "width": 0.014,
+    "trailSeconds": 0.035,
+    "lessWhenWet": 0.45
+  },
+  "chips": {
+    "colors": [
+      "#8d8a84",
+      "#75777c",
+      "#a39d92"
+    ],
+    "paintShare": 0.3,
+    "most": 60,
+    "perHit": 22,
+    "speed": 3.4,
+    "carried": 0.4,
+    "up": 2.8,
+    "bounce": 0.32,
+    "smallest": 0.018,
+    "largest": 0.06,
+    "lifeSeconds": 4,
+    "shrinkSeconds": 0.6
+  },
+  "dust": {
+    "color": "#a9a294",
+    "opacity": 0.24,
+    "perHit": 16,
+    "perSecond": 24,
+    "lifeSeconds": 1.3,
+    "startSize": 0.35,
+    "endSize": 2.4,
+    "maxPuffs": 90,
+    "rise": 0.7,
+    "carried": 0.22,
+    "spread": 2.2,
+    "weight": 0.15,
+    "lessWhenWet": 0.75
+  },
+  "exhaust": {
+    "color": "#aeb7c6",
+    "opacity": 0.13,
+    "perSecond": 16,
+    "lifeSeconds": 1.1,
+    "startSize": 0.1,
+    "endSize": 0.75,
+    "maxPuffs": 40,
+    "rise": 0.3,
+    "carried": 0.35,
+    "spread": 0.25,
+    "weight": -0.2,
+    "blow": 1.1,
+    "goneAt": 10
+  },
+  "backfire": {
+    "color": "#ff9a3d",
+    "share": 0.6,
+    "seconds": 0.09,
+    "size": 0.55,
+    "light": 5,
+    "fromGear": 2,
+    "fromSpeed": 16,
+    "liftAfterSeconds": 1.2
+  }
+}

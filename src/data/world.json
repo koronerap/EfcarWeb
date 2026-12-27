@@ -43,7 +43,15 @@
     "color": "#08090b",
     "opacity": 0.55,
     "width": 0.2,
-    "segments": 1400
+    "segments": 1400,
+    "launch": {
+      "below": 8,
+      "amount": 0.6
+    },
+    "lockUp": {
+      "above": 9,
+      "amount": 0.35
+    }
   },
   "smoke": {
     "color": "#aeb6c6",

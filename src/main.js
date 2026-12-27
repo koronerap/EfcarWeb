@@ -26,6 +26,8 @@ import { createSpeedBlur } from './game/speed-blur.js';
 import { locate, pointAt } from './game/track.js';
 import { createTutorial } from './game/tutorial.js';
 import { createTyreEffects } from './game/tyre-effects.js';
+import { createCrashEffects } from './game/crash-effects.js';
+import { createExhaust } from './game/exhaust.js';
 import { settle } from './game/footing.js';
 import { createWorld } from './game/world.js';
 import { cleanPlate } from './game/number-plate.js';
@@ -97,6 +99,9 @@ async function start() {
   const world = createWorld(renderer);
   const model = await createCarModel();
   const tyres = createTyreEffects(world.scene);
+  const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
+  const crashes = createCrashEffects(world.scene, getPaint);
+  const exhaust = createExhaust(world.scene, model);
   // Players who ask their system for less motion get no shake or blur.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const chase = createDriveCamera({ body: model.body, calm });
@@ -115,7 +120,6 @@ async function start() {
   const caller = createCaller(call); // Rides along on the phone in some events.
   const preview = { mood: null, passenger: '' }; // The developer panel can hold the weather here, and offer somebody a lift.
   world.scene.add(model.root, model.neon, rain.mesh);
-  const getPaint = () => (model.design?.colors ?? data.car.colors).paint;
   const cabin = createCabin({ renderer, picture, model, world, getPaint });
   const driver = createDriver(model, cabin);
   const passenger = createPassenger({ model, cabin, sounds, ui });
@@ -210,6 +214,8 @@ async function start() {
     return roofLoad.show(run.left).catch(console.error);
   }
 
+  const clearEffects = () => [tyres, crashes, exhaust].forEach((effects) => effects.clear());
+
   // Everything as it is before driving off at a spot.
   function reset({ x = 0, z = 0, heading = 0, speed = 0 } = {}) {
     finish.end();
@@ -226,7 +232,7 @@ async function start() {
     if (event && save && chapterOf(event.name) === data.tutorial.chapter) tutorial = createTutorial(save.learned, (move) => saves.markLearned(slot, move));
     Object.assign(weather, createWeather());
     updateWeather(weather, calmestMood(), data.atmosphere, Infinity);
-    tyres.clear();
+    clearEffects();
     settle(car, vehicle.body);
     chase.snap(car);
     model.update(car, idleInput, 0);
@@ -670,7 +676,7 @@ async function start() {
       world.setTrack(getTown(), townKit);
       world.hidePlace(cutscene.placeOf(name));
       world.events?.showStarts([]);
-      tyres.clear();
+      clearEffects();
       await cutscene.prepare(picture);
       drawEverything(cutscene.camera);
     } catch (error) {
@@ -971,10 +977,12 @@ async function start() {
     const before = { x: car.x, z: car.z };
     updateCar(car, input, vehicle.driving, dt);
     car.impact = 0;
+    let touching;
     if (level === TOWN) {
       const { wall } = data.driving;
-      const { impact, gap } = keepInTown(car, before, event?.town ?? track, wall, vehicle.body, event ? wall.straightenInEvents : wall.straightenInTown);
+      const { impact, gap, contact } = keepInTown(car, before, event?.town ?? track, wall, vehicle.body, event ? wall.straightenInEvents : wall.straightenInTown);
       car.impact = impact;
+      touching = contact;
       const route = routeNow();
       place = { ...(route && locate(route, car.x, car.z, place)), gap };
     }
@@ -982,7 +990,10 @@ async function start() {
     if (loosePart.update(car, dt)) sounds.cue('doors', 0.5);
     if (roofLoad.update(car, run.left, inward(), onRoad, dt)) sounds.cue('doors');
     tyres.update(car, input, weather.wet, dt);
+    crashes.update(car, touching, weather.wet, dt);
     model.update(car, input, dt);
+    exhaust.update(car, dt);
+    if (model.backfired) sounds.cue('backfire');
   }
 
   function drive(input, dt, pace) {
@@ -1049,7 +1060,7 @@ async function start() {
 
   // What the car and the wet road mirror.
   function drawAround(camera, weather, car, all) {
-    world.renderSurroundings(car, [...model.shapes, ...loosePart.shapes, ...roofLoad.shapes, ...cutscene.nearCar, model.neon, rain.mesh, ...tyres.clouds], all);
+    world.renderSurroundings(car, [...model.shapes, ...loosePart.shapes, ...roofLoad.shapes, ...cutscene.nearCar, model.neon, rain.mesh, ...tyres.clouds, ...crashes.shapes, ...exhaust.clouds], all);
     world.renderReflection(camera, weather, [tyres.groundMarks, model.neon, rain.mesh], car);
   }
 

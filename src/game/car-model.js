@@ -12,6 +12,7 @@ import { addBeads, addClearGlass, wetCar } from './car-surface.js';
 import { driftAngle } from './driving.js';
 import { radians } from './math.js';
 import { stand } from './footing.js';
+import { createSteering, shareAt } from './steering.js';
 import { openCabin } from './open-cabin.js';
 import { NEON_HEIGHT, createNeon } from './neon.js';
 import { createNumberPlate } from './number-plate.js';
@@ -211,15 +212,19 @@ export async function createCarModel() {
   onDataChange('vehicles', applyData);
 
   const motion = createBodyMotion();
-  let steering = 0;
+  const steering = createSteering();
   let cutOpen = false;
+  let throttleFor = 0; // Seconds on full throttle.
+  let shifting = false;
+  let popLeft = 0;
+  let backfired = false;
   return {
     root,
     body, // Leans on the wheels.
     get worn() {
       return worn;
     },
-    // How far the front wheels are turned, 1 is all the way to the left.
+    // The steering wheel and where the hands hold it.
     get steering() {
       return steering;
     },
@@ -234,6 +239,12 @@ export async function createCarModel() {
     get shapes() {
       return [...body.children, ...wheels.map(({ mount }) => mount)].filter((object) => !object.isLight);
     },
+    // Whether unburnt fuel just went off in the exhaust.
+    get backfired() {
+      return backfired;
+    },
+    // The outermost pipes, left and right, on the body.
+    pipes,
     // How high the roof is over a place of the car.
     roofOver: (x, z) => bodies[vehicle.name].top(x, z),
     // The cockpit seen through the windows, or nothing while it is not there.
@@ -309,8 +320,9 @@ export async function createCarModel() {
 
       // While sliding the front wheels point where the car is going.
       const limit = radians(tuning.maxWheelAngle);
-      const steerAngle = THREE.MathUtils.clamp(car.steer * limit * 0.8 - driftAngle(car) * car.looseness, -limit, limit);
-      steering = steerAngle / limit;
+      const { steeringWheel } = tuning;
+      steering.update(car.steer * shareAt(car.speed, steeringWheel) - (driftAngle(car) / limit) * car.looseness, steeringWheel, data.cockpit.wheel, dt);
+      const steerAngle = steering.share(steeringWheel.lockDegrees) * limit;
       for (const { mount, spinner, front } of wheels) {
         if (front) mount.rotation.y = steerAngle;
         const wheelSpeed = !front && input.handbrake ? 0 : car.speed + (front ? 0 : car.looseness * input.throttle * maxSpeed * 0.3);
@@ -321,14 +333,23 @@ export async function createCarModel() {
       const strength = stopping ? tuning.taillight.braking : tuning.taillight.idle;
       materials.taillight.emissiveIntensity = strength;
       // While boosting, the flames light the road instead of the tail lights.
-      const burning = car.boosting || flamesShown;
-      if (burning) materials.flame.color.set(flameColor);
-      if (burning) lamps.shine(flameColor, tuning.flame.light, pipes);
+      const { backfire } = data.particles;
+      const shifts = car.shiftLeft > 0 && !shifting && car.gear >= backfire.fromGear;
+      const lifts = input.throttle < 0.1 && throttleFor > backfire.liftAfterSeconds && car.speed > backfire.fromSpeed;
+      shifting = car.shiftLeft > 0;
+      throttleFor = input.throttle > 0.9 ? throttleFor + dt : 0;
+      backfired = dt > 0 && !car.boosting && (shifts || lifts) && Math.random() < backfire.share;
+      popLeft = backfired ? backfire.seconds : Math.max(0, popLeft - dt);
+      const pops = popLeft > 0 && !car.boosting;
+      const burning = car.boosting || flamesShown || pops;
+      if (burning) materials.flame.color.set(pops ? backfire.color : flameColor);
+      if (pops) lamps.shine(backfire.color, backfire.light, pipes);
+      else if (burning) lamps.shine(flameColor, tuning.flame.light, pipes);
       else lamps.shine(tuning.colors.taillight, strength * tuning.taillight.glow);
       lamps.update();
       for (const { mesh, radius, reach } of flames) {
         mesh.visible = burning;
-        mesh.scale.set(radius, radius, tuning.flame.length * reach * (0.75 + Math.random() * 0.5));
+        mesh.scale.set(radius, radius, tuning.flame.length * reach * (pops ? backfire.size : 1) * (0.75 + Math.random() * 0.5));
       }
     },
   };
